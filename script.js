@@ -812,8 +812,85 @@ const BALANCE_CONFIG = {
 
   // 3. Omčo mehanika
   omcoDoorPenalty: 1.5,   // Gubitak energije pri blokiranom udarcu u lijeva vrata (-1.5%)
-  omcoPauseOnAnyCam: true // Monitor otvoren na bilo kojoj kameri pauzira Omčin normalni napredak
+  omcoPauseOnAnyCam: true, // Monitor otvoren na bilo kojoj kameri pauzira Omčin normalni napredak
+
+  // 4. Nelinearni model kretanja za Baku i Chodu (graf soba s grananjima i povlačenjima)
+  useGraphMovement: true
 };
+
+// ============================================================================
+// TABLICE PRIJELAZA (GRAFOVI KRETANJA ZA BAKU I CHODU)
+// ============================================================================
+// Baka (Bonnie tip - lijeva strana restorana):
+const BAKA_TRANSITIONS = {
+  '1A': [
+    { target: '1B', weight: 0.60 },
+    { target: '5',  weight: 0.40 }
+  ],
+  '5': [
+    { target: '1B', weight: 1.00 } // Ne vraća se na binu 1A!
+  ],
+  '1B': [
+    { target: '2A', weight: 0.55 },
+    { target: '3',  weight: 0.25 },
+    { target: '5',  weight: 0.20 }
+  ],
+  '3': [
+    { target: '2A', weight: 0.60 },
+    { target: '1B', weight: 0.40 } // Apstraktni povratak kroz prolaz u salu
+  ],
+  '2A': [
+    { target: '2B', weight: 0.60 },
+    { target: '3',  weight: 0.20 },
+    { target: '1B', weight: 0.20 }
+  ],
+  '2B': [
+    { target: 'LEFT_DOOR', weight: 0.80 },
+    { target: '2A',        weight: 0.20 }
+  ]
+};
+
+// Choda (Chica tip - desna strana restorana):
+const CHODA_TRANSITIONS = {
+  '1A': [
+    { target: '1B', weight: 1.00 } // Uvijek silazi u salu
+  ],
+  '1B': [
+    { target: '4A', weight: 0.40 },
+    { target: '6',  weight: 0.35 },
+    { target: '7',  weight: 0.25 }
+  ],
+  '7': [
+    { target: '6',  weight: 0.60 },
+    { target: '1B', weight: 0.40 }
+  ],
+  '6': [
+    { target: '4A', weight: 0.60 },
+    { target: '7',  weight: 0.20 },
+    { target: '1B', weight: 0.20 }
+  ],
+  '4A': [
+    { target: '4B', weight: 0.65 },
+    { target: '6',  weight: 0.20 },
+    { target: '1B', weight: 0.15 }
+  ],
+  '4B': [
+    { target: 'RIGHT_DOOR', weight: 0.80 },
+    { target: '4A',         weight: 0.20 }
+  ]
+};
+
+function getNextGraphLocation(graph, currentLoc) {
+  const transitions = graph[currentLoc];
+  if (!transitions || transitions.length === 0) return currentLoc;
+  const r = Math.random();
+  let acc = 0;
+  for (const t of transitions) {
+    acc += t.weight;
+    if (r <= acc) return t.target;
+  }
+  return transitions[transitions.length - 1].target;
+}
 
 function getNightMultiplier(nightNum) {
   const mults = BALANCE_CONFIG.nightMultipliers;
@@ -832,8 +909,157 @@ let charConfigs = DEFAULT_CHARACTERS.map(c => ({
   aiLevel: 5
 }));
 
+// Spremnik za korisničke (Custom Creator) izmjene unutar Default preseta
+let userCustomBackup = DEFAULT_CHARACTERS.map(c => ({
+  id: c.id,
+  name: c.defaultName,
+  cry: c.defaultCry,
+  customImg: null
+}));
+
+// Popis slika u custom-npcs/five-nights-at-max471 (ime prije '-' = ime lika, poslije '-' = tip iz original igre)
+const MAX471_PRESET_FOLDER = 'custom-npcs/five-nights-at-max471';
+const MAX471_PRESET_FILES = [
+  'Max471 - Freddy tip.png',
+  'Foxara - Bonnie tip.png',
+  'Jaroslava - Chica tip.png',
+  'Dex Rock - Foxy tip.png',
+  'Elena - Puppet tip.png',
+  'Fiqo - Golden Freddy.png'
+];
+
+const MAX471_CRIES = {
+  mudja: 'ĐESTE LJUDI, MAX471 GASI STRUJU!',
+  baka: 'FOXARA ULIJEĆE! OTVARAJ VRATA!',
+  choda: 'JAROSLAVA JE ISPRED UREDA!',
+  omco: 'DEX ROCK U SPRINTU! OTVARAJ!',
+  puppet: 'NISI PREMOTAO TRAKU! ELENA DOLAZI!',
+  golden: 'TO SAM JA - FIQO! (IT\'S ME)'
+};
+
+const max471ImageCache = {};
+
+function parsePresetNpcFilename(filename) {
+  const withoutExt = filename.replace(/\.[^/.]+$/, '');
+  const dashIdx = withoutExt.indexOf('-');
+  const charName = (dashIdx !== -1 ? withoutExt.slice(0, dashIdx) : withoutExt).trim();
+  const rolePart = (dashIdx !== -1 ? withoutExt.slice(dashIdx + 1) : '').trim().toLowerCase();
+
+  let targetId = null;
+  if (rolePart.includes('golden')) targetId = 'golden';
+  else if (rolePart.includes('freddy')) targetId = 'mudja';
+  else if (rolePart.includes('bonnie')) targetId = 'baka';
+  else if (rolePart.includes('chica')) targetId = 'choda';
+  else if (rolePart.includes('foxy')) targetId = 'omco';
+  else if (rolePart.includes('puppet')) targetId = 'puppet';
+
+  return { charName, rolePart, targetId };
+}
+
+function preloadMax471Images() {
+  const promises = MAX471_PRESET_FILES.map(file => {
+    const parsed = parsePresetNpcFilename(file);
+    if (!parsed.targetId) return Promise.resolve();
+    if (max471ImageCache[parsed.targetId]?.img?.complete) return Promise.resolve();
+
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        max471ImageCache[parsed.targetId] = {
+          name: parsed.charName,
+          img
+        };
+        resolve();
+      };
+      img.onerror = () => {
+        console.warn('[Preset Max471] Nije uspjelo učitavanje slike:', file);
+        max471ImageCache[parsed.targetId] = {
+          name: parsed.charName,
+          img: null
+        };
+        resolve();
+      };
+      img.src = `${MAX471_PRESET_FOLDER}/${encodeURIComponent(file)}`;
+    });
+  });
+  return Promise.all(promises);
+}
+
+async function applyGamePreset(presetKey) {
+  const normalized = presetKey === 'max471' ? 'max471' : 'default';
+
+  // Ako prelazimo s Default preseta na Max471, sačuvaj eventualne Custom Creator izmjene igrača
+  if (state.activePreset === 'default' && normalized === 'max471') {
+    userCustomBackup = charConfigs.map(c => ({
+      id: c.id,
+      name: c.name,
+      cry: c.cry,
+      customImg: c.customImg
+    }));
+  }
+
+  state.activePreset = normalized;
+
+  if (normalized === 'max471') {
+    await preloadMax471Images();
+    MAX471_PRESET_FILES.forEach(file => {
+      const { charName, targetId } = parsePresetNpcFilename(file);
+      const cfg = charConfigs.find(c => c.id === targetId);
+      if (cfg) {
+        const cached = max471ImageCache[targetId];
+        cfg.name = cached?.name || charName;
+        cfg.cry = MAX471_CRIES[targetId] || `${cfg.name.toUpperCase()} TE UHVATIO!`;
+        cfg.customImg = cached?.img || null;
+      }
+    });
+
+    document.title = 'Five Nights At Max471';
+    const titleEl = document.getElementById('main-game-title');
+    const subEl = document.getElementById('main-game-subtitle');
+    if (titleEl) titleEl.textContent = 'Five Nights At Max471';
+    if (subEl) subEl.textContent = 'Max471 Edition // Kafana & Studio CCTV';
+
+    const creatorBtn = document.getElementById('btn-custom-creator');
+    if (creatorBtn) {
+      creatorBtn.disabled = true;
+      creatorBtn.textContent = '🎭 PRESET: FIVE NIGHTS AT MAX471 (AKTIVAN)';
+    }
+  } else {
+    charConfigs.forEach(c => {
+      const saved = userCustomBackup.find(b => b.id === c.id);
+      c.name = saved ? saved.name : c.defaultName;
+      c.cry = saved ? saved.cry : c.defaultCry;
+      c.customImg = saved ? saved.customImg : null;
+    });
+
+    document.title = 'Five Nights at Balkan: Streamer Edition';
+    const titleEl = document.getElementById('main-game-title');
+    const subEl = document.getElementById('main-game-subtitle');
+    if (titleEl) titleEl.textContent = 'Five Nights at Balkan';
+    if (subEl) subEl.textContent = 'Streamer Edition // Kafana & Studio CCTV';
+
+    const creatorBtn = document.getElementById('btn-custom-creator');
+    if (creatorBtn) {
+      creatorBtn.disabled = false;
+      creatorBtn.textContent = '🎭 CUSTOM STREAMER CREATOR (SLIKE/IMENA)';
+    }
+  }
+
+  const presetBadgeEl = document.getElementById('menu-preset-name');
+  if (presetBadgeEl) {
+    presetBadgeEl.textContent = normalized === 'max471' ? 'Five Nights At Max471' : 'Default / Custom';
+  }
+
+  const hintFoxy = document.getElementById('hint-foxy-name');
+  const hintPuppet = document.getElementById('hint-puppet-name');
+  if (hintFoxy) hintFoxy.textContent = getCharById('omco')?.name || 'Omču';
+  if (hintPuppet) hintPuppet.textContent = getCharById('puppet')?.name || 'Tajni Donator';
+}
+
 let state = {
   screen: 'MENU', // MENU, PLAYING, JUMPSCARE, VICTORY, GAMEOVER
+  activePreset: 'default', // 'default' | 'max471'
+  playerProfile: null, // { id, nickname, preset }
   selectedNight: 1,
   hourDurationSec: 60, // 60 sekundi po satu (6 minuta noć)
   nightTimeElapsed: 0,
@@ -856,6 +1082,10 @@ let state = {
   rightLightOn: false,
   camOpen: false,
   currentCam: '1A',
+  cleanView: false, // Dev Inspektor Soba (zamrznut AI/sat uz prikaz prostorija i dodavanje likova)
+  devShowChars: true,
+  devShowCctvHud: false,
+  devBackup: null,
 
   // Agregat i struja
   power: 100.0,
@@ -1030,6 +1260,18 @@ document.getElementById('btn-custom-creator').addEventListener('click', () => {
 });
 
 document.getElementById('btn-close-creator').addEventListener('click', () => {
+  if (state.activePreset === 'default') {
+    userCustomBackup = charConfigs.map(c => ({
+      id: c.id,
+      name: c.name,
+      cry: c.cry,
+      customImg: c.customImg
+    }));
+    const hintFoxy = document.getElementById('hint-foxy-name');
+    const hintPuppet = document.getElementById('hint-puppet-name');
+    if (hintFoxy) hintFoxy.textContent = getCharById('omco')?.name || 'Omču';
+    if (hintPuppet) hintPuppet.textContent = getCharById('puppet')?.name || 'Tajni Donator';
+  }
   document.getElementById('creator-modal').classList.add('hidden');
 });
 
@@ -1039,6 +1281,12 @@ document.getElementById('btn-reset-chars').addEventListener('click', () => {
     c.cry = c.defaultCry;
     c.customImg = null;
   });
+  userCustomBackup = charConfigs.map(c => ({
+    id: c.id,
+    name: c.name,
+    cry: c.cry,
+    customImg: null
+  }));
   buildCreatorUI();
 });
 
@@ -1195,7 +1443,11 @@ function startNight(nightNum, isCustomNight = false) {
   document.getElementById('menu-screen').classList.add('hidden');
   document.getElementById('hud-layer').classList.add('hidden');
   document.getElementById('phone-box').classList.add('hidden');
-  document.getElementById('tape-warning').classList.add('hidden');
+  const callerTitle = document.getElementById('phone-caller-title');
+  if (callerTitle) callerTitle.textContent = '☎️ DOLAZNI POZIV: GAZDA MILE';
+  const warnEl = document.getElementById('tape-warning');
+  warnEl.textContent = '⚠️ DONACIJSKA TRAKA PRI KRAJU (CAM 5)!';
+  warnEl.classList.add('hidden');
 
   audio.playNightIntroChime(nightNum);
 }
@@ -1336,6 +1588,446 @@ window.toggleDevStats = (enable) => {
   console.log('Dev stats logging is now:', state.devStats.enabled ? 'ENABLED' : 'DISABLED');
   return state.devStats.enabled;
 };
+window.toggleGraphMovement = (enable) => {
+  BALANCE_CONFIG.useGraphMovement = enable !== undefined ? enable : !BALANCE_CONFIG.useGraphMovement;
+  console.log('Nelinearni graf model kretanja (Baka/Choda) je sada:', BALANCE_CONFIG.useGraphMovement ? 'AKTIVAN (GRAPH)' : 'NEAKTIVAN (LINEAR)');
+  return BALANCE_CONFIG.useGraphMovement;
+};
+
+// ============================================================================
+// DEV MOD: INTERAKTIVNI INSPEKTOR SOBA I LIKOVA (PO STVARNIM PUTANJAMA LIKOVA)
+// ============================================================================
+const DEV_ROOMS_ORDER = ['1A', '1B', '1C', '2A', '2B', '3', '4A', '4B', '5', '6', '7', 'OFFICE'];
+
+function getDevValidCharOptionsForRoom(roomKey) {
+  const n = (id) => getCharById(id)?.name || id.toUpperCase();
+
+  switch (roomKey) {
+    case '1A':
+    case '1B':
+      return [
+        {
+          key: 'mudja',
+          label: `🎩 ${n('mudja')} (Freddy)`,
+          isActive: () => state.entities.mudja.loc === roomKey,
+          toggle: () => { state.entities.mudja.loc = state.entities.mudja.loc === roomKey ? '__NONE__' : roomKey; }
+        },
+        {
+          key: 'baka',
+          label: `🐰 ${n('baka')} (Bonnie)`,
+          isActive: () => state.entities.baka.loc === roomKey,
+          toggle: () => { state.entities.baka.loc = state.entities.baka.loc === roomKey ? '__NONE__' : roomKey; }
+        },
+        {
+          key: 'choda',
+          label: `🐔 ${n('choda')} (Chica)`,
+          isActive: () => state.entities.choda.loc === roomKey,
+          toggle: () => { state.entities.choda.loc = state.entities.choda.loc === roomKey ? '__NONE__' : roomKey; }
+        }
+      ];
+
+    case '1C':
+      return [
+        {
+          key: 'omco_0',
+          label: `🦊 ${n('omco')}: Faza 0 (Zavjesa)`,
+          isActive: () => state.entities.omco.stage === 0,
+          toggle: () => { state.entities.omco.stage = 0; state.entities.omco.sprinting = false; }
+        },
+        {
+          key: 'omco_1',
+          label: `🦊 ${n('omco')}: Faza 1 (Viri)`,
+          isActive: () => state.entities.omco.stage === 1,
+          toggle: () => { state.entities.omco.stage = 1; state.entities.omco.sprinting = false; }
+        },
+        {
+          key: 'omco_2',
+          label: `🦊 ${n('omco')}: Faza 2 (Spreman)`,
+          isActive: () => state.entities.omco.stage === 2,
+          toggle: () => { state.entities.omco.stage = 2; state.entities.omco.sprinting = false; }
+        },
+        {
+          key: 'omco_3',
+          label: `🦊 ${n('omco')}: Faza 3 (Pobjegao)`,
+          isActive: () => state.entities.omco.stage === 3,
+          toggle: () => { state.entities.omco.stage = 3; state.entities.omco.sprinting = false; }
+        }
+      ];
+
+    case '2A':
+      return [
+        {
+          key: 'baka',
+          label: `🐰 ${n('baka')} (Bonnie u hodniku)`,
+          isActive: () => state.entities.baka.loc === '2A',
+          toggle: () => { state.entities.baka.loc = state.entities.baka.loc === '2A' ? '__NONE__' : '2A'; }
+        },
+        {
+          key: 'omco_sprint',
+          label: `🏃 ${n('omco')} (Foxy SPRINT animacija)`,
+          isActive: () => !!state.entities.omco.sprinting,
+          toggle: () => {
+            state.entities.omco.sprinting = !state.entities.omco.sprinting;
+            state.entities.omco.stage = state.entities.omco.sprinting ? 3 : 0;
+            state.entities.omco.sprintTimer = 0;
+          }
+        }
+      ];
+
+    case '2B':
+      return [
+        {
+          key: 'baka',
+          label: `🐰 ${n('baka')} (Bonnie u kutu)`,
+          isActive: () => state.entities.baka.loc === '2B',
+          toggle: () => { state.entities.baka.loc = state.entities.baka.loc === '2B' ? '__NONE__' : '2B'; }
+        },
+        {
+          key: 'golden_poster',
+          label: `👑 ${n('golden')} (Plakat IT'S ME)`,
+          isActive: () => !!state.goldenFreddy.posterActive,
+          toggle: () => { state.goldenFreddy.posterActive = !state.goldenFreddy.posterActive; }
+        }
+      ];
+
+    case '3':
+      return [
+        {
+          key: 'baka',
+          label: `🐰 ${n('baka')} (Bonnie u Špajzi)`,
+          isActive: () => state.entities.baka.loc === '3',
+          toggle: () => { state.entities.baka.loc = state.entities.baka.loc === '3' ? '__NONE__' : '3'; }
+        }
+      ];
+
+    case '4A':
+    case '4B':
+    case '7':
+      return [
+        {
+          key: 'mudja',
+          label: `🎩 ${n('mudja')} (Freddy)`,
+          isActive: () => state.entities.mudja.loc === roomKey,
+          toggle: () => { state.entities.mudja.loc = state.entities.mudja.loc === roomKey ? '__NONE__' : roomKey; }
+        },
+        {
+          key: 'choda',
+          label: `🐔 ${n('choda')} (Chica)`,
+          isActive: () => state.entities.choda.loc === roomKey,
+          toggle: () => { state.entities.choda.loc = state.entities.choda.loc === roomKey ? '__NONE__' : roomKey; }
+        }
+      ];
+
+    case '5':
+      return [
+        {
+          key: 'baka',
+          label: `🐰 ${n('baka')} (Bonnie u Backstageu)`,
+          isActive: () => state.entities.baka.loc === '5',
+          toggle: () => { state.entities.baka.loc = state.entities.baka.loc === '5' ? '__NONE__' : '5'; }
+        },
+        {
+          key: 'puppet_peek',
+          label: `🎭 ${n('puppet')} (Puppet viri - 30%)`,
+          isActive: () => state.tapeCharge > 20 && state.tapeCharge < 55,
+          toggle: () => {
+            state.entities.puppet.released = false;
+            state.tapeCharge = (state.tapeCharge > 20 && state.tapeCharge < 55) ? 100 : 32;
+          }
+        },
+        {
+          key: 'puppet_crit',
+          label: `💀 ${n('puppet')} (Puppet izlazi - 10%)`,
+          isActive: () => state.tapeCharge <= 20,
+          toggle: () => {
+            state.entities.puppet.released = false;
+            state.tapeCharge = state.tapeCharge <= 20 ? 100 : 10;
+          }
+        }
+      ];
+
+    case '6':
+      return [
+        {
+          key: 'choda',
+          label: `🐔 ${n('choda')} (Chica za roštiljem)`,
+          isActive: () => state.entities.choda.loc === '6',
+          toggle: () => { state.entities.choda.loc = state.entities.choda.loc === '6' ? '__NONE__' : '6'; }
+        },
+        {
+          key: 'mudja',
+          label: `🎩 ${n('mudja')} (Freddy za roštiljem)`,
+          isActive: () => state.entities.mudja.loc === '6',
+          toggle: () => { state.entities.mudja.loc = state.entities.mudja.loc === '6' ? '__NONE__' : '6'; }
+        }
+      ];
+
+    case 'OFFICE':
+      return [
+        {
+          key: 'office_baka',
+          label: `🐰 Lijeva vrata: ${n('baka')}`,
+          isActive: () => state.entities.baka.loc === 'LEFT_DOOR' && state.leftLightOn,
+          toggle: () => {
+            const active = state.entities.baka.loc === 'LEFT_DOOR' && state.leftLightOn;
+            state.entities.baka.loc = active ? '__NONE__' : 'LEFT_DOOR';
+            state.leftLightOn = !active;
+            if (!active) state.panX = 0; // Pomiče pogled prema lijevim vratima
+          }
+        },
+        {
+          key: 'office_omco',
+          label: `🏃 Lijevi prozor: ${n('omco')} Sprint`,
+          isActive: () => !!state.entities.omco.sprinting,
+          toggle: () => {
+            state.entities.omco.sprinting = !state.entities.omco.sprinting;
+            state.entities.omco.sprintTimer = 1.45;
+            if (state.entities.omco.sprinting) state.panX = 0;
+          }
+        },
+        {
+          key: 'office_mudja',
+          label: `🎩 Desna vrata: ${n('mudja')}`,
+          isActive: () => state.entities.mudja.loc === 'RIGHT_DOOR' && state.rightLightOn,
+          toggle: () => {
+            const active = state.entities.mudja.loc === 'RIGHT_DOOR' && state.rightLightOn;
+            if (active) {
+              state.entities.mudja.loc = '__NONE__';
+              state.rightLightOn = false;
+            } else {
+              state.entities.choda.loc = '__NONE__';
+              state.entities.mudja.loc = 'RIGHT_DOOR';
+              state.rightLightOn = true;
+              state.panX = state.officeWidth - canvas.width;
+            }
+          }
+        },
+        {
+          key: 'office_choda',
+          label: `🐔 Desna vrata: ${n('choda')}`,
+          isActive: () => state.entities.choda.loc === 'RIGHT_DOOR' && state.rightLightOn,
+          toggle: () => {
+            const active = state.entities.choda.loc === 'RIGHT_DOOR' && state.rightLightOn;
+            if (active) {
+              state.entities.choda.loc = '__NONE__';
+              state.rightLightOn = false;
+            } else {
+              state.entities.mudja.loc = '__NONE__';
+              state.entities.choda.loc = 'RIGHT_DOOR';
+              state.rightLightOn = true;
+              state.panX = state.officeWidth - canvas.width;
+            }
+          }
+        },
+        {
+          key: 'office_golden',
+          label: `👑 Na podu: ${n('golden')}`,
+          isActive: () => !!state.goldenFreddy.inOffice,
+          toggle: () => {
+            state.goldenFreddy.inOffice = !state.goldenFreddy.inOffice;
+            state.goldenFreddy.timer = 0;
+            if (state.goldenFreddy.inOffice) state.panX = 160;
+          }
+        }
+      ];
+
+    default:
+      return [];
+  }
+}
+
+function clearAllCharactersInDevMode() {
+  state.entities.mudja.loc = '__NONE__';
+  state.entities.baka.loc = '__NONE__';
+  state.entities.choda.loc = '__NONE__';
+  state.entities.omco.stage = 0;
+  state.entities.omco.sprinting = false;
+  state.entities.omco.sprintTimer = 0;
+  state.entities.puppet.released = false;
+  state.tapeCharge = 100;
+  state.goldenFreddy.posterActive = false;
+  state.goldenFreddy.inOffice = false;
+  state.leftLightOn = false;
+  state.rightLightOn = false;
+}
+
+function renderDevInspectorToolbar() {
+  const bar = document.getElementById('dev-inspector-bar');
+  if (!bar) return;
+  if (!state.cleanView) {
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+
+  const currentRoom = state.camOpen ? state.currentCam : 'OFFICE';
+  const titleEl = document.getElementById('dev-current-room-label');
+  if (titleEl) {
+    titleEl.textContent = currentRoom === 'OFFICE'
+      ? '🏢 URED MODERATORA (Pomiči miš lijevo/desno za panoramu, klikaj DOOR/LIGHT)'
+      : CAMERAS[currentRoom]?.name || `CAM ${currentRoom}`;
+  }
+
+  const presetBtn = document.getElementById('btn-dev-toggle-preset');
+  if (presetBtn) {
+    presetBtn.textContent = state.activePreset === 'max471' ? '🎭 Preset: Max471' : '🎭 Preset: Default';
+    presetBtn.classList.toggle('active', state.activePreset === 'max471');
+  }
+
+  const cctvBtn = document.getElementById('btn-dev-toggle-cctv');
+  if (cctvBtn) {
+    cctvBtn.textContent = state.devShowCctvHud ? '📺 CCTV HUD: ON' : '📺 CCTV HUD: OFF';
+    cctvBtn.classList.toggle('active', !!state.devShowCctvHud);
+  }
+
+  // Gumbi za svih 11 kamera + Ured
+  const roomsWrap = document.getElementById('dev-room-buttons');
+  if (roomsWrap) {
+    roomsWrap.replaceChildren();
+    DEV_ROOMS_ORDER.forEach(rk => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dev-room-btn' + (currentRoom === rk ? ' active' : '');
+      btn.textContent = rk === 'OFFICE' ? '🏢 URED' : `CAM ${rk}`;
+      btn.addEventListener('click', () => {
+        window.cleanView(rk);
+      });
+      roomsWrap.appendChild(btn);
+    });
+  }
+
+  // Gumbi za dodavanje/uklanjanje isključivo likova koji mogu ući u ovu sobu
+  const charsWrap = document.getElementById('dev-char-buttons');
+  if (charsWrap) {
+    charsWrap.replaceChildren();
+    const options = getDevValidCharOptionsForRoom(currentRoom);
+    options.forEach(opt => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      const active = opt.isActive();
+      chip.className = 'dev-char-chip' + (active ? ' spawned' : '');
+      chip.textContent = `${active ? '✓ ' : '+ '}${opt.label}`;
+      chip.addEventListener('click', () => {
+        state.devShowChars = true;
+        opt.toggle();
+        renderDevInspectorToolbar();
+      });
+      charsWrap.appendChild(chip);
+    });
+  }
+}
+
+window.cleanView = function(target) {
+  if (target === false || target === 'off' || target === 'stop' || target === 'exit' || (target === undefined && state.cleanView)) {
+    state.cleanView = false;
+    document.getElementById('dev-inspector-bar')?.classList.add('hidden');
+    document.querySelector('.crt-overlay')?.classList.remove('hidden');
+
+    if (state.devBackup) {
+      const b = state.devBackup;
+      state.screen = b.screen;
+      state.camOpen = b.camOpen;
+      state.monitorAnim = b.monitorAnim;
+      state.monitorState = b.monitorState;
+      state.currentCam = b.currentCam;
+      state.tapeCharge = b.tapeCharge;
+      state.leftDoorClosed = b.leftDoorClosed;
+      state.rightDoorClosed = b.rightDoorClosed;
+      state.leftLightOn = b.leftLightOn;
+      state.rightLightOn = b.rightLightOn;
+      state.entities = JSON.parse(JSON.stringify(b.entities));
+      state.goldenFreddy = JSON.parse(JSON.stringify(b.goldenFreddy));
+      state.devBackup = null;
+
+      if (state.screen === 'MENU') {
+        document.getElementById('menu-screen')?.classList.remove('hidden');
+        document.getElementById('hud-layer')?.classList.add('hidden');
+      } else if (state.screen === 'PLAYING') {
+        document.getElementById('menu-screen')?.classList.add('hidden');
+        document.getElementById('hud-layer')?.classList.remove('hidden');
+        document.getElementById('cam-toggle-bar')?.classList.remove('hidden');
+      }
+    } else {
+      state.screen = 'MENU';
+      document.getElementById('menu-screen')?.classList.remove('hidden');
+      document.getElementById('hud-layer')?.classList.add('hidden');
+    }
+
+    console.log('%c[DEV INSPEKTOR] Zatvoren. Vraćena normalna igra.', 'color: #33ff55; font-weight: bold;');
+    return false;
+  }
+
+  // Prvi ulazak u Dev Mod -> spremi stanje igre i očisti sobe da počne od čiste prostorije
+  if (!state.cleanView) {
+    state.devBackup = {
+      screen: state.screen,
+      camOpen: state.camOpen,
+      monitorAnim: state.monitorAnim,
+      monitorState: state.monitorState,
+      currentCam: state.currentCam,
+      tapeCharge: state.tapeCharge,
+      leftDoorClosed: state.leftDoorClosed,
+      rightDoorClosed: state.rightDoorClosed,
+      leftLightOn: state.leftLightOn,
+      rightLightOn: state.rightLightOn,
+      entities: JSON.parse(JSON.stringify(state.entities)),
+      goldenFreddy: JSON.parse(JSON.stringify(state.goldenFreddy))
+    };
+    clearAllCharactersInDevMode();
+  }
+
+  state.cleanView = true;
+  state.devShowChars = true;
+  state.powerOut = false;
+
+  const adminDlg = document.getElementById('admin-dialog');
+  if (adminDlg && adminDlg.open) adminDlg.close();
+
+  document.getElementById('hud-layer')?.classList.add('hidden');
+  document.getElementById('cam-toggle-bar')?.classList.add('hidden');
+  document.querySelector('.crt-overlay')?.classList.add('hidden');
+  document.getElementById('phone-box')?.classList.add('hidden');
+  document.getElementById('creator-modal')?.classList.add('hidden');
+  document.getElementById('custom-night-modal')?.classList.add('hidden');
+  if (typeof audio !== 'undefined' && audio.stopPhoneSpeech) audio.stopPhoneSpeech();
+  if (typeof audio !== 'undefined' && audio.updateContinuousAudio) audio.updateContinuousAudio(false, false, false, false);
+
+  if (state.screen !== 'PLAYING') {
+    state.screen = 'PLAYING';
+    document.getElementById('menu-screen')?.classList.add('hidden');
+  }
+
+  let room = null;
+  if (typeof target === 'string') {
+    room = target.trim().toUpperCase();
+  } else if (typeof target === 'number') {
+    const numMap = { 1: '1A', 2: '2A', 3: '3', 4: '4A', 5: '5', 6: '6', 7: '7' };
+    room = numMap[target] || String(target);
+  }
+
+  if (room === 'OFFICE' || room === 'URED') {
+    state.camOpen = false;
+    state.monitorAnim = 0.0;
+    state.monitorState = 'CLOSED';
+  } else if (room && CAMERAS[room]) {
+    state.camOpen = true;
+    state.monitorAnim = 1.0;
+    state.monitorState = 'OPEN';
+    state.currentCam = room;
+  } else if (room === null) {
+    state.camOpen = true;
+    state.monitorAnim = 1.0;
+    state.monitorState = 'OPEN';
+  }
+
+  renderDevInspectorToolbar();
+  return `Dev Inspektor: ${state.camOpen ? state.currentCam : 'OFFICE'}`;
+};
+
+window.devMode = window.cleanView;
+window.inspectRoom = window.cleanView;
+window.testCleanRoom = window.cleanView;
+window.cistaSoba = window.cleanView;
 
 // ----------------------------------------------------------------------------
 // 6. UPDATE PETLJA (Fizika, Potrošnja Struje, AI Streamera)
@@ -1429,6 +2121,13 @@ function updateGame(dt) {
   }
 
   // Prolazak vremena (00:00 -> 06:00)
+  if (state.cleanView) {
+    // U Dev Inspektor načinu rada zamrzavamo sat, agregat i AI napade, ali vrtimo Foxy sprint petlju ako je upaljena
+    if (state.devShowChars && state.entities.omco.sprinting) {
+      state.entities.omco.sprintTimer = (state.entities.omco.sprintTimer + dt) % 2.25;
+    }
+    return;
+  }
   state.nightTimeElapsed += dt;
   state.currentHour = Math.floor(state.nightTimeElapsed / state.hourDurationSec);
 
@@ -1453,7 +2152,7 @@ function updateGame(dt) {
       audio.stopToreador();
     }
     if (state.powerOutTimer > 11.5) {
-      triggerJumpscare('mudja', 'NESTALO JE STRUJE U AGREGATU!');
+      triggerJumpscare('mudja', `NESTALO JE STRUJE U AGREGATU (${getCharById('mudja').name.toUpperCase()})!`);
     }
     return;
   }
@@ -1527,7 +2226,7 @@ function updateGame(dt) {
 
     if (state.tapeCharge <= 0) {
       state.entities.puppet.released = true;
-      warnEl.textContent = '💀 TAJNI DONATOR JE PUŠTEN!';
+      warnEl.textContent = `💀 ${getCharById('puppet').name.toUpperCase()} DOLAZI!`;
     }
   }
 
@@ -1608,10 +2307,10 @@ function updateGame(dt) {
           omcoEnt.progress = Math.random() * 20;
           state.officeShake = 1.0;
           state.doorImpactNoticeTimer = 2.5;
-          state.doorImpactNotice = `⚡ OMČO JE UDARIO U LIJEVA VRATA! (-${BALANCE_CONFIG.omcoDoorPenalty.toFixed(1)}% STRUJE)`;
+          state.doorImpactNotice = `⚡ ${getCharById('omco').name.toUpperCase()} JE UDARIO U LIJEVA VRATA! (-${BALANCE_CONFIG.omcoDoorPenalty.toFixed(1)}% STRUJE)`;
           spawnDoorSparks(230, 320, 32);
         } else {
-          triggerJumpscare('omco', 'OMČO TE UHVATIO U SPRINTU KROZ LIJEVI HODNIK!');
+          triggerJumpscare('omco', `${getCharById('omco').name.toUpperCase()} TE UHVATIO U SPRINTU KROZ LIJEVI HODNIK!`);
           return;
         }
       }
@@ -1647,9 +2346,15 @@ function updateGame(dt) {
 
       if (ent.doorWait >= 4.8) {
         if (doorClosed) {
-          // Vrata su zatvorena – streamer udara u roletnu i vraća se na početak hodnika
+          // Vrata su zatvorena – streamer udara u roletnu i povlači se
           audio.playDoorBang();
-          ent.loc = isLeft ? '1B' : '1B';
+          if (BALANCE_CONFIG.useGraphMovement && id === 'baka') {
+            ent.loc = Math.random() < 0.70 ? '1B' : '2A';
+          } else if (BALANCE_CONFIG.useGraphMovement && id === 'choda') {
+            ent.loc = Math.random() < 0.60 ? '1B' : '4A';
+          } else {
+            ent.loc = '1B';
+          }
           ent.doorWait = 0;
           ent.moveTimer = 0;
         } else {
@@ -1673,11 +2378,20 @@ function updateGame(dt) {
 
       const roll = Math.floor(Math.random() * 20) + 1;
       if (roll <= cfg.aiLevel) {
-        const idx = cfg.path.indexOf(ent.loc);
-        if (idx >= 0 && idx < cfg.path.length - 1) {
-          ent.loc = cfg.path[idx + 1];
+        if (BALANCE_CONFIG.useGraphMovement && (id === 'baka' || id === 'choda')) {
+          // Nelinearni graf prijelaza (točno jedan prijelaz po intervalu!)
+          const graph = id === 'baka' ? BAKA_TRANSITIONS : CHODA_TRANSITIONS;
+          ent.loc = getNextGraphLocation(graph, ent.loc);
           ent.doorWait = 0;
           audio.playFootsteps(false);
+        } else {
+          // Postojeći linearni fallback
+          const idx = cfg.path.indexOf(ent.loc);
+          if (idx >= 0 && idx < cfg.path.length - 1) {
+            ent.loc = cfg.path[idx + 1];
+            ent.doorWait = 0;
+            audio.playFootsteps(false);
+          }
         }
       }
     }
@@ -1734,6 +2448,35 @@ function updateHUD() {
 // ----------------------------------------------------------------------------
 // 7. CRTANJE LIKOVA (Vektorske karikature ili učitana custom slika lica)
 // ----------------------------------------------------------------------------
+function drawCircularCoverImage(g, img, cx, cy, radius, bgFill = '#141720', tintColor = null) {
+  if (!img || img.complete === false || (img.naturalWidth === 0 && img.width === 0)) return false;
+  const iw = img.naturalWidth || img.width || 1;
+  const ih = img.naturalHeight || img.height || 1;
+  const scale = Math.max((radius * 2) / iw, (radius * 2) / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+
+  g.save();
+  g.beginPath();
+  g.arc(cx, cy, radius, 0, Math.PI * 2);
+  g.closePath();
+  g.clip();
+
+  if (bgFill) {
+    g.fillStyle = bgFill;
+    g.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  }
+  g.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+
+  if (tintColor) {
+    g.fillStyle = tintColor;
+    g.globalAlpha = (g.globalAlpha || 1) * 0.55;
+    g.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  }
+  g.restore();
+  return true;
+}
+
 function drawCharacterPortrait(g, charCfg, cx, cy, radius, isJumpscare = false) {
   g.save();
 
@@ -1760,20 +2503,17 @@ function drawCharacterPortrait(g, charCfg, cx, cy, radius, isJumpscare = false) 
   }
 
   // Glava (ili učitana custom slika ili vektorska karikatura)
-  if (charCfg.customImg) {
-    g.save();
-    g.beginPath();
-    g.arc(cx, cy, radius, 0, Math.PI * 2);
-    g.closePath();
-    g.clip();
-    g.drawImage(charCfg.customImg, cx - radius, cy - radius, radius * 2, radius * 2);
-    g.restore();
-
-    g.strokeStyle = isJumpscare ? '#ff0000' : '#222';
-    g.lineWidth = 4;
+  if (charCfg.customImg && drawCircularCoverImage(g, charCfg.customImg, cx, cy, radius, isJumpscare ? '#240004' : '#141720')) {
+    g.strokeStyle = isJumpscare ? '#ff1111' : '#222';
+    g.lineWidth = isJumpscare ? 5 : 4;
+    if (isJumpscare) {
+      g.shadowColor = '#ff0000';
+      g.shadowBlur = 18;
+    }
     g.beginPath();
     g.arc(cx, cy, radius, 0, Math.PI * 2);
     g.stroke();
+    g.shadowBlur = 0;
   } else {
     // Vektorska glava
     g.fillStyle = charCfg.color;
@@ -1831,11 +2571,12 @@ function drawCharacterPortrait(g, charCfg, cx, cy, radius, isJumpscare = false) 
       g.fillStyle = '#eee';
       g.fillRect(tx - 3, cy + radius * 0.24, 5, 6);
     }
+
+    // Šilterica / Šubara / Kuharska kapa (samo za vektorske karikature)
+    g.fillStyle = charCfg.hatColor;
+    g.fillRect(cx - radius * 0.7, cy - radius * 1.15, radius * 1.4, radius * 0.32);
   }
 
-  // Šilterica / Šubara / Kuharska kapa
-  g.fillStyle = charCfg.hatColor;
-  g.fillRect(cx - radius * 0.7, cy - radius * 1.15, radius * 1.4, radius * 0.32);
   g.restore();
 }
 
@@ -1966,7 +2707,7 @@ function renderOffice() {
   ctx.fillStyle = '#ffcc00';
   ctx.font = 'bold 17px Courier New';
   ctx.textAlign = 'center';
-  ctx.fillText('★ BALKAN STREAM SQUAD ★', 900, 92);
+  ctx.fillText(state.activePreset === 'max471' ? '★ FIVE NIGHTS AT MAX471 ★' : '★ BALKAN STREAM SQUAD ★', 900, 92);
 
   // Likovi na posteru
   drawCharacterPortrait(ctx, getCharById('baka'), 805, 165, 34);
@@ -2101,7 +2842,7 @@ function renderOffice() {
     ctx.fillStyle = '#33ff55';
     ctx.font = '11px Courier New';
     ctx.textAlign = 'left';
-    ctx.fillText('BALKAN-OS v1.9', 624, 376);
+    ctx.fillText(state.activePreset === 'max471' ? 'MAX471-OS v1.9' : 'BALKAN-OS v1.9', 624, 376);
     ctx.fillText(`CAM: ${state.currentCam}`, 624, 396);
     ctx.fillText(`BATERIJA: ${Math.ceil(state.power)}%`, 624, 416);
     ctx.fillText('STATUS: AKTIVAN', 624, 436);
@@ -2198,7 +2939,7 @@ function renderOffice() {
   }
 
   // Obavijest na vrhu ekrana u uredu
-  if (state.doorImpactNoticeTimer > 0) {
+  if (state.doorImpactNoticeTimer > 0 && !state.cleanView) {
     ctx.save();
     ctx.fillStyle = 'rgba(20, 0, 0, 0.88)';
     ctx.fillRect(state.panX + canvas.width / 2 - 280, 75, 560, 42);
@@ -2213,7 +2954,7 @@ function renderOffice() {
   }
 
   // Zlatni Muđa (Golden Freddy) sklupčan na podu ureda
-  if (state.goldenFreddy && state.goldenFreddy.inOffice && !state.powerOut) {
+  if (state.goldenFreddy && state.goldenFreddy.inOffice && !state.powerOut && (!state.cleanView || state.devShowChars)) {
     drawGoldenFreddySlumped(ctx, 640, 575, 1.15);
   }
 
@@ -2326,7 +3067,7 @@ function drawDoorwayAndControls(isLeft) {
   }
 
   // Ako je upaljeno svjetlo i streamer je pred vratima – prikaži realistični model na ulazu!
-  if (lightOn && !state.powerOut) {
+  if (lightOn && !state.powerOut && (!state.cleanView || state.devShowChars)) {
     if (isLeft && state.entities.baka.loc === 'LEFT_DOOR') {
       drawFullBodyAnimatronic(ctx, getCharById('baka'), doorX + 110, doorY + doorH - 25, 410, 'door', 1.0);
       drawCharacterPortrait(ctx, getCharById('baka'), winX + 68, winY + 130, 48);
@@ -2410,7 +3151,18 @@ function renderCCTV() {
   // VIZUALNI 3D PERSPEKTIVNI PRIKAZ SVIH 11 KAMERA
   // --------------------------------------------------------------------------
   drawCameraRoomBackground(camId);
-  drawCharactersOnCamera(camId);
+
+  // Ako je aktivan Dev Inspektor Soba: iscrtaj odabrane likove, a CCTV sučelje samo ako je uključeno
+  if (state.cleanView) {
+    if (state.devShowChars) {
+      drawCharactersOnCamera(camId);
+    }
+    if (!state.devShowCctvHud) {
+      return;
+    }
+  } else {
+    drawCharactersOnCamera(camId);
+  }
 
   // --------------------------------------------------------------------------
   // MEHANIKA KAZETOFONA / DONACIJSKE TRAKE (uvijek prikazana na CAM 5 + brzi bar)
@@ -2482,17 +3234,18 @@ const ROOM_SLOTS_3D = {
 };
 
 function drawCameraRoomBackground(camId) {
+  const hideChars = state.cleanView && !state.devShowChars;
   switch (camId) {
     case '1A': drawStageCAM1A(ctx); break;
     case '1B': drawDiningHallCAM1B(ctx); break;
-    case '1C': drawGreenScreenCAM1C(ctx, getCharById('omco'), state.entities.omco); break;
-    case '2A': drawWestHallwayCAM2A(ctx, getCharById('omco'), state.entities.omco); break;
+    case '1C': drawGreenScreenCAM1C(ctx, getCharById('omco'), hideChars ? { stage: 0 } : state.entities.omco); break;
+    case '2A': drawWestHallwayCAM2A(ctx, getCharById('omco'), hideChars ? { sprinting: false, sprintTimer: 0 } : state.entities.omco); break;
     case '2B': drawWestCornerCAM2B(ctx); break;
     case '3':  drawSupplyClosetCAM3(ctx); break;
     case '4A': drawEastHallwayCAM4A(ctx); break;
     case '4B': drawEastCornerCAM4B(ctx); break;
     case '5':  drawBackstageCAM5(ctx); break;
-    case '6':  drawKitchenCAM6(ctx, state.entities.choda.loc === '6' || state.entities.mudja.loc === '6'); break;
+    case '6':  drawKitchenCAM6(ctx, hideChars ? false : (state.entities.choda.loc === '6' || state.entities.mudja.loc === '6')); break;
     case '7':  drawRestroomsCAM7(ctx); break;
     default:
       ctx.fillStyle = '#0a0d10';
@@ -2538,7 +3291,14 @@ function drawCharactersOnCamera(camId) {
   }
 
   // Ostale sobe - prirodna visina i položaj na podu u 3D perspektivi
-  const slots = ROOM_SLOTS_3D[camId] || [{ groundX: 450, groundY: 480, height: 200 }];
+  let slots = ROOM_SLOTS_3D[camId] || [{ groundX: 450, groundY: 480, height: 200 }];
+  if (camId === '4B' && present.length > 1) {
+    // Ako su i Choda i Muđa istodobno u desnom kutu 4B, stoje jedno uz drugo
+    slots = [
+      { groundX: 420, groundY: 575, height: 280 },
+      { groundX: 580, groundY: 575, height: 280 }
+    ];
+  }
   present.forEach((id, index) => {
     const ch = getCharById(id);
     const slot = slots[Math.min(index, slots.length - 1)];
@@ -2879,10 +3639,10 @@ function renderScreen() {
   if (state.screen === 'PLAYING') {
     if (state.monitorAnim >= 1.0) {
       renderCCTV();
-      if (state.camStaticTimer > 0) renderCamStaticGlitch(ctx);
+      if (state.camStaticTimer > 0 && !state.cleanView) renderCamStaticGlitch(ctx);
     } else if (state.monitorAnim <= 0.0) {
       renderOffice();
-      if (state.goldenFreddy && state.goldenFreddy.inOffice && !state.powerOut) {
+      if (state.goldenFreddy && state.goldenFreddy.inOffice && !state.powerOut && !state.cleanView) {
         renderGoldenHallucinations(ctx);
       }
     } else {
@@ -2952,7 +3712,7 @@ function renderScreen() {
 
     ctx.fillStyle = '#111';
     ctx.font = 'bold 20px Courier New';
-    ctx.fillText('BALKANSKA STREAMING KAFANA D.O.O.', 640, 370);
+    ctx.fillText(state.activePreset === 'max471' ? 'FIVE NIGHTS AT MAX471 D.O.O.' : 'BALKANSKA STREAMING KAFANA D.O.O.', 640, 370);
     ctx.font = '18px Courier New';
     ctx.fillText(`ISPLATA ZA NOĆ ${state.selectedNight}:`, 640, 412);
     ctx.fillStyle = '#157728';
@@ -3205,7 +3965,22 @@ function drawJumpscareFace(ctx, ch, cx, cy, radius, jawDrop, headAngle, tintColo
   ctx.stroke();
   ctx.restore();
 
-  // 3. GORNJA GLAVA
+  // 3. GORNJA GLAVA (VLASTITA / PRESET SLIKA ILI VEKTORSKI HOROR ANIMATRONIK)
+  if (ch.customImg && drawCircularCoverImage(ctx, ch.customImg, 0, -radius * 0.05, radius * 1.02, '#1f0205', tintColor)) {
+    ctx.strokeStyle = tintColor || '#ff1111';
+    ctx.lineWidth = 6;
+    if (!tintColor) {
+      ctx.shadowColor = '#ff0000';
+      ctx.shadowBlur = 24;
+    }
+    ctx.beginPath();
+    ctx.arc(0, -radius * 0.05, radius * 1.02, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.restore();
+    return;
+  }
+
   ctx.fillStyle = mainColor;
   ctx.beginPath();
   ctx.arc(0, -radius * 0.05, radius, 0, Math.PI * 2);
@@ -3374,7 +4149,8 @@ function triggerGoldenJumpscare() {
     pitch: 110
   };
   state.jumpscareTimer = 0;
-  state.endReason = 'ZLATNI MUĐA TE PREUZEO (NISI DIGAO MONITOR NA VRIJEME)';
+  const gfName = (state.jumpscareChar.name || 'Zlatni Muđa').toUpperCase();
+  state.endReason = `${gfName} TE PREUZEO (NISI DIGAO MONITOR NA VRIJEME)`;
   document.getElementById('hud-layer').classList.add('hidden');
   document.getElementById('phone-box').classList.add('hidden');
   audio.stopPhoneSpeech();
@@ -3382,7 +4158,7 @@ function triggerGoldenJumpscare() {
   audio.playGoldenJumpscareScream();
 
   if (state.devStats) {
-    state.devStats.outcome = 'PORAZ: ZLATNI MUĐA (GOLDEN FREDDY)';
+    state.devStats.outcome = `PORAZ: ${gfName} (GOLDEN FREDDY)`;
     state.devStats.remainingPower = state.power;
     if (state.devStats.enabled) printDevSummary();
   }
@@ -3511,64 +4287,73 @@ function drawGoldenFreddySlumped(ctx, x, y, scale = 1.0) {
   ctx.arc(42, -45, 9, 0, Math.PI * 2);
   ctx.fill();
 
-  // Lubanja
-  const headGrad = ctx.createRadialGradient(0, -10, 10, 0, 0, 52);
-  headGrad.addColorStop(0, '#f2ca38');
-  headGrad.addColorStop(0.7, '#d4a017');
-  headGrad.addColorStop(1, '#8f6800');
-  ctx.fillStyle = headGrad;
-  ctx.beginPath();
-  ctx.arc(0, 0, 48, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#221a00';
-  ctx.lineWidth = 3.5;
-  ctx.stroke();
-
-  // Njuška
-  ctx.fillStyle = '#fce268';
-  ctx.beginPath();
-  ctx.ellipse(-16, 12, 18, 14, 0, 0, Math.PI * 2);
-  ctx.ellipse(16, 12, 18, 14, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Nos
-  ctx.fillStyle = '#0a0a0f';
-  ctx.beginPath();
-  ctx.ellipse(0, 6, 9, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Čeljust
-  ctx.fillStyle = '#060608';
-  ctx.fillRect(-22, 24, 44, 18);
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 1.5;
-  for (let z = -16; z <= 16; z += 8) {
-    ctx.fillStyle = '#ddd';
-    ctx.fillRect(z - 2, 25, 5, 6);
-  }
-
-  // Crne očne šupljine
-  ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.arc(-20, -12, 14, 0, Math.PI * 2);
-  ctx.arc(20, -12, 14, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#1a1400';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // Sićušne svijetleće bijele točke
-  const eyeFlicker = Math.sin(Date.now() * 0.03) > -0.7;
-  if (eyeFlicker) {
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = '#00ffff';
-    ctx.shadowBlur = 6;
+  // Lubanja (ili custom slika za Golden Freddy / Fiqo)
+  const gfCfg = getCharById('golden');
+  if (gfCfg && gfCfg.customImg && drawCircularCoverImage(ctx, gfCfg.customImg, 0, 0, 48, '#1a1200')) {
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(-20, -12, 2.5, 0, Math.PI * 2);
-    ctx.arc(20, -12, 2.5, 0, Math.PI * 2);
+    ctx.arc(0, 0, 48, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    const headGrad = ctx.createRadialGradient(0, -10, 10, 0, 0, 52);
+    headGrad.addColorStop(0, '#f2ca38');
+    headGrad.addColorStop(0.7, '#d4a017');
+    headGrad.addColorStop(1, '#8f6800');
+    ctx.fillStyle = headGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 48, 0, Math.PI * 2);
     ctx.fill();
-    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#221a00';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    // Njuška
+    ctx.fillStyle = '#fce268';
+    ctx.beginPath();
+    ctx.ellipse(-16, 12, 18, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(16, 12, 18, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Nos
+    ctx.fillStyle = '#0a0a0f';
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 9, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Čeljust
+    ctx.fillStyle = '#060608';
+    ctx.fillRect(-22, 24, 44, 18);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    for (let z = -16; z <= 16; z += 8) {
+      ctx.fillStyle = '#ddd';
+      ctx.fillRect(z - 2, 25, 5, 6);
+    }
+
+    // Crne očne šupljine
+    ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    ctx.arc(-20, -12, 14, 0, Math.PI * 2);
+    ctx.arc(20, -12, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1a1400';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Sićušne svijetleće bijele točke
+    const eyeFlicker = Math.sin(Date.now() * 0.03) > -0.7;
+    if (eyeFlicker) {
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#00ffff';
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.arc(-20, -12, 2.5, 0, Math.PI * 2);
+      ctx.arc(20, -12, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
   }
 
   // Crni cilindar
@@ -3660,7 +4445,7 @@ function renderCrashScreen(ctx) {
   ctx.fillStyle = '#888';
   ctx.font = '16px Courier New';
   ctx.fillText('A supernatural anomaly was detected in Office memory.', W / 2, 400);
-  ctx.fillText('Nisi podigao monitor na vrijeme i Zlatni Muđa je srušio igru.', W / 2, 430);
+  ctx.fillText(`Nisi podigao monitor na vrijeme i ${getCharById('golden')?.name || 'Zlatni Muđa'} je srušio igru.`, W / 2, 430);
 
   ctx.fillStyle = '#ffcc00';
   ctx.font = 'bold 18px Courier New';
@@ -3767,29 +4552,33 @@ canvas.addEventListener('mousedown', e => {
       return;
     }
 
-    // Provjeri klik na gumb kazetofona (CAM 5)
-    if (pos.x >= 59 && pos.x <= 421 && pos.y >= 599 && pos.y <= 637) {
-      if (state.currentCam !== '5') {
-        state.currentCam = '5';
-        state.camStaticTimer = 0.16;
-        audio.playCamStaticBurst();
-        audio.playCamBlip();
-      } else {
-        state.windingTape = true;
-      }
-      return;
-    }
-
-    // Provjeri klik na kamere na tlocrtu
-    for (const cam of Object.values(CAMERAS)) {
-      if (pos.x >= cam.x - 22 && pos.x <= cam.x + 22 && pos.y >= cam.y - 12 && pos.y <= cam.y + 12) {
-        state.currentCam = cam.id;
-        state.camStaticTimer = 0.16;
-        state.windingTape = false;
-        if (cam.id === '2B') checkGoldenFreddyPoster();
-        audio.playCamStaticBurst();
-        audio.playCamBlip();
+    if (!state.cleanView || state.devShowCctvHud) {
+      // Provjeri klik na gumb kazetofona (CAM 5)
+      if (pos.x >= 59 && pos.x <= 421 && pos.y >= 599 && pos.y <= 637) {
+        if (state.currentCam !== '5') {
+          state.currentCam = '5';
+          state.camStaticTimer = 0.16;
+          audio.playCamStaticBurst();
+          audio.playCamBlip();
+          if (state.cleanView) renderDevInspectorToolbar();
+        } else {
+          state.windingTape = true;
+        }
         return;
+      }
+
+      // Provjeri klik na kamere na tlocrtu
+      for (const cam of Object.values(CAMERAS)) {
+        if (pos.x >= cam.x - 22 && pos.x <= cam.x + 22 && pos.y >= cam.y - 12 && pos.y <= cam.y + 12) {
+          state.currentCam = cam.id;
+          state.camStaticTimer = 0.16;
+          state.windingTape = false;
+          if (cam.id === '2B' && !state.cleanView) checkGoldenFreddyPoster();
+          audio.playCamStaticBurst();
+          audio.playCamBlip();
+          if (state.cleanView) renderDevInspectorToolbar();
+          return;
+        }
       }
     }
   } else {
@@ -3830,23 +4619,82 @@ window.addEventListener('mouseup', () => {
   state.windingTape = false;
 });
 
-// Tipkovnica: UKLONJENI klikovi na [A], [D], [Z], [C] i [F] test
+// Tipkovnica: kamere, monitor i prečaci
 window.addEventListener('keydown', e => {
+  // Prečac za Admin Panel (Ctrl + Shift + A ili F9) radi bilo kada
+  if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') || e.key === 'F9') {
+    e.preventDefault();
+    if (typeof window.openWuksAdminPanel === 'function') window.openWuksAdminPanel();
+    return;
+  }
+
+  // Prečac za Dev Inspektor Soba (Ctrl + Shift + D ili F8)
+  if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'd') || e.key === 'F8') {
+    e.preventDefault();
+    window.cleanView(state.cleanView ? false : '1A');
+    return;
+  }
+
+  // Ignoriraj kontrole igre ako korisnik tipka u polje ili je otvoren modalni dialog
+  if (e.target && e.target.closest && e.target.closest('input, textarea, select, dialog[open]')) {
+    return;
+  }
+
   if (state.screen !== 'PLAYING') return;
   const key = e.key.toLowerCase();
 
+  // Ako je aktivan Dev Inspektor Soba (cleanView), omogućavamo prečace za brzo kretanje i skrivanje trake
+  if (state.cleanView) {
+    if (e.key === 'Escape') {
+      window.cleanView(false);
+      return;
+    }
+    if (key === 'h') {
+      const bar = document.getElementById('dev-inspector-bar');
+      if (bar) {
+        const min = bar.classList.toggle('minimized');
+        const hBtn = document.getElementById('btn-dev-hide-ui');
+        if (hBtn) hBtn.textContent = min ? '👁️ Prikaži [H]' : '👁️ Sakrij [H]';
+      }
+      return;
+    }
+    const allRooms = DEV_ROOMS_ORDER;
+    if (e.key === 'ArrowRight' || e.key === ']') {
+      const current = state.camOpen ? state.currentCam : 'OFFICE';
+      const curIdx = allRooms.indexOf(current);
+      const nextRoom = allRooms[(curIdx + 1) % allRooms.length];
+      window.cleanView(nextRoom);
+      return;
+    }
+    if (e.key === 'ArrowLeft' || e.key === '[') {
+      const current = state.camOpen ? state.currentCam : 'OFFICE';
+      const curIdx = allRooms.indexOf(current);
+      const prevRoom = allRooms[(curIdx - 1 + allRooms.length) % allRooms.length];
+      window.cleanView(prevRoom);
+      return;
+    }
+  }
+
   if (e.code === 'Space') {
     e.preventDefault();
-    toggleCameraMonitor();
+    if (state.cleanView) {
+      window.cleanView(state.camOpen ? 'OFFICE' : state.currentCam);
+    } else {
+      toggleCameraMonitor();
+    }
   } else if (['1', '2', '3', '4', '5', '6'].includes(key)) {
     const found = Object.values(CAMERAS).find(c => c.key === key);
     if (found) {
-      if (!state.camOpen) toggleCameraMonitor();
-      state.currentCam = found.id;
-      state.camStaticTimer = 0.16;
-      if (found.id === '2B') checkGoldenFreddyPoster();
-      audio.playCamStaticBurst();
-      audio.playCamBlip();
+      if (state.cleanView) {
+        window.cleanView(found.id);
+      } else {
+        if (!state.camOpen) toggleCameraMonitor();
+        state.currentCam = found.id;
+        state.camStaticTimer = 0.16;
+        if (found.id === '2B') checkGoldenFreddyPoster();
+        audio.playCamStaticBurst();
+        audio.playCamBlip();
+      }
     }
   }
 });
@@ -4266,14 +5114,7 @@ function drawFullBodyAnimatronic(ctx, charCfg, groundX, groundY, totalHeight, po
   }
 
   // GLAVA / LICE (CUSTOM SLIKA ILI HOROR VEKTORSKA GLAVA)
-  if (charCfg.customImg) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, 0, headR, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(charCfg.customImg, -headR, -headR, headR * 2, headR * 2);
-    ctx.restore();
-
+  if (charCfg.customImg && drawCircularCoverImage(ctx, charCfg.customImg, 0, 0, headR, '#141720')) {
     ctx.strokeStyle = '#222';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -4534,12 +5375,12 @@ function drawStageCAM1A(ctx) {
   ctx.shadowBlur = 10;
   ctx.font = 'bold 20px Courier New';
   ctx.textAlign = 'center';
-  ctx.fillText('★ BALKAN SHOW STAGE ★', vx, 142);
+  ctx.fillText(state.activePreset === 'max471' ? '★ MAX471 SHOW STAGE ★' : '★ BALKAN SHOW STAGE ★', vx, 142);
   ctx.shadowBlur = 0;
 
   ctx.fillStyle = '#d4af37';
   ctx.font = 'bold 11px Courier New';
-  ctx.fillText('KAFANA LIVE  •  MUĐA, BAKA & CHODA', vx, 158);
+  ctx.fillText(`KAFANA LIVE  •  ${getCharById('mudja').name.toUpperCase()}, ${getCharById('baka').name.toUpperCase()} & ${getCharById('choda').name.toUpperCase()}`, vx, 158);
 
   // Viseće zvjezdice na nevidljivim žicama koje svjetlucaju
   const starGlowTime = Date.now() * 0.003;
@@ -5935,6 +6776,11 @@ function drawBackstageCAM5(ctx) {
   ctx.arc(286, 212, 5, 0, Math.PI * 2);
   ctx.fill();
 
+  // Bonnie / Foxara u Backstageu (CAM 5 je dio njegove putanje)
+  if ((!state.cleanView || state.devShowChars) && state.entities.baka.loc === '5') {
+    drawFullBodyAnimatronic(ctx, getCharById('baka'), 655, 445, 200, 'room', 0.85);
+  }
+
   // 3D STOL S KAZETOFONOM U PRVOM PLANU
   const tableTopY = 440;
   ctx.fillStyle = '#222832';
@@ -6011,48 +6857,64 @@ function drawBackstageCAM5(ctx) {
     const riseProg = Math.min(1.0, (55 - state.tapeCharge) / 45); // 0 do 1
     const pupY = 410 - riseProg * 110;
     const pupR = 52 + riseProg * 35;
+    const pupCfg = getCharById('puppet');
 
-    // Bijela maska s ljubičastim suzama
-    ctx.save();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.ellipse(vx, pupY, pupR * 0.72, pupR, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#111';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    // Crne prazne oči i suze
-    ctx.fillStyle = '#050505';
-    ctx.beginPath();
-    ctx.ellipse(vx - pupR * 0.32, pupY - pupR * 0.15, pupR * 0.18, pupR * 0.28, 0, 0, Math.PI * 2);
-    ctx.ellipse(vx + pupR * 0.32, pupY - pupR * 0.15, pupR * 0.18, pupR * 0.28, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Ljubičaste pruge suza
-    ctx.fillStyle = '#6b1b8a';
-    ctx.fillRect(vx - pupR * 0.36, pupY, pupR * 0.1, pupR * 0.7);
-    ctx.fillRect(vx + pupR * 0.26, pupY, pupR * 0.1, pupR * 0.7);
-
-    // Crveni ruž / obrazi
-    ctx.fillStyle = '#cc1122';
-    ctx.beginPath();
-    ctx.arc(vx - pupR * 0.48, pupY + pupR * 0.28, pupR * 0.16, 0, Math.PI * 2);
-    ctx.arc(vx + pupR * 0.48, pupY + pupR * 0.28, pupR * 0.16, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Užarene bijele točke u očima kad je kritično (< 20%)
-    if (state.tapeCharge < 20) {
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = '#ffffff';
-      ctx.shadowBlur = 10;
+    if (pupCfg && pupCfg.customImg && drawCircularCoverImage(ctx, pupCfg.customImg, vx, pupY, pupR * 0.85, '#14081c')) {
+      ctx.save();
+      ctx.strokeStyle = state.tapeCharge < 20 ? '#ff2222' : '#9c27b0';
+      ctx.lineWidth = 4;
+      if (state.tapeCharge < 20) {
+        ctx.shadowColor = '#ff1111';
+        ctx.shadowBlur = 18;
+      }
       ctx.beginPath();
-      ctx.arc(vx - pupR * 0.32, pupY - pupR * 0.15, 3, 0, Math.PI * 2);
-      ctx.arc(vx + pupR * 0.32, pupY - pupR * 0.15, 3, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(vx, pupY, pupR * 0.85, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.shadowBlur = 0;
+      ctx.restore();
+    } else {
+      // Bijela maska s ljubičastim suzama
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(vx, pupY, pupR * 0.72, pupR, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Crne prazne oči i suze
+      ctx.fillStyle = '#050505';
+      ctx.beginPath();
+      ctx.ellipse(vx - pupR * 0.32, pupY - pupR * 0.15, pupR * 0.18, pupR * 0.28, 0, 0, Math.PI * 2);
+      ctx.ellipse(vx + pupR * 0.32, pupY - pupR * 0.15, pupR * 0.18, pupR * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ljubičaste pruge suza
+      ctx.fillStyle = '#6b1b8a';
+      ctx.fillRect(vx - pupR * 0.36, pupY, pupR * 0.1, pupR * 0.7);
+      ctx.fillRect(vx + pupR * 0.26, pupY, pupR * 0.1, pupR * 0.7);
+
+      // Crveni ruž / obrazi
+      ctx.fillStyle = '#cc1122';
+      ctx.beginPath();
+      ctx.arc(vx - pupR * 0.48, pupY + pupR * 0.28, pupR * 0.16, 0, Math.PI * 2);
+      ctx.arc(vx + pupR * 0.48, pupY + pupR * 0.28, pupR * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Užarene bijele točke u očima kad je kritično (< 20%)
+      if (state.tapeCharge < 20) {
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(vx - pupR * 0.32, pupY - pupR * 0.15, 3, 0, Math.PI * 2);
+        ctx.arc(vx + pupR * 0.32, pupY - pupR * 0.15, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   ctx.restore();
@@ -6164,49 +7026,73 @@ function drawKitchenCAM6(ctx, someoneInKitchen) {
   }
 
   // SILUETA LIKA PREKO ROŠTILJA AKO JE U KUHINJI (CHODA ILI MUĐA)
-  if (someoneInKitchen) {
-    const chId = state.entities.choda.loc === '6' ? 'choda' : 'mudja';
-    const ch = getCharById(chId);
+  const allowKitchenChars = !state.cleanView || state.devShowChars;
+  const chodaIn = allowKitchenChars && state.entities.choda.loc === '6';
+  const mudjaIn = allowKitchenChars && state.entities.mudja.loc === '6';
 
+  if (chodaIn || mudjaIn) {
     ctx.save();
     // Toplinska / infracrvena fluorescentna silueta
     ctx.fillStyle = '#ffaa33';
     ctx.shadowColor = '#ff5500';
     ctx.shadowBlur = 24;
 
-    // Tijelo
-    ctx.beginPath();
-    ctx.ellipse(vx, 305, 54, 75, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (chodaIn && mudjaIn) {
+      // Obje siluete stoje zajedno nad roštiljem!
+      const drawSil = (cx) => {
+        ctx.beginPath(); ctx.ellipse(cx, 305, 46, 70, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, 210, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx - 12, 204, 4, 0, Math.PI * 2); ctx.arc(cx + 12, 204, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffaa33';
+        ctx.strokeStyle = '#ffff55'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx + 35, 275); ctx.lineTo(cx + 70, 340); ctx.stroke();
+      };
+      drawSil(vx - 70);
+      drawSil(vx + 70);
+      ctx.shadowBlur = 0;
+      ctx.restore();
 
-    // Glava
-    ctx.beginPath();
-    ctx.arc(vx, 205, 44, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = '#ff3344';
+      ctx.font = 'bold 18px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText(`🔊 [${getCharById('choda').name.toUpperCase()} I ${getCharById('mudja').name.toUpperCase()} ZAJEDNO CVRČE ĆEVAPE I LUPAJU LONCIMA!]`, vx, H - 45);
+    } else {
+      const ch = getCharById(chodaIn ? 'choda' : 'mudja');
+      // Tijelo
+      ctx.beginPath();
+      ctx.ellipse(vx, 305, 54, 75, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Užarene oči
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(vx - 14, 198, 5, 0, Math.PI * 2);
-    ctx.arc(vx + 14, 198, 5, 0, Math.PI * 2);
-    ctx.fill();
+      // Glava
+      ctx.beginPath();
+      ctx.arc(vx, 205, 44, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Hvataljka za ćevape / nož u ruci
-    ctx.strokeStyle = '#ffff55';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(vx + 45, 275);
-    ctx.lineTo(vx + 85, 345);
-    ctx.stroke();
+      // Užarene oči
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(vx - 14, 198, 5, 0, Math.PI * 2);
+      ctx.arc(vx + 14, 198, 5, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.shadowBlur = 0;
-    ctx.restore();
+      // Hvataljka za ćevape / nož u ruci
+      ctx.strokeStyle = '#ffff55';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(vx + 45, 275);
+      ctx.lineTo(vx + 85, 345);
+      ctx.stroke();
 
-    // Zvučna notifikacija
-    ctx.fillStyle = '#33ff55';
-    ctx.font = 'bold 20px Courier New';
-    ctx.textAlign = 'center';
-    ctx.fillText(`🔊 [${ch.name.toUpperCase()} CVRČI ĆEVAPE I LUPA LONCIMA!]`, vx, H - 45);
+      ctx.shadowBlur = 0;
+      ctx.restore();
+
+      // Zvučna notifikacija
+      ctx.fillStyle = '#33ff55';
+      ctx.font = 'bold 20px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText(`🔊 [${ch.name.toUpperCase()} CVRČI ĆEVAPE I LUPA LONCIMA!]`, vx, H - 45);
+    }
   } else {
     ctx.fillStyle = '#55aa66';
     ctx.font = 'bold 15px Courier New';
@@ -6502,7 +7388,7 @@ function drawGreenScreenCAM1C(ctx, omcoChar, omcoEnt) {
     ctx.fillText('NE OMETAJ SNIMANJE!', 450, 292);
     ctx.fillStyle = '#444';
     ctx.font = '12px Courier New';
-    ctx.fillText('[ OMCO SPAVA IZA ZAVJESE ]', 450, 316);
+    ctx.fillText(`[ ${(omcoChar.name || 'OMCO').toUpperCase()} SPAVA IZA ZAVJESE ]`, 450, 316);
 
   } else if (st === 1) {
     ctx.fillStyle = '#5c1b6e';
@@ -6511,7 +7397,7 @@ function drawGreenScreenCAM1C(ctx, omcoChar, omcoEnt) {
     drawFullBodyAnimatronic(ctx, omcoChar, 450, 480, 225, 'stage', 0.9);
     ctx.fillStyle = '#ffaa00';
     ctx.font = 'bold 18px Courier New';
-    ctx.fillText('⚠️ ZAVJESA RAZMAKNUTA - OMCO VIRI!', 450, 140);
+    ctx.fillText(`⚠️ ZAVJESA RAZMAKNUTA - ${(omcoChar.name || 'OMCO').toUpperCase()} VIRI!`, 450, 140);
 
   } else if (st === 2) {
     ctx.fillStyle = '#5c1b6e';
@@ -6676,7 +7562,7 @@ function drawWestHallwayCAM2A(ctx, omcoChar, omcoEnt) {
   ctx.textAlign = 'center';
   ctx.fillText('CELEBRATE!', postX + postW / 2, postY + 15);
   ctx.fillStyle = '#333';
-  ctx.fillText('★ BALKAN ★', postX + postW / 2, postY + 50);
+  ctx.fillText(state.activePreset === 'max471' ? '★ MAX471 ★' : '★ BALKAN ★', postX + postW / 2, postY + 50);
   ctx.fillText('STREAMERS', postX + postW / 2, postY + 70);
   ctx.fillStyle = '#ff8800';
   ctx.fillRect(postX + 10, postY + 82, postW - 20, 24);
@@ -7071,13 +7957,13 @@ function renderFoxyFrame(ctx, omcoChar, cx, cy, scale, cycle, isTrail) {
   }
 
   // Glava
-  if (omcoChar.customImg) {
-    ctx.save();
+  const usedCustomFoxyHead = omcoChar.customImg && drawCircularCoverImage(ctx, omcoChar.customImg, 0, -6, 22, '#1a0808', isTrail ? '#4a0808' : null);
+  if (usedCustomFoxyHead) {
+    ctx.strokeStyle = isTrail ? '#4a0808' : '#ff2200';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(0, -6, 22, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(omcoChar.customImg, -22, -28, 44, 44);
-    ctx.restore();
+    ctx.stroke();
   } else {
     ctx.fillStyle = mainColor;
     ctx.strokeStyle = '#111';
@@ -7091,35 +7977,35 @@ function renderFoxyFrame(ctx, omcoChar, cx, cy, scale, cycle, isTrail) {
     ctx.beginPath();
     ctx.arc(0, 2, 4, 0, Math.PI * 2);
     ctx.fill();
-  }
 
-  // Svjetlece demonske oci
-  const eyeX = 8;
-  const eyeY = -9;
-  ctx.fillStyle = '#050000';
-  ctx.beginPath();
-  ctx.arc(-eyeX, eyeY, 5.5, 0, Math.PI * 2);
-  ctx.arc(eyeX, eyeY, 5.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#ff2200';
-  ctx.shadowColor = '#ff3300';
-  ctx.shadowBlur = isTrail ? 0 : 12;
-  ctx.beginPath();
-  ctx.arc(-eyeX, eyeY, 2.5, 0, Math.PI * 2);
-  ctx.arc(eyeX, eyeY, 2.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-
-  if (!isTrail) {
-    ctx.strokeStyle = 'rgba(255, 60, 0, 0.45)';
-    ctx.lineWidth = 2.5;
+    // Svjetlece demonske oci (samo kad nema vlastite slike lica)
+    const eyeX = 8;
+    const eyeY = -9;
+    ctx.fillStyle = '#050000';
     ctx.beginPath();
-    ctx.moveTo(-eyeX, eyeY);
-    ctx.lineTo(-eyeX - 18, eyeY);
-    ctx.moveTo(eyeX, eyeY);
-    ctx.lineTo(eyeX - 18, eyeY);
-    ctx.stroke();
+    ctx.arc(-eyeX, eyeY, 5.5, 0, Math.PI * 2);
+    ctx.arc(eyeX, eyeY, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ff2200';
+    ctx.shadowColor = '#ff3300';
+    ctx.shadowBlur = isTrail ? 0 : 12;
+    ctx.beginPath();
+    ctx.arc(-eyeX, eyeY, 2.5, 0, Math.PI * 2);
+    ctx.arc(eyeX, eyeY, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (!isTrail) {
+      ctx.strokeStyle = 'rgba(255, 60, 0, 0.45)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-eyeX, eyeY);
+      ctx.lineTo(-eyeX - 18, eyeY);
+      ctx.moveTo(eyeX, eyeY);
+      ctx.lineTo(eyeX - 18, eyeY);
+      ctx.stroke();
+    }
   }
 
   ctx.restore();
@@ -7127,15 +8013,1662 @@ function renderFoxyFrame(ctx, omcoChar, cx, cy, scale, cycle, isTrail) {
 }
 
 // ----------------------------------------------------------------------------
-// 12. POKRETANJE GLAVNE PETLJE IGRE
+// 12. FIRESTORE SUSTAV: PRIJAVA (NICKNAME + PIN), PRESETI I LIVE ADMIN TROLL PANEL
+// ----------------------------------------------------------------------------
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCM9qLtMN-yue8KYZk5tFchjlTuZWQqodc",
+  authDomain: "five-nights-at-balkan.firebaseapp.com",
+  projectId: "five-nights-at-balkan",
+  storageBucket: "five-nights-at-balkan.firebasestorage.app",
+  messagingSenderId: "788153210848",
+  appId: "1:788153210848:web:362e537af6589a28b37d85"
+};
+
+// Dvostruki SHA-256 lockHash za početnu tajnu admin šifru (ključ nikad nije zapisan u kodu)
+const INITIAL_ADMIN_LOCK_HASH = 'ae876c12a89a6bc9e926b8c33c9ba77b1cb4a1509940364340d4e2f62e6830fd';
+
+// Deterministički SHA-256 u čistom JS-u (radi i na https://, localhost, LAN http:// i file://)
+function sha256Hex(asciiInput) {
+  const bytes = new TextEncoder().encode(String(asciiInput));
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  let H0 = 0x6a09e667, H1 = 0xbb67ae85, H2 = 0x3c6ef372, H3 = 0xa54ff53a;
+  let H4 = 0x510e527f, H5 = 0x9b05688c, H6 = 0x1f83d9ab, H7 = 0x5be0cd19;
+
+  const bitLen = bytes.length * 8;
+  const totalLen = (((bytes.length + 9 + 63) >> 6) << 6);
+  const padded = new Uint8Array(totalLen);
+  padded.set(bytes);
+  padded[bytes.length] = 0x80;
+  const dv = new DataView(padded.buffer);
+  dv.setUint32(totalLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(totalLen - 4, bitLen >>> 0, false);
+
+  const W = new Int32Array(64);
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+  for (let off = 0; off < totalLen; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getInt32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+      const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+      W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+    }
+
+    let a = H0, b = H1, c = H2, d = H3, e = H4, f = H5, g = H6, h = H7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ ((~e) & g);
+      const temp1 = (h + S1 + ch + K[i] + W[i]) | 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (S0 + maj) | 0;
+
+      h = g; g = f; f = e;
+      e = (d + temp1) | 0;
+      d = c; c = b; b = a;
+      a = (temp1 + temp2) | 0;
+    }
+    H0 = (H0 + a) | 0; H1 = (H1 + b) | 0; H2 = (H2 + c) | 0; H3 = (H3 + d) | 0;
+    H4 = (H4 + e) | 0; H5 = (H5 + f) | 0; H6 = (H6 + g) | 0; H7 = (H7 + h) | 0;
+  }
+
+  return [H0, H1, H2, H3, H4, H5, H6, H7]
+    .map(v => (v >>> 0).toString(16).padStart(8, '0'))
+    .join('');
+}
+
+function normalizePlayerId(nickname) {
+  return nickname
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '_')
+    .replace(/[^a-z0-9čćžšđ_-]/gi, '')
+    .slice(0, 28) || 'igrac';
+}
+
+const fbCtx = {
+  ready: false,
+  db: null,
+  fns: null,
+  initPromise: null,
+  playerCmdUnsub: null,
+  adminPlayersUnsub: null,
+  executedCmdIds: new Set(),
+  sessionStartMs: Date.now(),
+  lastSyncedSnapshot: '',
+  heartbeatTimer: null,
+  adminUnlocked: false,
+  adminWriteKey: null,
+  adminPlayersCache: [],
+  selectedTargetId: null, // playerId ili '__ALL_ONLINE__'
+  uploadedJumpImgDataUrl: null
+};
+
+function isCurrentUserWuks() {
+  return Boolean(state.playerProfile && state.playerProfile.id === 'wuks');
+}
+
+function updateFirestoreStatusUI(status, detailMsg = '') {
+  const dot = document.getElementById('firestore-status-dot');
+  const banner = document.getElementById('entry-firestore-banner');
+
+  if (status === 'connected') {
+    if (dot) {
+      dot.classList.remove('offline');
+      dot.classList.add('connected');
+      dot.title = 'Konekcija aktivna';
+    }
+    if (banner) {
+      banner.className = 'firestore-diag-banner is-ok';
+      banner.textContent = detailMsg || '🟢 Konekcija aktivna';
+    }
+  } else if (status === 'permission-denied') {
+    if (dot) {
+      dot.classList.remove('connected');
+      dot.classList.add('offline');
+      dot.title = 'Pristup poslužitelju odbijen';
+    }
+    if (banner) {
+      banner.className = 'firestore-diag-banner is-blocked';
+      banner.textContent = '🔴 Konekcija odbijena (sigurnosna pravila poslužitelja nisu ažurirana).';
+    }
+  } else {
+    if (dot) {
+      dot.classList.remove('connected');
+      dot.classList.add('offline');
+      dot.title = 'Konekcija nije aktivna';
+    }
+    if (banner) {
+      banner.className = 'firestore-diag-banner is-blocked';
+      banner.textContent = detailMsg || '🟠 Konekcija nije aktivna — provjeri internet vezu.';
+    }
+  }
+}
+
+async function probeFirestorePermissions() {
+  if (!fbCtx.db || !fbCtx.fns) return false;
+  try {
+    const { doc, getDoc } = fbCtx.fns;
+    await getDoc(doc(fbCtx.db, 'config', 'admin'));
+    fbCtx.ready = true;
+    updateFirestoreStatusUI('connected');
+    return true;
+  } catch (err) {
+    if (err && (err.code === 'permission-denied' || String(err.message || '').includes('Missing or insufficient permissions'))) {
+      fbCtx.ready = true;
+      updateFirestoreStatusUI('permission-denied');
+      return false;
+    }
+    return fbCtx.ready;
+  }
+}
+
+async function initFirestoreConnection() {
+  if (fbCtx.db && fbCtx.fns) {
+    await probeFirestorePermissions();
+    return fbCtx.ready;
+  }
+  if (fbCtx.initPromise) return fbCtx.initPromise;
+
+  fbCtx.initPromise = (async () => {
+    try {
+      if (window.__FNAB_FIREBASE__ && window.__FNAB_FIREBASE__.db) {
+        fbCtx.db = window.__FNAB_FIREBASE__.db;
+        fbCtx.fns = window.__FNAB_FIREBASE__.fns;
+        fbCtx.ready = true;
+        await probeFirestorePermissions();
+        return true;
+      }
+
+      const [appMod, fsMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+      ]);
+      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
+      const isFileProtocol = window.location.protocol === 'file:';
+      let db;
+      try {
+        db = fsMod.initializeFirestore(app, {
+          experimentalAutoDetectLongPolling: true,
+          ...(isFileProtocol ? { experimentalForceLongPolling: true } : {})
+        });
+      } catch (_) {
+        db = fsMod.getFirestore(app);
+      }
+      fbCtx.db = db;
+      fbCtx.fns = fsMod;
+      fbCtx.ready = true;
+      await probeFirestorePermissions();
+      return true;
+    } catch (err) {
+      fbCtx.ready = false;
+      updateFirestoreStatusUI('offline', '🟠 Konekcija trenutno nije aktivna.');
+      return false;
+    } finally {
+      fbCtx.initPromise = null;
+    }
+  })();
+  return fbCtx.initPromise;
+}
+
+// Atomski kriptografski potpisani upis vlastitog profila (svaki igrač može pisati isključivo u svoj dokument)
+async function writeOwnPlayerDoc(playerId, playerWriteKey, dataObj, merge = true) {
+  if (!fbCtx.ready || !fbCtx.db || !playerWriteKey) return;
+  const { writeBatch, doc } = fbCtx.fns;
+  const batch = writeBatch(fbCtx.db);
+  const seq = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  batch.set(doc(fbCtx.db, 'player_auth', playerId), {
+    key: playerWriteKey,
+    seq
+  });
+  batch.set(doc(fbCtx.db, 'players', playerId), dataObj, merge ? { merge: true } : {});
+  await batch.commit();
+}
+
+function isPlayerCurrentlyOnline(pData) {
+  if (!pData || pData.online === false) return false;
+  const lastMs = pData.lastSeenMs || 0;
+  return (Date.now() - lastMs) < 45000;
+}
+
+async function syncPlayerTelemetry(force = false) {
+  if (!state.playerProfile || !state.playerProfile.playerWriteKey || !fbCtx.ready || !fbCtx.db) return;
+  const snapObj = {
+    screen: state.screen,
+    preset: state.activePreset,
+    selectedNight: state.selectedNight,
+    currentHour: state.currentHour,
+    power: Math.ceil(state.power),
+    camOpen: !!state.camOpen
+  };
+  const snapKey = JSON.stringify(snapObj);
+  if (!force && snapKey === fbCtx.lastSyncedSnapshot) return;
+  fbCtx.lastSyncedSnapshot = snapKey;
+
+  try {
+    const { serverTimestamp } = fbCtx.fns;
+    await writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
+      nickname: state.playerProfile.nickname,
+      lockHash: state.playerProfile.lockHash,
+      ...snapObj,
+      online: true,
+      lastSeenMs: Date.now(),
+      lastSeen: serverTimestamp()
+    }, true);
+  } catch (_) {}
+}
+
+function startPlayerTelemetryLoop() {
+  if (fbCtx.heartbeatTimer) clearInterval(fbCtx.heartbeatTimer);
+  fbCtx.heartbeatTimer = setInterval(() => {
+    syncPlayerTelemetry(true);
+  }, 14000);
+}
+
+window.addEventListener('pagehide', () => {
+  if (state.playerProfile && state.playerProfile.playerWriteKey && fbCtx.ready && fbCtx.db) {
+    writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
+      lockHash: state.playerProfile.lockHash,
+      online: false,
+      lastSeenMs: Date.now()
+    }, true).catch(() => {});
+  }
+});
+
+function subscribeToPlayerCommands(playerId) {
+  if (fbCtx.playerCmdUnsub) {
+    fbCtx.playerCmdUnsub();
+    fbCtx.playerCmdUnsub = null;
+  }
+  if (!fbCtx.ready || !fbCtx.db) return;
+
+  const { collection, onSnapshot, deleteDoc } = fbCtx.fns;
+  const cmdCol = collection(fbCtx.db, 'players', playerId, 'commands');
+
+  fbCtx.playerCmdUnsub = onSnapshot(cmdCol, snapshot => {
+    snapshot.docChanges().forEach(change => {
+      if (change.type !== 'added') return;
+      const cmdDoc = change.doc;
+      if (fbCtx.executedCmdIds.has(cmdDoc.id)) return;
+      fbCtx.executedCmdIds.add(cmdDoc.id);
+
+      const data = cmdDoc.data() || {};
+      const ageMs = Date.now() - (data.sentAtMs || 0);
+
+      // Izbriši komandu iz subkolekcije odmah da se nikad ne ponovi pri refreshu
+      deleteDoc(cmdDoc.ref).catch(() => {});
+
+      // Izvrši samo svježe komande (poslane unutar zadnjih 60s ili nakon prijave)
+      if (ageMs < 60000 || (data.sentAtMs || 0) >= fbCtx.sessionStartMs - 5000) {
+        executeIncomingTrollCommand(data);
+      }
+    });
+  }, () => {});
+}
+
+// ----------------------------------------------------------------------------
+// IZVRŠAVANJE LIVE TROLL KOMANDI NA KLIJENTU IGRAČA
+// ----------------------------------------------------------------------------
+const trollTimers = {
+  banner: null,
+  camHack: null,
+  fakeCrash: null,
+  flip: null,
+  drunk: null,
+  crazyDoors: null,
+  fakeBlackout: null,
+  fakeJsAnim: null
+};
+
+function showTrollBanner(message, style = 'horror', durationSec = 6, tagText = '⚠️ PORUKA ADMINA (WUKS)') {
+  const banner = document.getElementById('troll-text-banner');
+  const tagEl = document.getElementById('troll-banner-tag');
+  const msgEl = document.getElementById('troll-banner-msg');
+  if (!banner || !msgEl) return;
+
+  banner.classList.remove('hidden', 'style-gold', 'style-terminal', 'style-subliminal');
+  if (style === 'gold') banner.classList.add('style-gold');
+  else if (style === 'terminal') banner.classList.add('style-terminal');
+  else if (style === 'subliminal') banner.classList.add('style-subliminal');
+
+  if (tagEl) tagEl.textContent = tagText;
+  msgEl.textContent = String(message || 'GLEDAM TE...');
+
+  audio.init();
+  if (style === 'gold') audio.playCamBlip();
+  else if (style === 'terminal') audio.playCamStaticBurst();
+  else audio.playWindowStinger();
+
+  if (trollTimers.banner) clearTimeout(trollTimers.banner);
+  trollTimers.banner = setTimeout(() => {
+    banner.classList.add('hidden');
+  }, Math.max(1.5, Math.min(20, Number(durationSec) || 6)) * 1000);
+}
+
+function loadSafeCustomTrollImage(src) {
+  return new Promise(resolve => {
+    if (!src || typeof src !== 'string') return resolve(null);
+    const trimmed = src.trim();
+    if (!/^(https?:\/\/|data:image\/)/i.test(trimmed)) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => {
+      // Drugi pokušaj bez crossOrigin atributa za servere bez CORS zaglavlja
+      const fallbackImg = new Image();
+      fallbackImg.onload = () => resolve(fallbackImg);
+      fallbackImg.onerror = () => resolve(null);
+      fallbackImg.src = trimmed;
+    };
+    img.src = trimmed;
+  });
+}
+
+async function runFakeTrollJumpscare(payload) {
+  const wrap = document.getElementById('troll-fake-jumpscare');
+  const jsCanvas = document.getElementById('trollJumpscareCanvas');
+  if (!wrap || !jsCanvas) return;
+
+  const baseChar = getCharById(payload.charId || 'mudja') || getCharById('mudja');
+  let customImg = baseChar.customImg;
+  if (payload.customImgSrc) {
+    const loaded = await loadSafeCustomTrollImage(payload.customImgSrc);
+    if (loaded) customImg = loaded;
+  }
+
+  const fakeChar = {
+    ...baseChar,
+    cry: (payload.cry && String(payload.cry).trim()) ? String(payload.cry).trim() : baseChar.cry,
+    customImg
+  };
+
+  audio.init();
+  if (fakeChar.id === 'golden') audio.playGoldenJumpscareScream();
+  else audio.playJumpscareScream(fakeChar.pitch || 420);
+
+  wrap.classList.remove('hidden');
+  const g = jsCanvas.getContext('2d');
+  const startMs = performance.now();
+  const durationSec = 1.85;
+
+  if (trollTimers.fakeJsAnim) cancelAnimationFrame(trollTimers.fakeJsAnim);
+
+  const step = (now) => {
+    const t = (now - startMs) / 1000;
+    if (t >= durationSec) {
+      wrap.classList.add('hidden');
+      g.clearRect(0, 0, jsCanvas.width, jsCanvas.height);
+      return;
+    }
+
+    const W = jsCanvas.width;
+    const H = jsCanvas.height;
+    const flashCycle = Math.floor(t * 34) % 4;
+    const colors = ['#050000', '#2d0004', '#000000', '#550008'];
+    g.fillStyle = Math.sin(t * 50) > 0.94 ? '#ffffff' : colors[flashCycle];
+    g.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < 32; i++) {
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(255, 30, 30, 0.28)' : 'rgba(255, 255, 255, 0.18)';
+      g.fillRect(0, Math.random() * H, W, Math.random() * 4 + 1);
+    }
+
+    const lunge = 1.15 + Math.min(1.25, t * 1.75);
+    const shakeIntensity = 38 + t * 24;
+    const shakeX = (Math.random() - 0.5) * shakeIntensity;
+    const shakeY = (Math.random() - 0.5) * shakeIntensity;
+    const headAngle = Math.sin(t * 40) * 0.22;
+    const jawDrop = Math.abs(Math.sin(t * 34)) * 36;
+    const cx = W / 2 + shakeX;
+    const cy = H / 2 + shakeY - 15;
+    const baseRadius = 140 * lunge;
+
+    g.save();
+    g.globalAlpha = 0.38;
+    drawJumpscareFace(g, fakeChar, cx - 18, cy, baseRadius, jawDrop, headAngle, '#ff1111');
+    drawJumpscareFace(g, fakeChar, cx + 18, cy, baseRadius, jawDrop, headAngle, '#00ffff');
+    g.restore();
+
+    drawJumpscareFace(g, fakeChar, cx, cy, baseRadius, jawDrop, headAngle, null);
+
+    g.fillStyle = '#ff2222';
+    g.font = 'bold 34px Courier New';
+    g.textAlign = 'center';
+    g.shadowColor = '#000';
+    g.shadowBlur = 10;
+    g.fillText(`"${fakeChar.cry}"`, W / 2 + shakeX * 0.3, H - 55);
+    g.shadowBlur = 0;
+
+    trollTimers.fakeJsAnim = requestAnimationFrame(step);
+  };
+
+  trollTimers.fakeJsAnim = requestAnimationFrame(step);
+}
+
+async function runLethalTrollJumpscare(payload) {
+  const baseChar = getCharById(payload.charId || 'mudja') || getCharById('mudja');
+  let customImg = baseChar.customImg;
+  if (payload.customImgSrc) {
+    const loaded = await loadSafeCustomTrollImage(payload.customImgSrc);
+    if (loaded) customImg = loaded;
+  }
+
+  const customCry = (payload.cry && String(payload.cry).trim()) ? String(payload.cry).trim() : baseChar.cry;
+
+  // Ako igrač nije u aktivnoj noći (npr. u meniju je), zatvori meni i pokreni pravi jumpscare u Game Over!
+  document.getElementById('menu-screen')?.classList.add('hidden');
+  document.getElementById('creator-modal')?.classList.add('hidden');
+  document.getElementById('custom-night-modal')?.classList.add('hidden');
+  document.getElementById('hud-layer')?.classList.add('hidden');
+
+  state.screen = 'JUMPSCARE';
+  state.camOpen = false;
+  state.windingTape = false;
+  state.jumpscareChar = {
+    ...baseChar,
+    cry: customCry,
+    customImg
+  };
+  state.jumpscareTimer = 0;
+  state.endReason = `TROLL JUMPSCARE OD ADMINA: "${customCry}"`;
+
+  audio.init();
+  audio.updateContinuousAudio(false, false, false, false);
+  if (baseChar.id === 'golden' && !customImg) audio.playGoldenJumpscareScream();
+  else audio.playJumpscareScream(baseChar.pitch || 420);
+}
+
+function executeIncomingTrollCommand(cmd) {
+  if (!cmd || !cmd.type) return;
+  const p = cmd.payload || {};
+  audio.init();
+
+  switch (cmd.type) {
+    case 'custom_text': {
+      const tagMap = {
+        horror: '🚨 PORUKA IZ MRAKA // WUKS',
+        gold: '💰 DONACIJA UŽIVO // WUKS ALERT',
+        terminal: '💻 SYSTEM OVERRIDE // WUKS',
+        subliminal: '👁️ TO SAM JA // WUKS'
+      };
+      showTrollBanner(p.text || 'PAZI IZA SEBE!', p.style || 'horror', p.duration || 7, tagMap[p.style] || tagMap.horror);
+      break;
+    }
+
+    case 'phone_call': {
+      const hud = document.getElementById('hud-layer');
+      const phoneBox = document.getElementById('phone-box');
+      const callerEl = document.getElementById('phone-caller-title');
+      const textEl = document.getElementById('phone-text');
+      if (hud && state.screen === 'PLAYING') hud.classList.remove('hidden');
+      if (phoneBox && textEl) {
+        if (callerEl) callerEl.textContent = `☎️ DOLAZNI POZIV: ${(p.caller || 'WUKS').toUpperCase()}`;
+        textEl.textContent = String(p.text || 'Alo majstore, Wuks ovdje! Netko ti stoji ispred vrata...');
+        phoneBox.classList.remove('hidden');
+        audio.startPhoneSpeech();
+      } else {
+        showTrollBanner(p.text || 'Alo majstore, Wuks zove!', 'terminal', 7, `☎️ POZIV: ${(p.caller || 'WUKS').toUpperCase()}`);
+      }
+      break;
+    }
+
+    case 'fake_jumpscare':
+      runFakeTrollJumpscare(p);
+      break;
+
+    case 'lethal_jumpscare':
+      runLethalTrollJumpscare(p);
+      break;
+
+    case 'quick_troll': {
+      const action = p.action;
+      const wrapper = document.getElementById('game-wrapper');
+
+      if (action === 'fake_sprint') {
+        audio.playFoxySprintCry();
+        audio.playFootsteps(true);
+        setTimeout(() => {
+          audio.playDoorBang();
+          state.officeShake = 1.25;
+          state.doorImpactNoticeTimer = 3.0;
+          state.doorImpactNotice = `⚡ NETKO LUPA PO LIJEVIM VRATIMA!`;
+          if (typeof spawnDoorSparks === 'function') spawnDoorSparks(230, 320, 34);
+        }, 1250);
+
+      } else if (action === 'fake_blackout') {
+        if (state.screen === 'PLAYING' && !state.powerOut) {
+          const prevLeft = state.leftDoorClosed;
+          const prevRight = state.rightDoorClosed;
+          state.powerOut = true;
+          state.powerOutTimer = 0;
+          state.camOpen = false;
+          state.monitorAnim = 0;
+          state.monitorState = 'CLOSED';
+          audio.playPowerDownAndToreador();
+          if (trollTimers.fakeBlackout) clearTimeout(trollTimers.fakeBlackout);
+          trollTimers.fakeBlackout = setTimeout(() => {
+            if (state.screen === 'PLAYING' && state.power > 0) {
+              state.powerOut = false;
+              state.powerOutTimer = 0;
+              state.leftDoorClosed = prevLeft;
+              state.rightDoorClosed = prevRight;
+              audio.stopToreador();
+              showTrollBanner('STRUJA VRAĆENA — SAMO ŠALA! ⚡', 'gold', 3, '🔌 AGREGAT RESTARTAN');
+            }
+          }, 5000);
+        } else {
+          showTrollBanner('⚡ KRATKI SPOJ U AGREGATU!', 'horror', 4);
+        }
+
+      } else if (action === 'crazy_doors') {
+        if (trollTimers.crazyDoors) clearInterval(trollTimers.crazyDoors);
+        let ticks = 0;
+        trollTimers.crazyDoors = setInterval(() => {
+          ticks++;
+          if (state.screen === 'PLAYING' && !state.powerOut) {
+            state.leftDoorClosed = !state.leftDoorClosed;
+            state.rightDoorClosed = ticks % 2 === 0 ? !state.rightDoorClosed : state.leftDoorClosed;
+            audio.playDoorSlam(state.leftDoorClosed);
+          } else {
+            audio.playDoorSlam(ticks % 2 === 0);
+          }
+          if (ticks >= 11) {
+            clearInterval(trollTimers.crazyDoors);
+            trollTimers.crazyDoors = null;
+          }
+        }, 440);
+
+      } else if (action === 'open_doors') {
+        state.leftDoorClosed = false;
+        state.rightDoorClosed = false;
+        audio.playDoorSlam(false);
+        showTrollBanner('🔓 ADMIN TI JE OTVORIO OBJE ROLETNE!', 'horror', 4);
+
+      } else if (action === 'flip_screen') {
+        if (wrapper) {
+          wrapper.classList.add('troll-flipped');
+          audio.playWindowStinger();
+          if (trollTimers.flip) clearTimeout(trollTimers.flip);
+          trollTimers.flip = setTimeout(() => wrapper.classList.remove('troll-flipped'), 8000);
+        }
+
+      } else if (action === 'drunk_mode') {
+        if (wrapper) {
+          wrapper.classList.add('troll-drunk');
+          showTrollBanner('🥴 PREVIŠE RAKIJE U ŠPAJZI (10s)!', 'gold', 3.5);
+          if (trollTimers.drunk) clearTimeout(trollTimers.drunk);
+          trollTimers.drunk = setTimeout(() => wrapper.classList.remove('troll-drunk'), 10000);
+        }
+
+      } else if (action === 'cam_hack') {
+        const hackEl = document.getElementById('troll-cam-hack');
+        if (hackEl) {
+          hackEl.classList.remove('hidden');
+          audio.playCamStaticBurst();
+          if (trollTimers.camHack) clearTimeout(trollTimers.camHack);
+          trollTimers.camHack = setTimeout(() => hackEl.classList.add('hidden'), 6000);
+        }
+
+      } else if (action === 'spawn_golden') {
+        if (state.screen === 'PLAYING') {
+          state.camOpen = false;
+          state.monitorAnim = 0;
+          state.monitorState = 'CLOSED';
+          state.goldenFreddy.posterActive = false;
+          state.goldenFreddy.inOffice = true;
+          state.goldenFreddy.timer = 0;
+          audio.playGoldenLaugh();
+        } else {
+          runFakeTrollJumpscare({ charId: 'golden' });
+        }
+
+      } else if (action === 'drain_tape') {
+        if (state.screen === 'PLAYING') {
+          state.tapeCharge = Math.min(state.tapeCharge, 15);
+          document.getElementById('tape-warning')?.classList.remove('hidden');
+          audio.playWindowStinger();
+          showTrollBanner('📼 KAZETOFON NA CAM 5 JE SKORO PRAZAN (15%)!', 'horror', 4);
+        }
+
+      } else if (action === 'honk_spam') {
+        for (let i = 0; i < 10; i++) {
+          setTimeout(() => audio.playHonk(), i * 210);
+        }
+
+      } else if (action === 'power_minus') {
+        if (state.screen === 'PLAYING') {
+          state.power = Math.max(3, state.power - 25);
+          updateHUD();
+          showTrollBanner('🪫 AGREGAT IZGUBIO -25% STRUJE!', 'horror', 4);
+        }
+
+      } else if (action === 'power_1pct') {
+        if (state.screen === 'PLAYING') {
+          state.power = 1.4;
+          updateHUD();
+          showTrollBanner('⚡ KRITIČNO: STRUJA AGREGATA NA 1%!', 'horror', 4.5);
+        }
+
+      } else if (action === 'power_plus') {
+        if (state.screen === 'PLAYING') {
+          state.power = Math.min(100, state.power + 25);
+          updateHUD();
+          showTrollBanner('🔋 DONACIJA OD WUKSA: +25% STRUJE!', 'terminal', 4.5, '⚡ BONUS ENERGIJA');
+        }
+
+      } else if (action === 'fake_crash') {
+        const crashEl = document.getElementById('troll-fake-crash');
+        if (crashEl) {
+          crashEl.classList.remove('hidden');
+          audio.playCamStaticBurst();
+          if (trollTimers.fakeCrash) clearTimeout(trollTimers.fakeCrash);
+          trollTimers.fakeCrash = setTimeout(() => {
+            crashEl.classList.add('hidden');
+            showTrollBanner('SAMO ŠALA OD WUKSA — IGRAJ DALJE! 😂', 'gold', 3.5);
+          }, 4000);
+        }
+
+      } else if (action === 'instant_win') {
+        if (state.screen === 'PLAYING') {
+          triggerVictory();
+        } else {
+          showTrollBanner('🏆 WUKS TI ŠALJE ČESTITKU!', 'gold', 4);
+        }
+      }
+      break;
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// UI LOGIKA ZA ENTRY DIALOG (NICKNAME + KRATKI PIN + PRESET)
+// ----------------------------------------------------------------------------
+const AUTH_SESSION_KEY = 'fnab_auth_session_v2';
+
+function saveAuthSession(sessionObj) {
+  const payload = JSON.stringify({
+    id: sessionObj.id,
+    nickname: sessionObj.nickname,
+    playerWriteKey: sessionObj.playerWriteKey,
+    lockHash: sessionObj.lockHash,
+    preset: sessionObj.preset || 'default',
+    savedAt: Date.now()
+  });
+  try {
+    localStorage.setItem(AUTH_SESSION_KEY, payload);
+    localStorage.setItem('fnab_last_nickname', sessionObj.nickname);
+    localStorage.setItem('fnab_last_preset', sessionObj.preset || 'default');
+  } catch (_) {}
+  try {
+    document.cookie = `${AUTH_SESSION_KEY}=${encodeURIComponent(payload)}; max-age=2592000; path=/; SameSite=Lax`;
+  } catch (_) {}
+}
+
+function readAuthSession() {
+  try {
+    const rawLocal = localStorage.getItem(AUTH_SESSION_KEY);
+    if (rawLocal) {
+      const parsed = JSON.parse(rawLocal);
+      if (parsed && parsed.id && parsed.nickname && parsed.playerWriteKey && parsed.lockHash) return parsed;
+    }
+  } catch (_) {}
+
+  try {
+    const match = document.cookie
+      .split('; ')
+      .find(row => row.startsWith(`${AUTH_SESSION_KEY}=`));
+    if (match) {
+      const val = decodeURIComponent(match.split('=').slice(1).join('='));
+      const parsed = JSON.parse(val);
+      if (parsed && parsed.id && parsed.nickname && parsed.playerWriteKey && parsed.lockHash) return parsed;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function clearAuthSession() {
+  try {
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    localStorage.removeItem('fnab_auth_session');
+  } catch (_) {}
+  try {
+    document.cookie = `${AUTH_SESSION_KEY}=; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+    document.cookie = `fnab_auth_session=; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+  } catch (_) {}
+}
+
+function setupEntryAndAdminUI() {
+  const entryDialog = document.getElementById('entry-dialog');
+  const entryForm = document.getElementById('entry-form');
+  const nickInput = document.getElementById('player-nickname');
+  const pinInput = document.getElementById('player-pin');
+  const togglePinBtn = document.getElementById('btn-toggle-pin');
+  const entryStatus = document.getElementById('entry-status-msg');
+  const cancelEntryBtn = document.getElementById('btn-cancel-entry');
+  const dialogLogoutBtn = document.getElementById('btn-dialog-logout');
+  const menuLogoutBtn = document.getElementById('btn-logout-player');
+  const submitEntryBtn = document.getElementById('btn-submit-entry');
+
+  // Spriječi zatvaranje na Esc ako korisnik još nije prijavljen prilikom ulaska u igru
+  entryDialog.addEventListener('cancel', e => {
+    if (!state.playerProfile) {
+      e.preventDefault();
+      entryStatus.textContent = '⚠️ Za ulazak u igru upiši svoj Nickname, kratki PIN i odaberi preset.';
+      entryStatus.className = 'form-status-msg is-error';
+    }
+  });
+
+  togglePinBtn.addEventListener('click', () => {
+    const showing = pinInput.type === 'text';
+    pinInput.type = showing ? 'password' : 'text';
+    togglePinBtn.setAttribute('aria-pressed', String(!showing));
+    togglePinBtn.textContent = showing ? '👁️ PRIKAŽI' : '🙈 SAKRIJ';
+  });
+
+  [nickInput, pinInput].forEach(inp => {
+    inp.addEventListener('input', () => {
+      inp.removeAttribute('aria-invalid');
+      inp.setCustomValidity('');
+      if (entryStatus.classList.contains('is-error')) {
+        entryStatus.textContent = '';
+        entryStatus.className = 'form-status-msg';
+      }
+    });
+  });
+
+  const adminOpenBtn = document.getElementById('btn-open-admin');
+
+  function updateAuthMenuButtons() {
+    if (menuLogoutBtn) {
+      menuLogoutBtn.classList.toggle('hidden', !state.playerProfile);
+    }
+    // Gumb za Admin prikazuje se ISKLJUČIVO dok je prijavljen korisnik s nicknameom "Wuks"
+    if (adminOpenBtn) {
+      adminOpenBtn.classList.toggle('hidden', !isCurrentUserWuks());
+    }
+  }
+
+  function openEntryModal(allowCancel = false) {
+    if (allowCancel && state.playerProfile) {
+      cancelEntryBtn.classList.remove('hidden');
+      if (dialogLogoutBtn) dialogLogoutBtn.classList.remove('hidden');
+      entryDialog.setAttribute('closedby', 'closerequest');
+      nickInput.value = state.playerProfile.nickname;
+      pinInput.value = '';
+      pinInput.placeholder = 'Prijavljen si (ostavi prazno za promjenu preseta)';
+      document.getElementById(state.activePreset === 'max471' ? 'preset-max471' : 'preset-default').checked = true;
+    } else {
+      cancelEntryBtn.classList.add('hidden');
+      if (dialogLogoutBtn) dialogLogoutBtn.classList.add('hidden');
+      entryDialog.setAttribute('closedby', 'none');
+      pinInput.placeholder = '';
+
+      try {
+        const savedNick = localStorage.getItem('fnab_last_nickname');
+        const savedPreset = localStorage.getItem('fnab_last_preset');
+        if (savedNick && !nickInput.value) nickInput.value = savedNick;
+        if (savedPreset === 'max471') {
+          document.getElementById('preset-max471').checked = true;
+        } else if (savedPreset === 'default') {
+          document.getElementById('preset-default').checked = true;
+        }
+      } catch (_) {}
+    }
+
+    if (!entryDialog.open) {
+      entryDialog.showModal();
+    }
+  }
+
+  async function logoutCurrentPlayer(customNotice = '') {
+    const prevProfile = state.playerProfile;
+    if (fbCtx.playerCmdUnsub) {
+      fbCtx.playerCmdUnsub();
+      fbCtx.playerCmdUnsub = null;
+    }
+    if (fbCtx.adminPlayersUnsub) {
+      fbCtx.adminPlayersUnsub();
+      fbCtx.adminPlayersUnsub = null;
+    }
+    if (fbCtx.heartbeatTimer) {
+      clearInterval(fbCtx.heartbeatTimer);
+      fbCtx.heartbeatTimer = null;
+    }
+    fbCtx.adminUnlocked = false;
+    fbCtx.adminWriteKey = null;
+    const admDlg = document.getElementById('admin-dialog');
+    if (admDlg && admDlg.open) admDlg.close();
+
+    if (prevProfile && prevProfile.playerWriteKey && fbCtx.ready && fbCtx.db) {
+      try {
+        await writeOwnPlayerDoc(prevProfile.id, prevProfile.playerWriteKey, {
+          lockHash: prevProfile.lockHash,
+          online: false,
+          lastSeenMs: Date.now()
+        }, true);
+      } catch (_) {}
+    }
+
+    clearAuthSession();
+    state.playerProfile = null;
+    fbCtx.lastSyncedSnapshot = '';
+
+    const playerNameEl = document.getElementById('menu-player-name');
+    if (playerNameEl) playerNameEl.textContent = 'Gost';
+    updateAuthMenuButtons();
+
+    pinInput.value = '';
+    entryStatus.textContent = customNotice || '👋 Uspješno si odjavljen. Prijavi se s Nicknameom i PIN-om za nastavak.';
+    entryStatus.className = 'form-status-msg';
+    openEntryModal(false);
+  }
+
+  window.logoutPlayer = logoutCurrentPlayer;
+
+  cancelEntryBtn.addEventListener('click', () => {
+    if (state.playerProfile) entryDialog.close();
+  });
+
+  if (menuLogoutBtn) {
+    menuLogoutBtn.addEventListener('click', () => {
+      logoutCurrentPlayer();
+    });
+  }
+  if (dialogLogoutBtn) {
+    dialogLogoutBtn.addEventListener('click', () => {
+      logoutCurrentPlayer();
+    });
+  }
+
+  document.getElementById('btn-change-preset').addEventListener('click', () => {
+    openEntryModal(true);
+  });
+
+  entryForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const rawNick = nickInput.value.trim();
+    const rawPin = pinInput.value.trim();
+    const chosenPreset = entryForm.querySelector('input[name="preset"]:checked')?.value || 'default';
+
+    if (rawNick.length < 2 || rawNick.length > 20) {
+      nickInput.setAttribute('aria-invalid', 'true');
+      entryStatus.textContent = '❌ Nickname mora imati između 2 i 20 znakova.';
+      entryStatus.className = 'form-status-msg is-error';
+      nickInput.focus();
+      return;
+    }
+
+    const playerId = normalizePlayerId(rawNick);
+    const reusingActiveSession = Boolean(
+      state.playerProfile &&
+      state.playerProfile.id === playerId &&
+      state.playerProfile.playerWriteKey &&
+      state.playerProfile.lockHash &&
+      rawPin.length === 0
+    );
+
+    if (!reusingActiveSession && (rawPin.length < 3 || rawPin.length > 8)) {
+      pinInput.setAttribute('aria-invalid', 'true');
+      entryStatus.textContent = '❌ Kratki PIN mora imati između 3 i 8 znamenki/znakova.';
+      entryStatus.className = 'form-status-msg is-error';
+      pinInput.focus();
+      return;
+    }
+
+    submitEntryBtn.disabled = true;
+    entryStatus.textContent = '⏳ Provjera profila i učitavanje preseta...';
+    entryStatus.className = 'form-status-msg';
+
+    const playerWriteKey = reusingActiveSession
+      ? state.playerProfile.playerWriteKey
+      : sha256Hex(`fnab_pkey_v2:${playerId}:${rawPin}`);
+    const lockHash = reusingActiveSession
+      ? state.playerProfile.lockHash
+      : sha256Hex(playerWriteKey);
+    const legacyPinHash = reusingActiveSession
+      ? null
+      : sha256Hex(`fnab_pin_v1:${playerId}:${rawPin}`);
+
+    await initFirestoreConnection();
+
+    let restoredNight = null;
+
+    if (fbCtx.ready && fbCtx.db) {
+      try {
+        const { doc, getDoc, serverTimestamp } = fbCtx.fns;
+        const pRef = doc(fbCtx.db, 'players', playerId);
+        const snap = await getDoc(pRef);
+
+        if (snap.exists()) {
+          const existing = snap.data();
+          const hasLock = Boolean(existing.lockHash);
+          const validOwner = hasLock
+            ? (existing.lockHash === lockHash)
+            : (!existing.pinHash || existing.pinHash === legacyPinHash);
+
+          if (!validOwner) {
+            pinInput.setAttribute('aria-invalid', 'true');
+            entryStatus.textContent = `❌ Nickname "${existing.nickname || rawNick}" već postoji, a uneseni PIN nije točan!`;
+            entryStatus.className = 'form-status-msg is-error';
+            submitEntryBtn.disabled = false;
+            pinInput.focus();
+            return;
+          }
+          if (existing.selectedNight >= 1 && existing.selectedNight <= 5) {
+            restoredNight = existing.selectedNight;
+          }
+          await writeOwnPlayerDoc(playerId, playerWriteKey, {
+            nickname: existing.nickname || rawNick,
+            lockHash,
+            preset: chosenPreset,
+            online: true,
+            screen: state.screen,
+            lastSeenMs: Date.now(),
+            lastSeen: serverTimestamp()
+          }, true);
+        } else {
+          await writeOwnPlayerDoc(playerId, playerWriteKey, {
+            nickname: rawNick,
+            lockHash,
+            preset: chosenPreset,
+            online: true,
+            screen: 'MENU',
+            selectedNight: state.selectedNight,
+            currentHour: 0,
+            power: 100,
+            camOpen: false,
+            lastSeenMs: Date.now(),
+            lastSeen: serverTimestamp(),
+            createdAt: serverTimestamp()
+          }, false);
+        }
+        updateFirestoreStatusUI('connected');
+      } catch (err) {
+        if (err && (err.code === 'permission-denied' || String(err.message || '').includes('Missing or insufficient permissions'))) {
+          updateFirestoreStatusUI('permission-denied');
+          entryStatus.textContent = '❌ Poslužitelj je odbio spremanje profila (provjeri sigurnosna pravila ili PIN).';
+          entryStatus.className = 'form-status-msg is-error';
+          submitEntryBtn.disabled = false;
+          return;
+        }
+      }
+    } else {
+      // Lokalni fallback ako nema interneta
+      try {
+        const localUsers = JSON.parse(localStorage.getItem('fnab_local_pins') || '{}');
+        if (localUsers[playerId] && localUsers[playerId] !== lockHash) {
+          pinInput.setAttribute('aria-invalid', 'true');
+          entryStatus.textContent = '❌ Taj nickname već postoji lokalno s drugim PIN-om!';
+          entryStatus.className = 'form-status-msg is-error';
+          submitEntryBtn.disabled = false;
+          pinInput.focus();
+          return;
+        }
+        localUsers[playerId] = lockHash;
+        localStorage.setItem('fnab_local_pins', JSON.stringify(localUsers));
+      } catch (_) {}
+    }
+
+    // Uspješna prijava i primjena preseta
+    await applyGamePreset(chosenPreset);
+
+    state.playerProfile = {
+      id: playerId,
+      nickname: rawNick,
+      playerWriteKey,
+      lockHash,
+      preset: chosenPreset
+    };
+    fbCtx.sessionStartMs = Date.now();
+
+    // Ako se korisnik prebacio na bilo koji nickname koji NIJE Wuks, zaključaj admin sesiju
+    if (!isCurrentUserWuks()) {
+      fbCtx.adminUnlocked = false;
+      fbCtx.adminWriteKey = null;
+      if (fbCtx.adminPlayersUnsub) {
+        fbCtx.adminPlayersUnsub();
+        fbCtx.adminPlayersUnsub = null;
+      }
+    }
+
+    if (restoredNight) {
+      state.selectedNight = restoredNight;
+      document.querySelectorAll('.night-pill').forEach(p => {
+        p.classList.toggle('active', +p.dataset.night === state.selectedNight);
+      });
+      document.getElementById('btn-start-night').textContent = `▶ POKRENI SMJENU (NOĆ ${state.selectedNight})`;
+    }
+
+    const playerNameEl = document.getElementById('menu-player-name');
+    if (playerNameEl) playerNameEl.textContent = rawNick;
+    updateAuthMenuButtons();
+
+    saveAuthSession({
+      id: playerId,
+      nickname: rawNick,
+      playerWriteKey,
+      lockHash,
+      preset: chosenPreset
+    });
+
+    subscribeToPlayerCommands(playerId);
+    startPlayerTelemetryLoop();
+    syncPlayerTelemetry(true);
+
+    entryStatus.textContent = `✅ Dobrodošao, ${rawNick}!`;
+    entryStatus.className = 'form-status-msg is-ok';
+    submitEntryBtn.disabled = false;
+    entryDialog.close();
+  });
+
+  // --------------------------------------------------------------------------
+  // ADMIN PANEL LOGIKA (TAJNA ŠIFRA + LIVE LISTA IGRAČA + TROLL KOMANDE)
+  // --------------------------------------------------------------------------
+  const adminDialog = document.getElementById('admin-dialog');
+  const adminLoginView = document.getElementById('admin-login-view');
+  const adminDashView = document.getElementById('admin-dashboard-view');
+  const adminAuthForm = document.getElementById('admin-auth-form');
+  const adminPassInput = document.getElementById('admin-secret-pass');
+  const adminAuthErr = document.getElementById('admin-auth-error');
+  const toggleAdminPassBtn = document.getElementById('btn-toggle-admin-pass');
+  const feedbackBar = document.getElementById('admin-action-feedback');
+
+  function setAdminFeedback(msg, isError = false) {
+    if (!feedbackBar) return;
+    feedbackBar.textContent = msg;
+    feedbackBar.style.borderLeftColor = isError ? '#ff3333' : '#33ff55';
+    feedbackBar.style.color = isError ? '#ff8888' : '#b8ffca';
+  }
+
+  window.openWuksAdminPanel = async function() {
+    // Admin panel može otvoriti ISKLJUČIVO prijavljeni korisnik s nicknameom "Wuks"
+    if (!isCurrentUserWuks()) {
+      return;
+    }
+    await initFirestoreConnection();
+    if (!adminDialog.open) {
+      adminDialog.showModal();
+    }
+    if (fbCtx.adminUnlocked && fbCtx.adminWriteKey) {
+      adminLoginView.classList.add('hidden');
+      adminDashView.classList.remove('hidden');
+      startAdminPlayersWatcher();
+    } else {
+      adminLoginView.classList.remove('hidden');
+      adminDashView.classList.add('hidden');
+      adminPassInput.focus();
+    }
+  };
+
+  document.getElementById('btn-open-admin').addEventListener('click', () => {
+    window.openWuksAdminPanel();
+  });
+
+  document.getElementById('btn-close-admin').addEventListener('click', () => {
+    adminDialog.close();
+  });
+
+  // Gumbi za Dev Inspektor Soba i Likova
+  document.getElementById('btn-open-dev-inspector').addEventListener('click', () => {
+    adminDialog.close();
+    window.cleanView('1A');
+  });
+
+  document.getElementById('btn-dev-exit').addEventListener('click', () => {
+    window.cleanView(false);
+  });
+
+  document.getElementById('btn-dev-clear-chars').addEventListener('click', () => {
+    clearAllCharactersInDevMode();
+    renderDevInspectorToolbar();
+  });
+
+  document.getElementById('btn-dev-toggle-cctv').addEventListener('click', () => {
+    state.devShowCctvHud = !state.devShowCctvHud;
+    renderDevInspectorToolbar();
+  });
+
+  document.getElementById('btn-dev-toggle-preset').addEventListener('click', async () => {
+    const nextPreset = state.activePreset === 'max471' ? 'default' : 'max471';
+    await applyGamePreset(nextPreset);
+    renderDevInspectorToolbar();
+  });
+
+  document.getElementById('btn-dev-hide-ui').addEventListener('click', e => {
+    const bar = document.getElementById('dev-inspector-bar');
+    if (bar) {
+      const min = bar.classList.toggle('minimized');
+      e.currentTarget.textContent = min ? '👁️ Prikaži [H]' : '👁️ Sakrij [H]';
+    }
+  });
+
+  toggleAdminPassBtn.addEventListener('click', () => {
+    const showing = adminPassInput.type === 'text';
+    adminPassInput.type = showing ? 'password' : 'text';
+    toggleAdminPassBtn.setAttribute('aria-pressed', String(!showing));
+    toggleAdminPassBtn.textContent = showing ? '👁️ PRIKAŽI' : '🙈 SAKRIJ';
+  });
+
+  adminPassInput.addEventListener('input', () => {
+    adminPassInput.removeAttribute('aria-invalid');
+    adminAuthErr.textContent = '';
+  });
+
+  adminAuthForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!isCurrentUserWuks()) {
+      adminAuthErr.textContent = '❌ Pristup dopušten isključivo korisniku Wuks.';
+      adminAuthErr.className = 'form-status-msg is-error';
+      return;
+    }
+    const entered = adminPassInput.value;
+    if (!entered) {
+      adminPassInput.setAttribute('aria-invalid', 'true');
+      adminAuthErr.textContent = '❌ Unesi tajnu admin šifru.';
+      adminAuthErr.className = 'form-status-msg is-error';
+      adminPassInput.focus();
+      return;
+    }
+
+    const candidateWriteKey = sha256Hex(`wuks_admin_key_v2:${entered}`);
+    const candidateLockHash = sha256Hex(candidateWriteKey);
+    let expectedLockHash = INITIAL_ADMIN_LOCK_HASH;
+
+    await initFirestoreConnection();
+    if (fbCtx.ready && fbCtx.db) {
+      try {
+        const { doc, getDoc } = fbCtx.fns;
+        const cfgSnap = await getDoc(doc(fbCtx.db, 'config', 'admin'));
+        if (cfgSnap.exists() && cfgSnap.data()?.adminLockHash) {
+          expectedLockHash = cfgSnap.data().adminLockHash;
+        }
+      } catch (_) {}
+    }
+
+    if (candidateLockHash !== expectedLockHash) {
+      adminPassInput.setAttribute('aria-invalid', 'true');
+      adminAuthErr.textContent = '❌ Netočna tajna admin šifra! Pristup odbijen.';
+      adminAuthErr.className = 'form-status-msg is-error';
+      adminPassInput.select();
+      return;
+    }
+
+    fbCtx.adminUnlocked = true;
+    fbCtx.adminWriteKey = candidateWriteKey;
+    adminPassInput.value = '';
+    adminAuthErr.textContent = '';
+    adminLoginView.classList.add('hidden');
+    adminDashView.classList.remove('hidden');
+    startAdminPlayersWatcher();
+  });
+
+  // Promjena tajne admin šifre (potpisano trenutnim tajnim ključem)
+  document.getElementById('admin-change-pass-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!isCurrentUserWuks() || !fbCtx.adminUnlocked || !fbCtx.adminWriteKey) return;
+    const newPassInp = document.getElementById('admin-new-pass');
+    const newPass = newPassInp.value;
+    if (!newPass || newPass.length < 4) {
+      setAdminFeedback('❌ Nova admin šifra mora imati barem 4 znaka.', true);
+      return;
+    }
+    if (!fbCtx.ready || !fbCtx.db) {
+      setAdminFeedback('❌ Konekcija nije aktivna — nije moguće spremiti novu šifru.', true);
+      return;
+    }
+    try {
+      const { writeBatch, doc, serverTimestamp } = fbCtx.fns;
+      const newWriteKey = sha256Hex(`wuks_admin_key_v2:${newPass}`);
+      const newLockHash = sha256Hex(newWriteKey);
+      const seq = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      const batch = writeBatch(fbCtx.db);
+      batch.set(doc(fbCtx.db, 'admin_nonces', 'cfg_admin'), {
+        key: fbCtx.adminWriteKey,
+        seq
+      });
+      batch.set(doc(fbCtx.db, 'config', 'admin'), {
+        adminLockHash: newLockHash,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      await batch.commit();
+      fbCtx.adminWriteKey = newWriteKey;
+      newPassInp.value = '';
+      setAdminFeedback('✅ Nova tajna admin šifra je uspješno spremljena!');
+    } catch (err) {
+      setAdminFeedback(`❌ Greška pri spremanju šifre: ${err.message}`, true);
+    }
+  });
+
+  function renderAdminPlayersList() {
+    const listEl = document.getElementById('admin-players-list');
+    const countEl = document.getElementById('admin-online-count');
+    const searchVal = (document.getElementById('admin-player-search')?.value || '').trim().toLowerCase();
+    const broadcastBtn = document.getElementById('btn-select-all-online');
+    const targetLabel = document.getElementById('admin-target-label');
+    const targetDetails = document.getElementById('admin-target-details');
+    const resetPinBtn = document.getElementById('btn-reset-user-pin');
+
+    if (!listEl) return;
+    listEl.replaceChildren();
+
+    const sorted = [...fbCtx.adminPlayersCache].sort((a, b) => {
+      const aOn = isPlayerCurrentlyOnline(a) ? 1 : 0;
+      const bOn = isPlayerCurrentlyOnline(b) ? 1 : 0;
+      if (aOn !== bOn) return bOn - aOn;
+      return (b.lastSeenMs || 0) - (a.lastSeenMs || 0);
+    });
+
+    const onlinePlayers = sorted.filter(isPlayerCurrentlyOnline);
+    if (countEl) countEl.textContent = `${onlinePlayers.length} online`;
+
+    broadcastBtn.classList.toggle('active-target', fbCtx.selectedTargetId === '__ALL_ONLINE__');
+
+    // Ažuriraj prikaz odabrane mete
+    if (fbCtx.selectedTargetId === '__ALL_ONLINE__') {
+      targetLabel.textContent = `📢 SVI ONLINE IGRAČI (${onlinePlayers.length})`;
+      targetDetails.textContent = 'Troll komanda šalje se istovremeno svim aktivnim igračima.';
+      resetPinBtn.classList.add('hidden');
+    } else if (fbCtx.selectedTargetId) {
+      const sel = fbCtx.adminPlayersCache.find(p => p.id === fbCtx.selectedTargetId);
+      if (sel) {
+        const isOn = isPlayerCurrentlyOnline(sel);
+        targetLabel.textContent = `${sel.nickname || sel.id} ${isOn ? '(ONLINE)' : '(OFFLINE)'}`;
+        const presetTxt = sel.preset === 'max471' ? 'Five Nights At Max471' : 'Default / Custom';
+        const stateTxt = sel.screen === 'PLAYING'
+          ? `U igri: Noć ${sel.selectedNight || 1}, ${sel.currentHour === 0 ? 12 : (sel.currentHour || 12)}:00 AM, ${sel.power ?? 100}% struje`
+          : `Ekran: ${sel.screen || 'MENU'}`;
+        targetDetails.textContent = `Preset: ${presetTxt} • ${stateTxt}`;
+        resetPinBtn.classList.remove('hidden');
+      }
+    } else {
+      targetLabel.textContent = 'Nije odabran igrač';
+      targetDetails.textContent = 'Klikni na igrača s lijeve strane za slanje troll komandi.';
+      resetPinBtn.classList.add('hidden');
+    }
+
+    const filtered = sorted.filter(p => {
+      if (!searchVal) return true;
+      return (p.nickname || p.id || '').toLowerCase().includes(searchVal);
+    });
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-players-note';
+      empty.textContent = fbCtx.ready
+        ? 'Nema pronađenih igrača.'
+        : 'Konekcija nije aktivna — provjeri internet vezu.';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(p => {
+      const isOn = isPlayerCurrentlyOnline(p);
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'admin-player-item' + (fbCtx.selectedTargetId === p.id ? ' selected' : '');
+
+      const topRow = document.createElement('div');
+      topRow.className = 'ap-top';
+
+      const nameWrap = document.createElement('span');
+      nameWrap.textContent = `${isOn ? '🟢' : '⚫'} ${p.nickname || p.id}`;
+
+      const presetTag = document.createElement('span');
+      presetTag.className = 'ap-preset-tag';
+      presetTag.textContent = p.preset === 'max471' ? 'MAX471' : 'DEFAULT';
+
+      topRow.append(nameWrap, presetTag);
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'ap-meta';
+      if (p.screen === 'PLAYING') {
+        const hr = p.currentHour === 0 ? 12 : (p.currentHour || 12);
+        metaRow.textContent = `🎮 U IGRI: Noć ${p.selectedNight || 1} • ${hr}:00 AM • ⚡${p.power ?? 100}%`;
+      } else {
+        metaRow.textContent = `📺 Status: ${p.screen || 'MENU'}`;
+      }
+
+      item.append(topRow, metaRow);
+      item.addEventListener('click', () => {
+        fbCtx.selectedTargetId = p.id;
+        renderAdminPlayersList();
+        setAdminFeedback(`🎯 Odabrana meta: ${p.nickname || p.id}`);
+      });
+
+      listEl.appendChild(item);
+    });
+  }
+
+  function startAdminPlayersWatcher() {
+    if (state.playerProfile && fbCtx.adminPlayersCache.length === 0) {
+      fbCtx.adminPlayersCache = [{
+        id: state.playerProfile.id,
+        nickname: state.playerProfile.nickname,
+        preset: state.activePreset,
+        screen: state.screen,
+        selectedNight: state.selectedNight,
+        currentHour: state.currentHour,
+        power: Math.ceil(state.power),
+        online: true,
+        lastSeenMs: Date.now()
+      }];
+      if (!fbCtx.selectedTargetId) fbCtx.selectedTargetId = state.playerProfile.id;
+    }
+    if (fbCtx.adminPlayersUnsub || !fbCtx.ready || !fbCtx.db) {
+      renderAdminPlayersList();
+      return;
+    }
+    const { collection, onSnapshot } = fbCtx.fns;
+    fbCtx.adminPlayersUnsub = onSnapshot(collection(fbCtx.db, 'players'), snap => {
+      const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (docs.length > 0) {
+        fbCtx.adminPlayersCache = docs;
+      }
+      if (!fbCtx.selectedTargetId && state.playerProfile) {
+        fbCtx.selectedTargetId = state.playerProfile.id;
+      }
+      renderAdminPlayersList();
+    }, err => {
+      setAdminFeedback(`❌ Greška konekcije: ${err.message}`, true);
+      renderAdminPlayersList();
+    });
+  }
+
+  document.getElementById('admin-player-search').addEventListener('input', () => {
+    renderAdminPlayersList();
+  });
+
+  document.getElementById('btn-select-all-online').addEventListener('click', () => {
+    fbCtx.selectedTargetId = '__ALL_ONLINE__';
+    renderAdminPlayersList();
+    setAdminFeedback('📢 Odabrano slanje svim trenutno ONLINE igračima!');
+  });
+
+  document.getElementById('btn-reset-user-pin').addEventListener('click', async () => {
+    if (!isCurrentUserWuks() || !fbCtx.adminUnlocked || !fbCtx.adminWriteKey) return;
+    if (!fbCtx.selectedTargetId || fbCtx.selectedTargetId === '__ALL_ONLINE__') return;
+    if (!fbCtx.ready || !fbCtx.db) return;
+    const targetId = fbCtx.selectedTargetId;
+    const target = fbCtx.adminPlayersCache.find(p => p.id === targetId);
+    const label = target?.nickname || targetId;
+    try {
+      const { writeBatch, doc } = fbCtx.fns;
+      const seq = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      const batch = writeBatch(fbCtx.db);
+      batch.set(doc(fbCtx.db, 'admin_nonces', `reset_${targetId}`), {
+        key: fbCtx.adminWriteKey,
+        seq,
+        target: targetId
+      });
+      batch.delete(doc(fbCtx.db, 'players', targetId));
+      batch.delete(doc(fbCtx.db, 'player_auth', targetId));
+      await batch.commit();
+      setAdminFeedback(`🗑️ Profil i PIN igrača "${label}" su resetirani. Sada može upisati novi PIN.`);
+      fbCtx.selectedTargetId = null;
+      renderAdminPlayersList();
+    } catch (err) {
+      setAdminFeedback(`❌ Greška pri resetiranju profila: ${err.message}`, true);
+    }
+  });
+
+  // Kompresija učitane slike za custom jumpscare (kako bi stala u Firestore dokument < 150 KB)
+  document.getElementById('troll-js-file').addEventListener('change', e => {
+    const file = e.target.files?.[0];
+    const statusEl = document.getElementById('troll-custom-img-status');
+    if (!file) {
+      fbCtx.uploadedJumpImgDataUrl = null;
+      if (statusEl) statusEl.textContent = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 280;
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const cw = Math.max(1, Math.round(img.width * scale));
+        const ch = Math.max(1, Math.round(img.height * scale));
+        const off = document.createElement('canvas');
+        off.width = cw;
+        off.height = ch;
+        off.getContext('2d').drawImage(img, 0, 0, cw, ch);
+        fbCtx.uploadedJumpImgDataUrl = off.toDataURL('image/webp', 0.82);
+        if (statusEl) statusEl.textContent = `✅ Učitana vlastita slika za jumpscare (${file.name})!`;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  async function dispatchTrollToTarget(type, payload, description) {
+    if (!isCurrentUserWuks() || !fbCtx.adminUnlocked || !fbCtx.adminWriteKey) return;
+    if (!fbCtx.selectedTargetId) {
+      setAdminFeedback('⚠️ Prvo klikni na igrača s lijeve strane (ili "SVI ONLINE IGRAČI")!', true);
+      return;
+    }
+
+    if (!fbCtx.ready || !fbCtx.db) {
+      if (state.playerProfile && fbCtx.selectedTargetId === state.playerProfile.id) {
+        executeIncomingTrollCommand({ type, payload, sentAtMs: Date.now() });
+        setAdminFeedback(`✅ (Lokalno) Izvršeno: ${description}`);
+      } else {
+        setAdminFeedback('❌ Konekcija nije aktivna!', true);
+      }
+      return;
+    }
+
+    const { writeBatch, collection, doc, serverTimestamp } = fbCtx.fns;
+    let targetIds = [];
+    if (fbCtx.selectedTargetId === '__ALL_ONLINE__') {
+      targetIds = fbCtx.adminPlayersCache.filter(isPlayerCurrentlyOnline).map(p => p.id);
+      if (targetIds.length === 0) {
+        setAdminFeedback('⚠️ Trenutno nema nijednog ONLINE igrača.', true);
+        return;
+      }
+    } else {
+      targetIds = [fbCtx.selectedTargetId];
+    }
+
+    try {
+      await Promise.all(targetIds.map(tid => {
+        const batch = writeBatch(fbCtx.db);
+        const cmdRef = doc(collection(fbCtx.db, 'players', tid, 'commands'));
+        const seq = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        batch.set(doc(fbCtx.db, 'admin_nonces', cmdRef.id), {
+          key: fbCtx.adminWriteKey,
+          seq,
+          target: tid
+        });
+        batch.set(cmdRef, {
+          type,
+          payload,
+          sentAtMs: Date.now(),
+          createdAt: serverTimestamp()
+        });
+        return batch.commit();
+      }));
+      const targetName = fbCtx.selectedTargetId === '__ALL_ONLINE__'
+        ? `SVIM ONLINE IGRAČIMA (${targetIds.length})`
+        : (fbCtx.adminPlayersCache.find(p => p.id === fbCtx.selectedTargetId)?.nickname || fbCtx.selectedTargetId);
+      setAdminFeedback(`🚀 Poslano [${description}] -> ${targetName}!`);
+    } catch (err) {
+      if (state.playerProfile && targetIds.includes(state.playerProfile.id)) {
+        executeIncomingTrollCommand({ type, payload, sentAtMs: Date.now() });
+        setAdminFeedback(`⚠️ Poslužitelj odbio slanje (${err.code || 'greška'}), izvršeno lokalno na tvom ekranu!`, true);
+      } else {
+        setAdminFeedback(`❌ Greška pri slanju komande: ${err.message}`, true);
+      }
+    }
+  }
+
+  // Gumbi za slanje Custom Teksta i Lažnog Poziva
+  document.getElementById('btn-send-text').addEventListener('click', () => {
+    const text = document.getElementById('troll-custom-text').value.trim();
+    if (!text) {
+      setAdminFeedback('⚠️ Upiši tekst poruke koju želiš poslati igraču!', true);
+      document.getElementById('troll-custom-text').focus();
+      return;
+    }
+    const style = document.getElementById('troll-text-style').value;
+    const duration = Number(document.getElementById('troll-text-dur').value) || 7;
+    dispatchTrollToTarget('custom_text', { text, style, duration }, `Tekst: "${text}"`);
+  });
+
+  document.getElementById('btn-send-phone').addEventListener('click', () => {
+    const text = document.getElementById('troll-custom-text').value.trim();
+    if (!text) {
+      setAdminFeedback('⚠️ Upiši tekst poruke za lažni telefonski poziv!', true);
+      document.getElementById('troll-custom-text').focus();
+      return;
+    }
+    const caller = document.getElementById('troll-caller-name').value.trim() || 'WUKS';
+    dispatchTrollToTarget('phone_call', { text, caller }, `Poziv od ${caller}`);
+  });
+
+  // Gumbi za Custom Jumpscare (Fake i Pravi)
+  function collectJumpscarePayload() {
+    const charId = document.getElementById('troll-js-char').value;
+    const cry = document.getElementById('troll-js-cry').value.trim();
+    const urlInp = document.getElementById('troll-js-img-url').value.trim();
+    const customImgSrc = fbCtx.uploadedJumpImgDataUrl || urlInp || '';
+    return { charId, cry, customImgSrc };
+  }
+
+  document.getElementById('btn-send-fake-js').addEventListener('click', () => {
+    const payload = collectJumpscarePayload();
+    dispatchTrollToTarget('fake_jumpscare', payload, `Fake Jumpscare (${payload.charId})`);
+  });
+
+  document.getElementById('btn-send-lethal-js').addEventListener('click', () => {
+    const payload = collectJumpscarePayload();
+    dispatchTrollToTarget('lethal_jumpscare', payload, `Pravi Jumpscare (${payload.charId})`);
+  });
+
+  // Brze 1-klik Troll opcije
+  document.querySelectorAll('.troll-qbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.troll;
+      const label = btn.textContent.trim();
+      dispatchTrollToTarget('quick_troll', { action }, label);
+    });
+  });
+
+  // Automatska obnova spremljene sesije iz localStorage / Cookieja (bez ponovnog upisivanja PIN-a)
+  async function restoreSavedPlayerSession() {
+    const saved = readAuthSession();
+    if (!saved) {
+      updateAuthMenuButtons();
+      initFirestoreConnection();
+      openEntryModal(false);
+      return;
+    }
+
+    // Odmah primijeni profil i preset da korisnik ne čeka
+    await applyGamePreset(saved.preset || 'default');
+    state.playerProfile = {
+      id: saved.id,
+      nickname: saved.nickname,
+      playerWriteKey: saved.playerWriteKey,
+      lockHash: saved.lockHash,
+      preset: saved.preset || 'default'
+    };
+    fbCtx.sessionStartMs = Date.now();
+
+    const playerNameEl = document.getElementById('menu-player-name');
+    if (playerNameEl) playerNameEl.textContent = saved.nickname;
+    updateAuthMenuButtons();
+
+    await initFirestoreConnection();
+    if (fbCtx.ready && fbCtx.db) {
+      try {
+        const { doc, getDoc, serverTimestamp } = fbCtx.fns;
+        const pRef = doc(fbCtx.db, 'players', saved.id);
+        const snap = await getDoc(pRef);
+        if (snap.exists()) {
+          const existing = snap.data();
+          if (existing.lockHash && existing.lockHash !== saved.lockHash) {
+            await logoutCurrentPlayer('⚠️ PIN za ovaj profil je promijenjen — prijavi se ponovno.');
+            return;
+          }
+          if (existing.selectedNight >= 1 && existing.selectedNight <= 5 && state.screen === 'MENU') {
+            state.selectedNight = existing.selectedNight;
+            document.querySelectorAll('.night-pill').forEach(p => {
+              p.classList.toggle('active', +p.dataset.night === state.selectedNight);
+            });
+            document.getElementById('btn-start-night').textContent = `▶ POKRENI SMJENU (NOĆ ${state.selectedNight})`;
+          }
+          await writeOwnPlayerDoc(saved.id, saved.playerWriteKey, {
+            nickname: existing.nickname || saved.nickname,
+            lockHash: saved.lockHash,
+            preset: saved.preset || 'default',
+            online: true,
+            screen: state.screen,
+            lastSeenMs: Date.now(),
+            lastSeen: serverTimestamp()
+          }, true);
+        } else {
+          await writeOwnPlayerDoc(saved.id, saved.playerWriteKey, {
+            nickname: saved.nickname,
+            lockHash: saved.lockHash,
+            preset: saved.preset || 'default',
+            online: true,
+            screen: state.screen,
+            selectedNight: state.selectedNight,
+            currentHour: 0,
+            power: 100,
+            camOpen: false,
+            lastSeenMs: Date.now(),
+            lastSeen: serverTimestamp(),
+            createdAt: serverTimestamp()
+          }, false);
+        }
+        updateFirestoreStatusUI('connected');
+      } catch (_) {}
+    }
+
+    subscribeToPlayerCommands(saved.id);
+    startPlayerTelemetryLoop();
+    syncPlayerTelemetry(true);
+
+    // Ako je URL otvoren s ?dev=1, automatski pokreni Dev Inspektor Soba
+    try {
+      if (new URLSearchParams(window.location.search).get('dev') === '1' && typeof window.devMode === 'function') {
+        window.devMode('1A');
+      }
+    } catch (_) {}
+  }
+
+  restoreSavedPlayerSession();
+}
+
+setupEntryAndAdminUI();
+
+// ----------------------------------------------------------------------------
+// 13. POKRETANJE GLAVNE PETLJE IGRE
 // ----------------------------------------------------------------------------
 let lastTimestamp = performance.now();
+let telemetryCheckAccum = 0;
 function gameLoop(timestamp) {
   const dt = Math.min(0.1, (timestamp - lastTimestamp) / 1000);
   lastTimestamp = timestamp;
 
   updateGame(dt);
   renderScreen();
+
+  telemetryCheckAccum += dt;
+  if (telemetryCheckAccum >= 1.5) {
+    telemetryCheckAccum = 0;
+    syncPlayerTelemetry(false);
+  }
 
   requestAnimationFrame(gameLoop);
 }

@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Trenutni dvostruki SHA-256 lockHash tajne admin šifre (Wuks)
+    function currentAdminLockHash() {
+      return exists(/databases/$(database)/documents/config/admin)
+        && ('adminLockHash' in get(/databases/$(database)/documents/config/admin).data)
+        ? get(/databases/$(database)/documents/config/admin).data.adminLockHash
+        : 'ae876c12a89a6bc9e926b8c33c9ba77b1cb4a1509940364340d4e2f62e6830fd';
+    }
+
+    // Dokaz u istom atomskom batchu da akciju izvršava isključivo Wuks (uz tajnu admin šifru)
+    function isFreshAdminProof(nonceId) {
+      let p = /databases/$(database)/documents/admin_nonces/$(nonceId);
+      return existsAfter(p)
+        && (!exists(p) || getAfter(p).data.seq != get(p).data.seq)
+        && getAfter(p).data.key is string
+        && hashing.sha256(getAfter(p).data.key).toHexString().lower() == currentAdminLockHash();
+    }
+
+    // Dokaz u istom atomskom batchu da igrač upisuje isključivo u vlastiti profil (uz svoj PIN ključ)
+    function isFreshPlayerProof(playerId, expectedLockHash) {
+      let p = /databases/$(database)/documents/player_auth/$(playerId);
+      return expectedLockHash is string
+        && expectedLockHash.size() == 64
+        && existsAfter(p)
+        && (!exists(p) || getAfter(p).data.seq != get(p).data.seq)
+        && getAfter(p).data.key is string
+        && hashing.sha256(getAfter(p).data.key).toHexString().lower() == expectedLockHash;
+    }
+
+    // 1. ADMIN POSTAVKE (mijenjanje šifre dopušteno isključivo Wuksu)
+    match /config/admin {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if request.resource.data.adminLockHash is string
+        && request.resource.data.adminLockHash.size() == 64
+        && isFreshAdminProof('cfg_admin');
+      allow delete: if false;
+    }
+
+    // 2. PRIVATNI ADMIN DOKAZI (nitko ne može čitati)
+    match /admin_nonces/{nonceId} {
+      allow read: if false;
+      allow create, update: if request.resource.data.key is string
+        && request.resource.data.seq is string
+        && hashing.sha256(request.resource.data.key).toHexString().lower() == currentAdminLockHash();
+      allow delete: if false;
+    }
+
+    // 3. PRIVATNI KLJUČEVI IGRAČA (nitko ne može čitati tuđe ni vlastite ključeve iz baze)
+    match /player_auth/{playerId} {
+      allow read: if false;
+      allow create, update: if request.resource.data.key is string
+        && request.resource.data.seq is string
+        && (
+          !exists(/databases/$(database)/documents/players/$(playerId))
+          || !('lockHash' in get(/databases/$(database)/documents/players/$(playerId)).data)
+          || hashing.sha256(request.resource.data.key).toHexString().lower()
+             == get(/databases/$(database)/documents/players/$(playerId)).data.lockHash
+        );
+      allow delete: if isFreshAdminProof('reset_' + playerId);
+    }
+
+    // 4. PROFILI IGRAČA (svaki igrač može bilježiti podatke ISKLJUČIVO za svoj profil)
+    match /players/{playerId} {
+      allow get, list: if true;
+
+      allow create: if request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 2
+        && request.resource.data.nickname.size() <= 20
+        && isFreshPlayerProof(playerId, request.resource.data.lockHash);
+
+      allow update: if request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 2
+        && request.resource.data.nickname.size() <= 20
+        && (
+          (
+            ('lockHash' in resource.data)
+            && request.resource.data.lockHash == resource.data.lockHash
+            && isFreshPlayerProof(playerId, resource.data.lockHash)
+          ) || (
+            !('lockHash' in resource.data)
+            && isFreshPlayerProof(playerId, request.resource.data.lockHash)
+          )
+        );
+
+      // Brisanje / resetiranje PIN-a dopušteno isključivo Wuksu
+      allow delete: if isFreshAdminProof('reset_' + playerId);
+
+      // 5. TROLL KOMANDE (slanje trollova dopušteno isključivo Wuksu!)
+      match /commands/{cmdId} {
+        allow get, list, delete: if true;
+        allow update: if false;
+        allow create: if isFreshAdminProof(cmdId)
+          && getAfter(/databases/$(database)/documents/admin_nonces/$(cmdId)).data.target == playerId;
+      }
+    }
+  }
+}
