@@ -1,9 +1,74 @@
 <!DOCTYPE html>
 <html lang="hr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Five Nights at Balkan: Streamer Edition</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Five Nights at Balkan: Streamer Edition | Besplatna Horror CCTV Igra</title>
+  <meta name="description" content="Preživi 5 noći u balkanskoj kafani i stream studiju! Igraj Five Nights at Balkan besplatno u pregledniku s 11 3D CCTV kamera, Custom Night modom i vlastitim likovima. Made by Wuks.">
+  <meta name="keywords" content="Five Nights at Balkan, FNAB, FNAF Balkan, Five Nights at Max471, balkanska horor igra, web igra, CCTV horror, Wuks, wuksyt, besplatna browser igra">
+  <meta name="author" content="Wuks">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#0a0b10">
+  <meta name="color-scheme" content="dark">
+  <meta name="application-name" content="Five Nights at Balkan">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FNAB">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Web App Ikone & Manifest -->
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Open Graph (Discord, Facebook, WhatsApp) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="hr_HR">
+  <meta property="og:site_name" content="Five Nights at Balkan">
+  <meta property="og:title" content="Five Nights at Balkan: Streamer Edition">
+  <meta property="og:description" content="Preživi 5 noći u balkanskoj kafani i stream studiju! 11 3D CCTV kamera, Custom Streamer Creator, Custom Night i Five Nights At Max471 preset.">
+  <meta property="og:image" content="og-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Five Nights at Balkan minimalistički logo i najava igre">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Five Nights at Balkan: Streamer Edition">
+  <meta name="twitter:description" content="Preživi 5 noći u balkanskoj kafani i stream studiju! 11 3D CCTV kamera i Custom Night mod. Made by Wuks.">
+  <meta name="twitter:image" content="og-preview.png">
+
+  <!-- Strukturirani SEO podaci (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Five Nights at Balkan: Streamer Edition",
+    "alternateName": ["FNAB", "Five Nights at Balkan", "Five Nights At Max471"],
+    "description": "Besplatna horor survival igra u pregledniku smještena u balkansku kafanu i stream studio s 11 3D CCTV kamera, Custom Streamer Creatorom i Custom Night modom.",
+    "genre": ["Survival Horror", "Strategy", "Point-and-Click"],
+    "gamePlatform": "Web Browser",
+    "applicationCategory": "Game",
+    "operatingSystem": "Any",
+    "inLanguage": "hr",
+    "image": "og-preview.png",
+    "author": {
+      "@type": "Person",
+      "name": "Wuks",
+      "sameAs": [
+        "https://www.tiktok.com/@wuksyt",
+        "https://www.youtube.com/@wuksyt"
+      ]
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR"
+    }
+  }
+  </script>
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,8 +81,13 @@
   <div id="menu-screen" class="overlay-screen">
     <div class="menu-top-bar">
       <div class="menu-header">
-        <div class="game-title" id="main-game-title">Five Nights at Balkan</div>
-        <div class="game-subtitle" id="main-game-subtitle">Streamer Edition // Kafana &amp; Studio CCTV</div>
+        <div class="menu-brand-row">
+          <img src="logo.svg" alt="Five Nights at Balkan logo" class="menu-logo-icon" width="58" height="58">
+          <div class="menu-brand-text">
+            <div class="game-title" id="main-game-title">Five Nights at Balkan</div>
+            <div class="game-subtitle" id="main-game-subtitle">Streamer Edition // Kafana &amp; Studio CCTV</div>
+          </div>
+        </div>
       </div>
 
       <div class="player-top-panel">
@@ -70,6 +140,7 @@
           <span class="credits-sep">|</span>
           <a href="https://www.tiktok.com/@wuksyt" target="_blank" rel="noopener noreferrer" class="social-pill social-tiktok">🎵 TikTok: <strong>wuksyt</strong></a>
           <a href="https://www.youtube.com/@wuksyt" target="_blank" rel="noopener noreferrer" class="social-pill social-yt">▶️ YouTube: <strong>wuksyt</strong></a>
+          <a href="https://streamlabs.com/wuksyt/tip" target="_blank" rel="noopener noreferrer" class="social-pill social-support" title="Podrži Wuksa kako bi igra ostala besplatna i javna">💛 Podrži igru</a>
         </div>
       </div>
     </div>
@@ -286,6 +357,8 @@
           <a href="https://www.tiktok.com/@wuksyt" target="_blank" rel="noopener noreferrer">TikTok: <strong>"wuksyt"</strong></a>
           <span>•</span>
           <a href="https://www.youtube.com/@wuksyt" target="_blank" rel="noopener noreferrer">YouTube: <strong>"wuksyt"</strong></a>
+          <span>•</span>
+          <a href="https://streamlabs.com/wuksyt/tip" target="_blank" rel="noopener noreferrer" class="inline-support-link">💛 <strong>Podrži igru</strong></a>
         </div>
         <div style="display:flex; gap:10px; align-items:center;">
           <button type="button" class="btn btn-compact btn-danger hidden" id="btn-dialog-logout">🚪 ODJAVI SE</button>

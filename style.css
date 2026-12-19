@@ -66,7 +66,7 @@
     flex-direction: column;
     justify-content: space-between;
     padding: 28px 36px;
-    background: radial-gradient(circle at 75% 50%, rgba(30, 15, 15, 0.45), rgba(4, 4, 6, 0.96) 70%);
+    background: radial-gradient(circle at 49% 54%, rgba(45, 16, 16, 0.14) 0%, rgba(7, 8, 12, 0.56) 34%, rgba(4, 4, 6, 0.94) 72%);
   }
 
   .hidden {
@@ -75,7 +75,21 @@
 
   /* GLAVNI MENI */
   .menu-header {
-    max-width: 620px;
+    max-width: 680px;
+  }
+
+  .menu-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .menu-logo-icon {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    filter: drop-shadow(0 0 12px rgba(242, 190, 66, 0.28));
   }
 
   .game-title {
@@ -637,6 +651,25 @@
     border-color: #ff3333;
     color: #ff6666;
     box-shadow: 0 0 10px rgba(255, 50, 50, 0.35);
+  }
+
+  .social-support {
+    background: linear-gradient(135deg, rgba(242, 190, 66, 0.18), rgba(224, 54, 54, 0.18));
+    border-color: var(--crt-amber);
+    color: #ffe28a;
+    font-weight: bold;
+  }
+
+  .social-support:hover {
+    background: linear-gradient(135deg, rgba(242, 190, 66, 0.34), rgba(224, 54, 54, 0.28));
+    border-color: #ffe28a;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 190, 60, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .inline-support-link {
+    color: #ffe28a !important;
   }
 
   /* NATIVE CRT DIALOGS (ULAZ & ADMIN PANEL) */

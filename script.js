@@ -697,12 +697,12 @@ const CAMERAS = {
   '1C': { id: '1C', name: 'CAM 1C - Green Screen Kutak', x: 942, y: 493, key: '2' },
   '2A': { id: '2A', name: 'CAM 2A - Lijevi Hodnik', x: 1007, y: 512, key: '3' },
   '2B': { id: '2B', name: 'CAM 2B - Lijevi Kut pred Uredom', x: 1007, y: 570, key: null },
-  '3':  { id: '3',  name: 'CAM 3 - Špajza s Gajbama Piva', x: 942, y: 560, key: null },
+  '3': { id: '3', name: 'CAM 3 - Špajza s Gajbama Piva', x: 942, y: 560, key: null },
   '4A': { id: '4A', name: 'CAM 4A - Desni Hodnik', x: 1122, y: 512, key: '4' },
   '4B': { id: '4B', name: 'CAM 4B - Desni Kut pred Uredom', x: 1122, y: 570, key: null },
-  '5':  { id: '5',  name: 'CAM 5 - Backstage & Kazetofon', x: 942, y: 430, key: '6' },
-  '6':  { id: '6',  name: 'CAM 6 - Kuhinja & Roštilj [AUDIO]', x: 1187, y: 493, key: '5' },
-  '7':  { id: '7',  name: 'CAM 7 - Toaleti Kafane', x: 1187, y: 430, key: null }
+  '5': { id: '5', name: 'CAM 5 - Backstage & Kazetofon', x: 942, y: 430, key: '6' },
+  '6': { id: '6', name: 'CAM 6 - Kuhinja & Roštilj [AUDIO]', x: 1187, y: 493, key: '5' },
+  '7': { id: '7', name: 'CAM 7 - Toaleti Kafane', x: 1187, y: 430, key: null }
 };
 
 const DEFAULT_CHARACTERS = [
@@ -825,15 +825,15 @@ const BALANCE_CONFIG = {
 const BAKA_TRANSITIONS = {
   '1A': [
     { target: '1B', weight: 0.60 },
-    { target: '5',  weight: 0.40 }
+    { target: '5', weight: 0.40 }
   ],
   '5': [
     { target: '1B', weight: 1.00 } // Ne vraća se na binu 1A!
   ],
   '1B': [
     { target: '2A', weight: 0.55 },
-    { target: '3',  weight: 0.25 },
-    { target: '5',  weight: 0.20 }
+    { target: '3', weight: 0.25 },
+    { target: '5', weight: 0.20 }
   ],
   '3': [
     { target: '2A', weight: 0.60 },
@@ -841,12 +841,12 @@ const BAKA_TRANSITIONS = {
   ],
   '2A': [
     { target: '2B', weight: 0.60 },
-    { target: '3',  weight: 0.20 },
+    { target: '3', weight: 0.20 },
     { target: '1B', weight: 0.20 }
   ],
   '2B': [
     { target: 'LEFT_DOOR', weight: 0.80 },
-    { target: '2A',        weight: 0.20 }
+    { target: '2A', weight: 0.20 }
   ]
 };
 
@@ -857,26 +857,26 @@ const CHODA_TRANSITIONS = {
   ],
   '1B': [
     { target: '4A', weight: 0.40 },
-    { target: '6',  weight: 0.35 },
-    { target: '7',  weight: 0.25 }
+    { target: '6', weight: 0.35 },
+    { target: '7', weight: 0.25 }
   ],
   '7': [
-    { target: '6',  weight: 0.60 },
+    { target: '6', weight: 0.60 },
     { target: '1B', weight: 0.40 }
   ],
   '6': [
     { target: '4A', weight: 0.60 },
-    { target: '7',  weight: 0.20 },
+    { target: '7', weight: 0.20 },
     { target: '1B', weight: 0.20 }
   ],
   '4A': [
     { target: '4B', weight: 0.65 },
-    { target: '6',  weight: 0.20 },
+    { target: '6', weight: 0.20 },
     { target: '1B', weight: 0.15 }
   ],
   '4B': [
     { target: 'RIGHT_DOOR', weight: 0.80 },
-    { target: '4A',         weight: 0.20 }
+    { target: '4A', weight: 0.20 }
   ]
 };
 
@@ -1101,9 +1101,9 @@ let state = {
   // Pozicije i stanja likova
   entities: {
     mudja: { loc: '1A', moveTimer: 0, doorWait: 0 },
-    baka:  { loc: '1A', moveTimer: 0, doorWait: 0 },
+    baka: { loc: '1A', moveTimer: 0, doorWait: 0 },
     choda: { loc: '1A', moveTimer: 0, doorWait: 0, kitchenNoiseTimer: 0 },
-    omco:  { stage: 0, progress: 0, sprinting: false, sprintTimer: 0, stepTimer: 0 }, // 0: zavjesa, 1: viri, 2: vani, 3: SPRINT!
+    omco: { stage: 0, progress: 0, sprinting: false, sprintTimer: 0, stepTimer: 0 }, // 0: zavjesa, 1: viri, 2: vani, 3: SPRINT!
     puppet: { released: false, attackTimer: 0 }
   },
 
@@ -1394,10 +1394,10 @@ function startNight(nightNum, isCustomNight = false) {
 
   // Resetiraj pozicije streamera
   state.entities = {
-    mudja:  { loc: '1A', moveTimer: 0, doorWait: 0 },
-    baka:   { loc: '1A', moveTimer: 0, doorWait: 0 },
-    choda:  { loc: '1A', moveTimer: 0, doorWait: 0, kitchenNoiseTimer: 0 },
-    omco:   { stage: 0, progress: 0, sprinting: false, sprintTimer: 0, stepTimer: 0 },
+    mudja: { loc: '1A', moveTimer: 0, doorWait: 0 },
+    baka: { loc: '1A', moveTimer: 0, doorWait: 0 },
+    choda: { loc: '1A', moveTimer: 0, doorWait: 0, kitchenNoiseTimer: 0 },
+    omco: { stage: 0, progress: 0, sprinting: false, sprintTimer: 0, stepTimer: 0 },
     puppet: { released: false, attackTimer: 0 }
   };
   state.officeShake = 0;
@@ -1917,7 +1917,7 @@ function renderDevInspectorToolbar() {
   }
 }
 
-window.cleanView = function(target) {
+window.cleanView = function (target) {
   if (target === false || target === 'off' || target === 'stop' || target === 'exit' || (target === undefined && state.cleanView)) {
     state.cleanView = false;
     document.getElementById('dev-inspector-bar')?.classList.add('hidden');
@@ -2477,35 +2477,98 @@ function drawCircularCoverImage(g, img, cx, cy, radius, bgFill = '#141720', tint
   return true;
 }
 
+// Pomoćna funkcija za 3D posvjetljivanje/zatamnjivanje hex boje odijela lika
+function shadeHex(hex, amt) {
+  let c = String(hex || '#888888').replace('#', '');
+  if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+  const n = parseInt(c, 16);
+  if (Number.isNaN(n)) return hex || '#888888';
+  const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+  const r = clamp(((n >> 16) & 255) + amt);
+  const g = clamp(((n >> 8) & 255) + amt);
+  const b = clamp((n & 255) + amt);
+  return `rgb(${r},${g},${b})`;
+}
+
 function drawCharacterPortrait(g, charCfg, cx, cy, radius, isJumpscare = false) {
   g.save();
+  const baseCol = charCfg.color || '#aa5522';
+  const hiCol = shadeHex(baseCol, 42);
+  const loCol = shadeHex(baseCol, -56);
+  const deepCol = shadeHex(baseCol, -88);
 
-  // Tijelo / ramena
-  g.fillStyle = charCfg.color;
-  g.strokeStyle = '#111';
-  g.lineWidth = 3;
+  // 1. 3D Sjenčana ramena i gornji dio torza
+  const shGrad = g.createLinearGradient(cx - radius * 1.15, cy + radius * 0.4, cx + radius * 1.15, cy + radius * 1.25);
+  shGrad.addColorStop(0, hiCol);
+  shGrad.addColorStop(0.45, baseCol);
+  shGrad.addColorStop(1, deepCol);
+  g.fillStyle = shGrad;
+  g.strokeStyle = '#0c0d11';
+  g.lineWidth = Math.max(2, radius * 0.06);
   g.beginPath();
-  g.ellipse(cx, cy + radius * 1.15, radius * 1.15, radius * 0.75, 0, Math.PI, 0, false);
+  g.ellipse(cx, cy + radius * 1.16, radius * 1.16, radius * 0.76, 0, Math.PI, 0, false);
   g.fill();
   g.stroke();
 
-  // Zlatni lanac ili kravata ovisno o liku
+  // Metalni ovratnik / prsten vrata
+  g.fillStyle = '#252a33';
+  g.beginPath();
+  g.ellipse(cx, cy + radius * 0.88, radius * 0.34, radius * 0.14, 0, 0, Math.PI * 2);
+  g.fill();
+
+  // Karakteristični detalj na prsima (lanac / podbradak / mašna / rebra)
   if (charCfg.id === 'baka') {
-    g.strokeStyle = '#ffd700';
-    g.lineWidth = 4;
+    g.strokeStyle = '#b8860b';
+    g.lineWidth = Math.max(3, radius * 0.1);
     g.beginPath();
-    g.arc(cx, cy + radius * 0.65, radius * 0.55, 0.2, Math.PI - 0.2);
+    g.arc(cx, cy + radius * 0.65, radius * 0.56, 0.22, Math.PI - 0.22);
+    g.stroke();
+    g.strokeStyle = '#ffe15a';
+    g.lineWidth = Math.max(1.5, radius * 0.045);
+    g.beginPath();
+    g.arc(cx, cy + radius * 0.64, radius * 0.55, 0.28, Math.PI - 0.28);
     g.stroke();
   } else if (charCfg.id === 'choda') {
-    // Podbradak / pregača "VOLIM ĆEVAPE"
-    g.fillStyle = '#fff';
-    g.fillRect(cx - radius * 0.6, cy + radius * 0.55, radius * 1.2, radius * 0.5);
+    const bibG = g.createLinearGradient(cx, cy + radius * 0.58, cx, cy + radius * 1.12);
+    bibG.addColorStop(0, '#ffffff');
+    bibG.addColorStop(1, '#d8d2c0');
+    g.fillStyle = bibG;
+    g.beginPath();
+    g.moveTo(cx - radius * 0.56, cy + radius * 0.62);
+    g.lineTo(cx + radius * 0.56, cy + radius * 0.62);
+    g.quadraticCurveTo(cx + radius * 0.45, cy + radius * 1.05, cx, cy + radius * 1.12);
+    g.quadraticCurveTo(cx - radius * 0.45, cy + radius * 1.05, cx - radius * 0.56, cy + radius * 0.62);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = '#c5a028';
+    g.lineWidth = 1.5;
+    g.stroke();
+  } else if (charCfg.id === 'mudja' || charCfg.id === 'golden') {
+    g.fillStyle = '#141518';
+    g.beginPath();
+    g.moveTo(cx - radius * 0.34, cy + radius * 0.78);
+    g.lineTo(cx + radius * 0.34, cy + radius * 1.02);
+    g.lineTo(cx + radius * 0.34, cy + radius * 0.78);
+    g.lineTo(cx - radius * 0.34, cy + radius * 1.02);
+    g.closePath();
+    g.fill();
   }
 
-  // Glava (ili učitana custom slika ili vektorska karikatura)
-  if (charCfg.customImg && drawCircularCoverImage(g, charCfg.customImg, cx, cy, radius, isJumpscare ? '#240004' : '#141720')) {
-    g.strokeStyle = isJumpscare ? '#ff1111' : '#222';
-    g.lineWidth = isJumpscare ? 5 : 4;
+  // 2. GLAVA (custom slika u 3D animatronik okviru ILI detaljna 3D vektorska glava)
+  if (charCfg.customImg && drawCircularCoverImage(g, charCfg.customImg, cx, cy, radius, isJumpscare ? '#240004' : '#12151d')) {
+    // Suptilna unutarnja horor sjena da se fotografija uklopi u mračni ambijent
+    const inVig = g.createRadialGradient(cx, cy - radius * 0.1, radius * 0.45, cx, cy, radius);
+    inVig.addColorStop(0, 'rgba(0,0,0,0)');
+    inVig.addColorStop(0.75, 'rgba(0,0,0,0.22)');
+    inVig.addColorStop(1, isJumpscare ? 'rgba(120,0,0,0.62)' : 'rgba(6,8,12,0.68)');
+    g.fillStyle = inVig;
+    g.beginPath();
+    g.arc(cx, cy, radius, 0, Math.PI * 2);
+    g.fill();
+
+    // 3D metalni okvir maske oko lica
+    g.strokeStyle = isJumpscare ? '#ff1a1a' : '#2f3542';
+    g.lineWidth = isJumpscare ? Math.max(4, radius * 0.09) : Math.max(3, radius * 0.075);
     if (isJumpscare) {
       g.shadowColor = '#ff0000';
       g.shadowBlur = 18;
@@ -2514,75 +2577,216 @@ function drawCharacterPortrait(g, charCfg, cx, cy, radius, isJumpscare = false) 
     g.arc(cx, cy, radius, 0, Math.PI * 2);
     g.stroke();
     g.shadowBlur = 0;
+
+    // Gornji metalni odsjaj ruba okvira
+    g.strokeStyle = 'rgba(255,255,255,0.18)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(cx, cy, radius - 1, Math.PI * 1.15, Math.PI * 1.85);
+    g.stroke();
   } else {
-    // Vektorska glava
-    g.fillStyle = charCfg.color;
+    // Slušalice (stražnji obruč s podstavom)
+    g.strokeStyle = '#181b21';
+    g.lineWidth = Math.max(4, radius * 0.17);
+    g.lineCap = 'round';
+    g.beginPath();
+    g.arc(cx, cy, radius * 1.07, Math.PI * 1.08, Math.PI * 1.92);
+    g.stroke();
+    g.strokeStyle = '#3c4350';
+    g.lineWidth = Math.max(1.5, radius * 0.05);
+    g.beginPath();
+    g.arc(cx, cy, radius * 1.09, Math.PI * 1.18, Math.PI * 1.82);
+    g.stroke();
+    g.lineCap = 'butt';
+
+    // Sferično 3D sjenčanje glave animatronika
+    const hGrad = g.createRadialGradient(cx - radius * 0.3, cy - radius * 0.34, radius * 0.1, cx, cy, radius * 1.05);
+    hGrad.addColorStop(0, hiCol);
+    hGrad.addColorStop(0.52, baseCol);
+    hGrad.addColorStop(0.86, loCol);
+    hGrad.addColorStop(1, deepCol);
+    g.fillStyle = hGrad;
     g.beginPath();
     g.arc(cx, cy, radius, 0, Math.PI * 2);
     g.fill();
+    g.strokeStyle = '#0b0c10';
+    g.lineWidth = Math.max(2, radius * 0.055);
     g.stroke();
 
-    // Slušalice (svi su streameri!)
-    g.strokeStyle = '#181818';
-    g.lineWidth = Math.max(4, radius * 0.16);
-    g.beginPath();
-    g.arc(cx, cy, radius * 1.06, Math.PI * 1.1, Math.PI * 1.9);
-    g.stroke();
-    g.fillStyle = '#cc2222';
-    g.fillRect(cx - radius * 1.16, cy - radius * 0.25, radius * 0.22, radius * 0.55);
-    g.fillRect(cx + radius * 0.94, cy - radius * 0.25, radius * 0.22, radius * 0.55);
+    // Bočne školjke slušalica s 3D odsjajem i LED rubom
+    [-1, 1].forEach((side) => {
+      const ex = side < 0 ? cx - radius * 1.16 : cx + radius * 0.92;
+      const ew = radius * 0.24;
+      const eh = radius * 0.56;
+      const ey = cy - radius * 0.26;
+      const cupG = g.createLinearGradient(ex, ey, ex + ew, ey);
+      cupG.addColorStop(0, '#6e0d12');
+      cupG.addColorStop(0.5, '#d92228');
+      cupG.addColorStop(1, '#52090d');
+      g.fillStyle = cupG;
+      g.beginPath();
+      g.roundRect(ex, ey, ew, eh, ew * 0.35);
+      g.fill();
+      g.strokeStyle = '#121318';
+      g.lineWidth = 1.5;
+      g.stroke();
+      g.fillStyle = 'rgba(255, 200, 120, 0.35)';
+      g.fillRect(ex + ew * 0.35, ey + eh * 0.16, ew * 0.22, eh * 0.68);
+    });
 
-    // Oči (horor animatronik stil)
-    const eyeOffX = radius * 0.36;
-    const eyeY = cy - radius * 0.14;
-    const isGolden = charCfg.id === 'golden';
-    g.fillStyle = (isJumpscare || isGolden) ? '#000' : '#111';
-    g.beginPath();
-    g.arc(cx - eyeOffX, eyeY, radius * 0.24, 0, Math.PI * 2);
-    g.arc(cx + eyeOffX, eyeY, radius * 0.24, 0, Math.PI * 2);
-    g.fill();
-
-    // Zjenice koje svijetle (Zlatni Muđa ima sablasne sićušne bijele točke)
-    g.fillStyle = isGolden ? '#ffffff' : (isJumpscare ? '#ff2222' : '#ffffff');
-    const pupilRad = isGolden ? radius * 0.05 : (isJumpscare ? radius * 0.09 : radius * 0.09);
-    g.beginPath();
-    g.arc(cx - eyeOffX, eyeY, pupilRad, 0, Math.PI * 2);
-    g.arc(cx + eyeOffX, eyeY, pupilRad, 0, Math.PI * 2);
-    g.fill();
-
-    // Obrve
-    g.strokeStyle = '#111';
-    g.lineWidth = Math.max(3, radius * 0.1);
-    g.beginPath();
-    g.moveTo(cx - eyeOffX - radius * 0.2, eyeY - radius * 0.32);
-    g.lineTo(cx - eyeOffX + radius * 0.2, eyeY - radius * 0.2);
-    g.moveTo(cx + eyeOffX + radius * 0.2, eyeY - radius * 0.32);
-    g.lineTo(cx + eyeOffX - radius * 0.2, eyeY - radius * 0.2);
-    g.stroke();
-
-    // Usta / Čeljust
-    const mouthOpen = isJumpscare ? radius * 0.45 : radius * 0.24;
-    g.fillStyle = '#1a0505';
-    g.fillRect(cx - radius * 0.45, cy + radius * 0.24, radius * 0.9, mouthOpen);
-    g.strokeStyle = '#fff';
-    g.lineWidth = 2;
-    for (let t = -3; t <= 3; t++) {
-      const tx = cx + t * (radius * 0.12);
-      g.fillStyle = '#eee';
-      g.fillRect(tx - 3, cy + radius * 0.24, 5, 6);
+    // Njuška ili obrazi za dubinu lica
+    if (charCfg.id === 'mudja' || charCfg.id === 'golden' || charCfg.id === 'baka') {
+      const muzCol = charCfg.id === 'baka' ? shadeHex(baseCol, 34) : shadeHex(baseCol, 38);
+      const muzG = g.createRadialGradient(cx, cy + radius * 0.14, radius * 0.05, cx, cy + radius * 0.22, radius * 0.48);
+      muzG.addColorStop(0, shadeHex(muzCol, 24));
+      muzG.addColorStop(1, shadeHex(muzCol, -24));
+      g.fillStyle = muzG;
+      g.beginPath();
+      g.ellipse(cx, cy + radius * 0.22, radius * 0.44, radius * 0.26, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#101014';
+      g.beginPath();
+      g.ellipse(cx, cy + radius * 0.08, radius * 0.14, radius * 0.09, 0, 0, Math.PI * 2);
+      g.fill();
+    } else if (charCfg.id === 'choda') {
+      const bkG = g.createLinearGradient(cx, cy + radius * 0.02, cx, cy + radius * 0.36);
+      bkG.addColorStop(0, '#ff9824');
+      bkG.addColorStop(1, '#b84908');
+      g.fillStyle = bkG;
+      g.beginPath();
+      g.moveTo(cx - radius * 0.26, cy + radius * 0.08);
+      g.lineTo(cx + radius * 0.26, cy + radius * 0.08);
+      g.lineTo(cx, cy + radius * 0.34);
+      g.closePath();
+      g.fill();
     }
 
-    // Šilterica / Šubara / Kuharska kapa (samo za vektorske karikature)
-    g.fillStyle = charCfg.hatColor;
-    g.fillRect(cx - radius * 0.7, cy - radius * 1.15, radius * 1.4, radius * 0.32);
+    // Duboke očne duplje s unutarnjim prstenom sjene
+    const eyeOffX = radius * 0.36;
+    const eyeY = cy - radius * 0.15;
+    const isGolden = charCfg.id === 'golden';
+    [-1, 1].forEach((side) => {
+      const ex = cx + side * eyeOffX;
+      g.fillStyle = '#040407';
+      g.beginPath();
+      g.arc(ex, eyeY, radius * 0.25, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = 'rgba(0,0,0,0.65)';
+      g.lineWidth = Math.max(1.5, radius * 0.045);
+      g.stroke();
+
+      // Metalna očna jabučica ili mračna duplja
+      if (!isJumpscare && !isGolden) {
+        const ebG = g.createRadialGradient(ex - radius * 0.04, eyeY - radius * 0.04, 1, ex, eyeY, radius * 0.17);
+        ebG.addColorStop(0, '#eef4ff');
+        ebG.addColorStop(0.65, '#8c96a6');
+        ebG.addColorStop(1, '#262a33');
+        g.fillStyle = ebG;
+        g.beginPath();
+        g.arc(ex, eyeY, radius * 0.16, 0, Math.PI * 2);
+        g.fill();
+      }
+      // Užarena zjenica
+      const pupilCol = isGolden ? '#ffffff' : (isJumpscare ? '#ff2424' : '#101218');
+      g.save();
+      if (isGolden || isJumpscare) {
+        g.shadowColor = isGolden ? '#ffffff' : '#ff1a1a';
+        g.shadowBlur = Math.max(6, radius * 0.24);
+      }
+      g.fillStyle = pupilCol;
+      g.beginPath();
+      g.arc(ex, eyeY, isGolden ? radius * 0.055 : radius * 0.095, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      if (!isGolden) {
+        g.fillStyle = 'rgba(255,255,255,0.85)';
+        g.beginPath();
+        g.arc(ex - radius * 0.035, eyeY - radius * 0.035, Math.max(1.2, radius * 0.032), 0, Math.PI * 2);
+        g.fill();
+      }
+    });
+
+    // Namrštene animatronik obrve
+    g.strokeStyle = '#0e0f14';
+    g.lineWidth = Math.max(3, radius * 0.11);
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(cx - eyeOffX - radius * 0.22, eyeY - radius * 0.34);
+    g.lineTo(cx - eyeOffX + radius * 0.22, eyeY - radius * 0.22);
+    g.moveTo(cx + eyeOffX + radius * 0.22, eyeY - radius * 0.34);
+    g.lineTo(cx + eyeOffX - radius * 0.22, eyeY - radius * 0.22);
+    g.stroke();
+    g.lineCap = 'butt';
+
+    // Usta / mehanička čeljust sa zasebno sjenčanim zubima
+    const mouthOpen = isJumpscare ? radius * 0.46 : radius * 0.24;
+    const my = cy + radius * 0.34;
+    g.fillStyle = '#0e0305';
+    g.beginPath();
+    g.roundRect(cx - radius * 0.46, my, radius * 0.92, mouthOpen, radius * 0.08);
+    g.fill();
+    g.strokeStyle = '#18181f';
+    g.lineWidth = 1.5;
+    g.stroke();
+    const tw = radius * 0.11;
+    const th = Math.min(mouthOpen * 0.46, radius * 0.14);
+    for (let t = -3; t <= 3; t++) {
+      const tx = cx + t * (radius * 0.125);
+      g.fillStyle = '#ece8dc';
+      g.beginPath();
+      g.roundRect(tx - tw / 2, my + 1.5, tw, th, 1.5);
+      g.fill();
+      if (isJumpscare) {
+        g.beginPath();
+        g.roundRect(tx - tw / 2, my + mouthOpen - th - 1.5, tw, th, 1.5);
+        g.fill();
+      }
+    }
+
+    // 3D Kapa / cilindar / šilterica
+    const hatCol = charCfg.hatColor || '#15151a';
+    const hatG = g.createLinearGradient(cx - radius * 0.7, 0, cx + radius * 0.7, 0);
+    hatG.addColorStop(0, shadeHex(hatCol, -35));
+    hatG.addColorStop(0.35, shadeHex(hatCol, 32));
+    hatG.addColorStop(1, shadeHex(hatCol, -48));
+    g.fillStyle = hatG;
+    g.beginPath();
+    g.roundRect(cx - radius * 0.72, cy - radius * 1.15, radius * 1.44, radius * 0.32, radius * 0.08);
+    g.fill();
+    g.strokeStyle = '#0b0c10';
+    g.lineWidth = 1.5;
+    g.stroke();
   }
 
   g.restore();
 }
 
 // ----------------------------------------------------------------------------
-// 8. RENDERIRANJE PANORAMSKOG UREDA
+// 8. RENDERIRANJE PANORAMSKOG 3D UREDA (1800x720)
 // ----------------------------------------------------------------------------
+function paintOfficeRulesPoster(g, w, h) {
+  paintAgedPaper(g, w, h, '#e7dcc0');
+  g.fillStyle = '#7a1216';
+  g.fillRect(0, 0, w, h * 0.16);
+  g.fillStyle = '#fff5d6';
+  fillTextFit(g, 'PRAVILA SMJENE', w / 2, h * 0.085, w * 0.86, h * 0.1);
+  const rules = [
+    '1. ČUVAJ BATERIJU!',
+    '2. PRATI CAM 1C!',
+    '3. NAVIJAJ KAZETU!',
+    '4. ZATVORI VRATA!',
+    '5. NE SPAVAJ!'
+  ];
+  g.textAlign = 'left';
+  rules.forEach((r, i) => {
+    g.fillStyle = i === 4 ? '#a01218' : '#241b12';
+    fillTextFit(g, r, w * 0.09, h * (0.28 + i * 0.135), w * 0.82, h * 0.082);
+  });
+  g.textAlign = 'center';
+  paintTapeStrip(g, w * 0.15, h * 0.02, w * 0.28, -0.45);
+  paintTapeStrip(g, w * 0.85, h * 0.02, w * 0.28, 0.45);
+}
+
 function renderOffice() {
   ctx.save();
 
@@ -2597,324 +2801,790 @@ function renderOffice() {
 
   const W = state.officeWidth; // 1800
   const H = canvas.height;     // 720
+  const now = Date.now();
+  const vpX = 900;
+  const vpY = 265;
+  const ceilY = 92;
+  const floorY0 = 655; // Poravnato u piksel s pragom lijevih i desnih vrata (doorY 95 + doorH 560)
+  const cornerL = 535;
+  const cornerR = 1265;
 
-  // 3D POZADINA UREDA: ZIDOVI, STROP I KARIRANI POD U PERSPEKTIVI
-  // 1. Zidovi ureda
-  const wallGrad = ctx.createLinearGradient(0, 0, 0, H);
-  wallGrad.addColorStop(0, '#111218');
-  wallGrad.addColorStop(0.65, '#1a1b24');
-  wallGrad.addColorStop(0.68, '#14151e');
-  wallGrad.addColorStop(1, '#090a0d');
-  ctx.fillStyle = wallGrad;
+  // 1. 3D ARHITEKTURA UREDA: BOČNI ZIDOVI + UVUČENI STRAŽNJI ZID + STROP
+  const backGrad = ctx.createLinearGradient(0, ceilY, 0, floorY0);
+  backGrad.addColorStop(0, '#101219');
+  backGrad.addColorStop(0.55, '#1b1e28');
+  backGrad.addColorStop(1, '#12141c');
+  ctx.fillStyle = backGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Strop sa 3D panelima i visećom neonskom lampom (y: 0..100)
-  ctx.strokeStyle = '#0d0e13';
-  ctx.lineWidth = 2;
-  for (let cx = 0; cx < W; cx += 120) {
+  // Lijevi bočni zid (blago tamniji za 3D dubinu kuta)
+  const lwGrad = ctx.createLinearGradient(0, 0, cornerL, 0);
+  lwGrad.addColorStop(0, '#1e222e');
+  lwGrad.addColorStop(0.82, '#161923');
+  lwGrad.addColorStop(1, '#0d0f15');
+  ctx.fillStyle = lwGrad;
+  ctx.fillRect(0, ceilY, cornerL, floorY0 - ceilY);
+
+  // Desni bočni zid
+  const rwGrad = ctx.createLinearGradient(W, 0, cornerR, 0);
+  rwGrad.addColorStop(0, '#1e222e');
+  rwGrad.addColorStop(0.82, '#161923');
+  rwGrad.addColorStop(1, '#0d0f15');
+  ctx.fillStyle = rwGrad;
+  ctx.fillRect(cornerR, ceilY, W - cornerR, floorY0 - ceilY);
+
+  // Suvremeni betonski vertikalni spojevi i sjene u kutovima sobe
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.lineWidth = 1.5;
+  for (let wx = 60; wx < W; wx += 95) {
     ctx.beginPath();
-    ctx.moveTo(cx, 0);
-    ctx.lineTo(cx + (cx - 900) * 0.08, 100);
+    ctx.moveTo(wx, ceilY);
+    ctx.lineTo(wx, floorY0);
     ctx.stroke();
   }
+  // Vertikalni betonski stupovi na prijelazu u bočne zidove
+  [cornerL, cornerR].forEach((cx) => {
+    const sg = ctx.createLinearGradient(cx - 24, 0, cx + 24, 0);
+    sg.addColorStop(0, 'rgba(0,0,0,0)');
+    sg.addColorStop(0.5, 'rgba(0,0,0,0.52)');
+    sg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(cx - 24, ceilY, 48, floorY0 - ceilY);
+  });
+
+  // 2. 3D STROP S AKUSTIČNIM PLOČAMA, VENTILACIJSKIM KANALOM I NEONSKOM LAMPOM
+  const ceilGrad = ctx.createLinearGradient(0, 0, 0, ceilY);
+  ceilGrad.addColorStop(0, '#090b0f');
+  ceilGrad.addColorStop(1, '#141720');
+  ctx.fillStyle = ceilGrad;
+  ctx.fillRect(0, 0, W, ceilY);
+
+  // Perspektivne linije stropnih ploča koje konvergiraju prema centru (vpX, vpY)
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.lineWidth = 1.6;
+  for (let i = -8; i <= 8; i++) {
+    const bx = vpX + i * 115;
+    const tx = vpX + (bx - vpX) * 1.48;
+    ctx.beginPath();
+    ctx.moveTo(tx, 0);
+    ctx.lineTo(bx, ceilY);
+    ctx.stroke();
+  }
+  [30, 62, ceilY].forEach((cy) => {
+    ctx.beginPath();
+    ctx.moveTo(0, cy);
+    ctx.lineTo(W, cy);
+    ctx.stroke();
+  });
+
+  // Metalni ventilacijski kanal (HVAC) u gornjem dijelu
+  ctx.fillStyle = '#242933';
+  ctx.fillRect(540, 0, 150, 24);
+  ctx.fillStyle = '#181c23';
+  ctx.fillRect(540, 24, 150, 6);
+  ctx.fillStyle = '#242933';
+  ctx.fillRect(1110, 0, 150, 24);
+  ctx.fillStyle = '#181c23';
+  ctx.fillRect(1110, 24, 150, 6);
+
+  // Viseća dvostruka industrijska neonska svjetiljka u sredini stropa
+  const neonFlick = !state.powerOut && (state.power > 15 || Math.sin(now * 0.04) > -0.35);
+  ctx.strokeStyle = '#111318';
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(0, 100); ctx.lineTo(W, 100);
+  ctx.moveTo(805, 0); ctx.lineTo(805, 22);
+  ctx.moveTo(995, 0); ctx.lineTo(995, 22);
+  ctx.stroke();
+  // Kućište lampe u 3D
+  ctx.fillStyle = '#2b303a';
+  ctx.beginPath();
+  ctx.moveTo(760, 20);
+  ctx.lineTo(1040, 20);
+  ctx.lineTo(1024, 42);
+  ctx.lineTo(776, 42);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#474f5e';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Viseća industrijska neonska svjetiljka u sredini stropa
-  ctx.fillStyle = '#22252a';
-  ctx.fillRect(780, 26, 240, 18);
-  ctx.strokeStyle = '#3d434d';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(780, 26, 240, 18);
-  // Cijevi neona
-  const neonHum = state.powerOut ? '#0a0a0c' : '#eaf8ff';
-  ctx.fillStyle = neonHum;
-  ctx.fillRect(790, 32, 220, 6);
-  if (!state.powerOut) {
-    // Diskretno fluorescentno osvjetljenje prema dolje
-    const tubeGlow = ctx.createRadialGradient(900, 35, 10, 900, 35, 240);
-    tubeGlow.addColorStop(0, 'rgba(210, 235, 255, 0.14)');
-    tubeGlow.addColorStop(1, 'transparent');
-    ctx.fillStyle = tubeGlow;
-    ctx.fillRect(660, 35, 480, 220);
+  if (neonFlick) {
+    // Volumetrijski stožac svjetla od neonke prema stolu i podu
+    drawLightCone(ctx, 900, 42, 230, 560, 960, '205,232,255', 0.085);
+    ctx.save();
+    ctx.shadowColor = '#c8ebff';
+    ctx.shadowBlur = 24;
+    ctx.fillStyle = '#eef9ff';
+    ctx.fillRect(788, 28, 224, 6);
+    ctx.fillRect(796, 36, 208, 4);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = '#14171c';
+    ctx.fillRect(788, 28, 224, 6);
   }
 
-  // 3. Karirani industrijski pod ureda u 3D perspektivi (y: 480..720)
-  const floorY0 = 480;
-  const numFloorRows = 6;
-  const numFloorCols = 30;
-  for (let fr = 0; fr < numFloorRows; fr++) {
-    const t0 = Math.pow(fr / numFloorRows, 1.35);
-    const t1 = Math.pow((fr + 1) / numFloorRows, 1.35);
-    const fy0 = floorY0 + (H - floorY0) * t0;
-    const fy1 = floorY0 + (H - floorY0) * t1;
+  // 3. PRAVI 3D PERSPEKTIVNI KARIRANI POD UREDA (y: 655..720 — točno od praga vrata i lajsne!)
+  // Tamnija donja obloga zida (wainscot / betonski dado) između zidne trake i poda (y: 350..655)
+  const dadoGrad = ctx.createLinearGradient(0, 350, 0, floorY0);
+  dadoGrad.addColorStop(0, '#13161f');
+  dadoGrad.addColorStop(0.55, '#171b26');
+  dadoGrad.addColorStop(1, '#0e1017');
+  ctx.fillStyle = dadoGrad;
+  ctx.fillRect(0, 350, W, floorY0 - 350);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.lineWidth = 1.5;
+  for (let wx = 60; wx < W; wx += 95) {
+    ctx.beginPath();
+    ctx.moveTo(wx, 350);
+    ctx.lineTo(wx, floorY0);
+    ctx.stroke();
+  }
+  [cornerL, cornerR].forEach((cx) => {
+    const sg = ctx.createLinearGradient(cx - 24, 0, cx + 24, 0);
+    sg.addColorStop(0, 'rgba(0,0,0,0)');
+    sg.addColorStop(0.5, 'rgba(0,0,0,0.52)');
+    sg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(cx - 24, 350, 48, floorY0 - 350);
+  });
 
-    for (let fc = 0; fc < numFloorCols; fc++) {
-      const u0 = fc / numFloorCols;
-      const u1 = (fc + 1) / numFloorCols;
+  // Karirani 3D pod u perspektivi ispred zida i vrata (y: 655..720)
+  const floorBg = ctx.createLinearGradient(0, floorY0, 0, H);
+  floorBg.addColorStop(0, '#090a0e');
+  floorBg.addColorStop(1, '#151822');
+  ctx.fillStyle = floorBg;
+  ctx.fillRect(0, floorY0, W, H - floorY0);
 
-      const isAlt = (fc + fr) % 2 === 0;
-      ctx.fillStyle = isAlt ? '#16171d' : '#0d0e12';
-
+  const numRows = 4;
+  const colStep = 74;
+  for (let r = 0; r < numRows; r++) {
+    const t0 = Math.pow(r / numRows, 1.32);
+    const t1 = Math.pow((r + 1) / numRows, 1.32);
+    const y0 = floorY0 + (H - floorY0) * t0;
+    const y1 = floorY0 + (H - floorY0) * t1;
+    const scale0 = (y0 - vpY) / (floorY0 - vpY);
+    const scale1 = (y1 - vpY) / (floorY0 - vpY);
+    for (let cI = -16; cI < 16; cI++) {
+      const bx0 = cI * colStep;
+      const bx1 = (cI + 1) * colStep;
+      const x00 = vpX + bx0 * scale0;
+      const x10 = vpX + bx1 * scale0;
+      const x11 = vpX + bx1 * scale1;
+      const x01 = vpX + bx0 * scale1;
+      if (x11 < -20 || x01 > W + 20) continue;
+      const isLight = ((cI + r) & 1) === 0;
+      ctx.fillStyle = isLight ? '#1f2430' : '#0d1016';
       ctx.beginPath();
-      ctx.moveTo(u0 * W, fy0);
-      ctx.lineTo(u1 * W, fy0);
-      ctx.lineTo(u1 * W, fy1);
-      ctx.lineTo(u0 * W, fy1);
+      ctx.moveTo(x00, y0);
+      ctx.lineTo(x10, y0);
+      ctx.lineTo(x11, y1);
+      ctx.lineTo(x01, y1);
       ctx.closePath();
       ctx.fill();
-
-      ctx.strokeStyle = '#08080a';
+      ctx.strokeStyle = 'rgba(4,5,8,0.75)';
       ctx.lineWidth = 1;
       ctx.stroke();
     }
   }
+  // Odsjaj neonskog svjetla na sredini poda
+  if (neonFlick) {
+    drawLightPool(ctx, 900, 688, 420, 42, '190,220,255', 0.1);
+  }
+  // Tamna sjena na spoju zida i poda + masivna drvena lajsna točno u ravnini s pragom vrata
+  const wallFloorSh = ctx.createLinearGradient(0, floorY0, 0, floorY0 + 22);
+  wallFloorSh.addColorStop(0, 'rgba(0,0,0,0.7)');
+  wallFloorSh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = wallFloorSh;
+  ctx.fillRect(0, floorY0, W, 22);
+  ctx.fillStyle = '#241710';
+  ctx.fillRect(0, floorY0 - 11, W, 12);
+  ctx.fillStyle = '#3d281b';
+  ctx.fillRect(0, floorY0 - 12, W, 2);
+  ctx.fillStyle = '#090604';
+  ctx.fillRect(0, floorY0 + 1, W, 2);
 
-  // Masivna lajsna na spoju zida i poda
-  ctx.fillStyle = '#221510';
-  ctx.fillRect(0, floorY0 - 4, W, 8);
-
-  // Tapete / crveno-crna traka po sredini zida (FNaF stil + balkanski štih)
-  ctx.fillStyle = '#4a1212';
-  ctx.fillRect(0, 310, W, 38);
-  for (let x = 0; x < W; x += 40) {
-    ctx.fillStyle = (x / 40) % 2 === 0 ? '#ddd' : '#111';
-    ctx.fillRect(x, 310, 20, 12);
-    ctx.fillStyle = (x / 40) % 2 === 0 ? '#111' : '#ddd';
-    ctx.fillRect(x, 322, 20, 12);
+  // 4. FNAF BALKAN CRVENO-BIJELO-CRNA ZIDNA TRAKA S DUBINSKIM RUBOVIMA
+  ctx.fillStyle = '#3d0f11';
+  ctx.fillRect(0, 306, W, 44);
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(0, 304, W, 3);
+  ctx.fillRect(0, 350, W, 5);
+  for (let x = 0; x < W; x += 36) {
+    const even = (x / 36) % 2 === 0;
+    ctx.fillStyle = even ? '#d9d5c9' : '#111216';
+    ctx.fillRect(x, 310, 18, 12);
+    ctx.fillStyle = even ? '#111216' : '#d9d5c9';
+    ctx.fillRect(x, 322, 18, 12);
+    ctx.fillStyle = even ? '#d9d5c9' : '#111216';
+    ctx.fillRect(x + 18, 322, 18, 12);
+    ctx.fillStyle = even ? '#111216' : '#d9d5c9';
+    ctx.fillRect(x + 18, 310, 18, 12);
   }
 
   // --------------------------------------------------------------------------
-  // LIJEVA VRATA, PROZOR I PREKIDAČI (x: 110..350)
+  // LIJEVA I DESNA VRATA, PROZORI I 3D KONTROLNI PANELI
   // --------------------------------------------------------------------------
   drawDoorwayAndControls(true);
-
-  // --------------------------------------------------------------------------
-  // DESNA VRATA, PROZOR I PREKIDAČI (x: 1450..1690)
-  // --------------------------------------------------------------------------
   drawDoorwayAndControls(false);
 
   // --------------------------------------------------------------------------
-  // SREDINA UREDA: POSTER S KLIKABILNIM NOSOM (x: 740, y: 75)
+  // SREDINA UREDA: ZIDNI REKVIZITI (OGLASNA PLOČA, PRAVILA, SAT) + POSTER
   // --------------------------------------------------------------------------
-  ctx.fillStyle = '#0d0f14';
-  ctx.strokeStyle = '#aa8833';
-  ctx.lineWidth = 4;
+  // Lijevo od postera: oglasna ploča s bilješkama (x: 555..695, y: 120..248)
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(560, 126, 140, 124);
+  ctx.drawImage(getRoomTex('corkboard', 320, 220, paintCorkboard), 555, 120, 140, 124);
+
+  // Desno od postera: Pravila smjene + zidni sat (x: 1105..1245)
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(1110, 146, 128, 144);
+  ctx.drawImage(getRoomTex('office_rules', 200, 230, paintOfficeRulesPoster), 1105, 140, 128, 144);
+
+  // Okrugli zidni sat iznad pravila
+  const clkX = 1170, clkY = 98, clkR = 26;
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.arc(clkX + 3, clkY + 4, clkR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#252932';
+  ctx.beginPath();
+  ctx.arc(clkX, clkY, clkR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#e8e4d8';
+  ctx.beginPath();
+  ctx.arc(clkX, clkY, clkR - 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#1b1d22';
+  ctx.lineWidth = 2;
+  const secAng = ((now / 1000) % 60) / 60 * Math.PI * 2 - Math.PI / 2;
+  ctx.beginPath();
+  ctx.moveTo(clkX, clkY); ctx.lineTo(clkX, clkY - 14);
+  ctx.moveTo(clkX, clkY); ctx.lineTo(clkX + 11, clkY + 4);
+  ctx.stroke();
+  ctx.strokeStyle = '#cc2222';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(clkX, clkY);
+  ctx.lineTo(clkX + Math.cos(secAng) * 18, clkY + Math.sin(secAng) * 18);
+  ctx.stroke();
+
+  // SREDNJI POSTER S KLIKABILNIM NOSOM (x: 730..1070, y: 65..280, NOS TOČNO NA 900, 158!)
+  ctx.fillStyle = 'rgba(0,0,0,0.52)';
+  ctx.fillRect(737, 72, 340, 215);
+  const pBg = ctx.createRadialGradient(900, 165, 25, 900, 165, 220);
+  pBg.addColorStop(0, '#1e2130');
+  pBg.addColorStop(1, '#090b10');
+  ctx.fillStyle = pBg;
   ctx.fillRect(730, 65, 340, 215);
+  // Zlatni reljefni okvir postera
+  ctx.strokeStyle = '#b99335';
+  ctx.lineWidth = 5;
   ctx.strokeRect(730, 65, 340, 215);
+  ctx.strokeStyle = '#5a4312';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(736, 71, 328, 203);
+  // Selotejp trake na kutovima postera
+  ctx.save();
+  ctx.fillStyle = 'rgba(235, 226, 185, 0.45)';
+  ctx.translate(736, 72); ctx.rotate(-0.55); ctx.fillRect(-16, -5, 32, 10);
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle = 'rgba(235, 226, 185, 0.45)';
+  ctx.translate(1064, 72); ctx.rotate(0.55); ctx.fillRect(-16, -5, 32, 10);
+  ctx.restore();
 
-  ctx.fillStyle = '#ffcc00';
-  ctx.font = 'bold 17px Courier New';
+  ctx.save();
+  ctx.fillStyle = '#ffd24c';
+  ctx.shadowColor = '#ff9900';
+  ctx.shadowBlur = 8;
   ctx.textAlign = 'center';
-  ctx.fillText(state.activePreset === 'max471' ? '★ FIVE NIGHTS AT MAX471 ★' : '★ BALKAN STREAM SQUAD ★', 900, 92);
+  ctx.textBaseline = 'middle';
+  fillTextFit(ctx, state.activePreset === 'max471' ? '★ FIVE NIGHTS AT MAX471 ★' : '★ BALKAN STREAM SQUAD ★', 900, 90, 310, 17);
+  ctx.restore();
 
-  // Likovi na posteru
+  // Likovi na posteru (srednji lik centriran tako da je nos TOČNO na 900, 158)
   drawCharacterPortrait(ctx, getCharById('baka'), 805, 165, 34);
   drawCharacterPortrait(ctx, getCharById('mudja'), 900, 155, 42);
   drawCharacterPortrait(ctx, getCharById('choda'), 995, 165, 34);
 
   // Crveni klaunski nos na srednjem liku (klik na njega radi HONK!)
   const noseScale = state.posterHonkTimer > 0 ? 1.45 : 1.0;
-  ctx.fillStyle = '#ff1111';
+  const nr = 8 * noseScale;
+  const ng = ctx.createRadialGradient(898, 156, 1, 900, 158, nr);
+  ng.addColorStop(0, '#ff6666');
+  ng.addColorStop(0.55, '#ee1111');
+  ng.addColorStop(1, '#7a0505');
+  ctx.fillStyle = ng;
   ctx.beginPath();
-  ctx.arc(900, 158, 8 * noseScale, 0, Math.PI * 2);
+  ctx.arc(900, 158, nr, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#ccc';
-  ctx.font = 'bold 12px Courier New';
-  ctx.fillText('SLUŽBENI SPONZOR: ĆEVABDŽINICA "KOD MILETA"', 900, 266);
+  ctx.fillStyle = '#d4d0c2';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  fillTextFit(ctx, 'SLUŽBENI SPONZOR: ĆEVABDŽINICA "KOD MILETA"', 900, 263, 314, 12);
 
-  // Paučina i kablovi po plafonu
-  ctx.strokeStyle = '#070709';
+  // Viseći kablovi sa stropa s blagim odsjajem
+  ctx.save();
+  ctx.strokeStyle = '#07080b';
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(520, 0);
-  ctx.quadraticCurveTo(690, 110, 880, 0);
-  ctx.moveTo(980, 0);
-  ctx.quadraticCurveTo(1180, 95, 1340, 0);
+  ctx.moveTo(490, 0); ctx.quadraticCurveTo(640, 105, 790, 0);
+  ctx.moveTo(1010, 0); ctx.quadraticCurveTo(1180, 92, 1340, 0);
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(130, 150, 180, 0.14)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(490, 2); ctx.quadraticCurveTo(640, 107, 790, 2);
+  ctx.moveTo(1010, 2); ctx.quadraticCurveTo(1180, 94, 1340, 2);
+  ctx.stroke();
+  ctx.restore();
 
   // --------------------------------------------------------------------------
-  // RADNI STOL U 3D PERSPEKTIVI S CRT MONITOROM, VENTILATOROM, MILJEOM I KAVOM
+  // 3D MASIVNI RADNI STOL S LADICAMA, CRT MONITOROM, VENTILATOROM, KAVOM I TELEFONOM
   // --------------------------------------------------------------------------
-  // 1. Sjena stola na podu ureda
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+  // 1. Duboka sjena stola na podu
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
   ctx.beginPath();
-  ctx.ellipse(900, 695, 440, 25, 0, 0, Math.PI * 2);
+  ctx.ellipse(900, 702, 465, 28, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2. Prednja okomita fronta / ladice stola (apron & drawers: y 585..720)
-  ctx.fillStyle = '#1c110a';
-  ctx.fillRect(495, 585, 810, 135);
-  ctx.strokeStyle = '#100905';
+  // 2. Prednja konstrukcija stola (ormarići s urezanim ladicama i duboki prostor za noge)
+  ctx.fillStyle = '#180f0a';
+  ctx.fillRect(492, 586, 816, 134);
+  // Srednji prostor za noge s kablovima u sjeni
+  const kneeG = ctx.createLinearGradient(0, 588, 0, 720);
+  kneeG.addColorStop(0, '#040201');
+  kneeG.addColorStop(1, '#0e0906');
+  ctx.fillStyle = kneeG;
+  ctx.fillRect(688, 594, 424, 126);
+  ctx.strokeStyle = '#1d1c22';
   ctx.lineWidth = 3;
-  ctx.strokeRect(495, 585, 810, 135);
+  ctx.beginPath();
+  ctx.moveTo(715, 594); ctx.quadraticCurveTo(735, 675, 795, 716);
+  ctx.moveTo(745, 594); ctx.quadraticCurveTo(760, 665, 835, 720);
+  ctx.stroke();
 
-  // Lijevi ormarić s ladicama (x: 510..680)
-  ctx.fillStyle = '#25160e';
-  ctx.fillRect(510, 595, 170, 120);
-  for (let d = 0; d < 3; d++) {
-    ctx.strokeStyle = '#120b06';
-    ctx.strokeRect(515, 600 + d * 38, 160, 32);
-    // Mesingana ručkica ladice
-    ctx.fillStyle = '#c99e28';
-    ctx.fillRect(580, 613 + d * 38, 30, 6);
-  }
+  // Lijevi i desni ladičar s reljefnim frontama i mesinganim ručkicama
+  [506, 1122].forEach((dx) => {
+    ctx.fillStyle = '#24150d';
+    ctx.fillRect(dx, 594, 172, 124);
+    for (let d = 0; d < 3; d++) {
+      const dy = 600 + d * 39;
+      const dg = ctx.createLinearGradient(0, dy, 0, dy + 33);
+      dg.addColorStop(0, '#341f13');
+      dg.addColorStop(1, '#1f120b');
+      ctx.fillStyle = dg;
+      ctx.fillRect(dx + 5, dy, 162, 33);
+      ctx.strokeStyle = '#0e0804';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(dx + 5, dy, 162, 33);
+      ctx.strokeStyle = 'rgba(255,195,130,0.12)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(dx + 9, dy + 4, 154, 25);
+      // Mesingana ručkica s odsjajem
+      ctx.fillStyle = '#5e4310';
+      ctx.fillRect(dx + 68, dy + 13, 36, 8);
+      ctx.fillStyle = '#deb542';
+      ctx.fillRect(dx + 70, dy + 14, 32, 5);
+    }
+  });
 
-  // Desni ormarić s ladicama (x: 1120..1290)
-  ctx.fillStyle = '#25160e';
-  ctx.fillRect(1120, 595, 170, 120);
-  for (let d = 0; d < 3; d++) {
-    ctx.strokeStyle = '#120b06';
-    ctx.strokeRect(1125, 600 + d * 38, 160, 32);
-    // Mesingana ručkica ladice
-    ctx.fillStyle = '#c99e28';
-    ctx.fillRect(1190, 613 + d * 38, 30, 6);
-  }
-
-  // Srednji prostor za noge (kneehole) u dubokoj sjeni
-  ctx.fillStyle = '#080503';
-  ctx.fillRect(690, 595, 420, 125);
-
-  // 3. Gornja ploha radnog stola u 3D perspektivi (trapezoid: y 470..585)
+  // 3. Gornja ploha radnog stola u 3D perspektivi (trapezoid y: 468..586)
   const deskTopPoly = new Path2D();
-  deskTopPoly.moveTo(535, 470);
-  deskTopPoly.lineTo(1265, 470);
-  deskTopPoly.lineTo(1310, 585);
-  deskTopPoly.lineTo(490, 585);
+  deskTopPoly.moveTo(532, 468);
+  deskTopPoly.lineTo(1268, 468);
+  deskTopPoly.lineTo(1316, 586);
+  deskTopPoly.lineTo(484, 586);
   deskTopPoly.closePath();
 
   ctx.save();
   ctx.clip(deskTopPoly);
-
-  const deskGrad = ctx.createLinearGradient(0, 470, 0, 585);
-  deskGrad.addColorStop(0, '#23140b');
-  deskGrad.addColorStop(0.6, '#382012');
-  deskGrad.addColorStop(1, '#492b19');
+  const deskGrad = ctx.createLinearGradient(0, 468, 0, 586);
+  deskGrad.addColorStop(0, '#22130b');
+  deskGrad.addColorStop(0.5, '#3b2214');
+  deskGrad.addColorStop(1, '#52301c');
   ctx.fillStyle = deskGrad;
-  ctx.fillRect(480, 470, 840, 120);
+  ctx.fillRect(480, 468, 840, 122);
 
-  // Fina tekstura godova drveta
-  ctx.strokeStyle = 'rgba(255, 190, 130, 0.08)';
-  ctx.lineWidth = 2;
-  for (let dw = 510; dw < 1290; dw += 45) {
+  // Perspektivni godovi drveta i fuge dasaka plohe
+  for (let dw = 505; dw < 1295; dw += 38) {
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(dw, 470);
-    ctx.lineTo(dw + (dw - 900) * 0.15, 585);
+    ctx.moveTo(dw, 468);
+    ctx.lineTo(dw + (dw - 900) * 0.14, 586);
     ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 200, 140, 0.08)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(dw + 2, 468);
+    ctx.lineTo(dw + 2 + (dw - 900) * 0.14, 586);
+    ctx.stroke();
+  }
+  // Odsjaj neonskog svjetla na sredini plohe stola
+  if (neonFlick) {
+    drawLightPool(ctx, 900, 515, 290, 55, '255,235,200', 0.12);
   }
   ctx.restore();
 
-  // Prednji zaobljeni masivni drveni rub ploče stola (lip highlight)
-  ctx.fillStyle = '#5c361f';
-  ctx.fillRect(488, 582, 824, 7);
-  ctx.fillStyle = '#221209';
-  ctx.fillRect(488, 589, 824, 3);
+  // Masivni prednji zaobljeni rub ploče stola + donja sjena
+  ctx.fillStyle = '#6b4024';
+  ctx.fillRect(482, 582, 836, 5);
+  ctx.fillStyle = '#382011';
+  ctx.fillRect(482, 587, 836, 5);
+  ctx.fillStyle = 'rgba(0,0,0,0.65)';
+  ctx.fillRect(492, 592, 816, 8);
 
-  // Bakin heklani milje na sredini stola (ispod monitora i kave!)
+  // 4. BAKIN HEKLANI MILJE (detaljna čipka u 3D perspektivi s ušicama i sjenom)
   ctx.save();
-  ctx.translate(900, 505);
-  ctx.strokeStyle = '#f2efe6';
-  ctx.fillStyle = 'rgba(245, 242, 230, 0.88)';
+  ctx.translate(900, 510);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
   ctx.beginPath();
-  for (let a = 0; a < Math.PI * 2; a += Math.PI / 12) {
-    const r1 = 155;
-    const r2 = 135;
-    ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1 * 0.28);
-    ctx.lineTo(Math.cos(a + Math.PI / 24) * r2, Math.sin(a + Math.PI / 24) * r2 * 0.28);
+  ctx.ellipse(2, 4, 152, 42, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(244, 240, 226, 0.9)';
+  ctx.strokeStyle = '#d6ceb8';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  const petals = 24;
+  for (let i = 0; i < petals; i++) {
+    const a1 = (i / petals) * Math.PI * 2;
+    const aMid = ((i + 0.5) / petals) * Math.PI * 2;
+    const rOut = 152;
+    const rIn = 136;
+    if (i === 0) ctx.moveTo(Math.cos(a1) * rIn, Math.sin(a1) * rIn * 0.27);
+    ctx.quadraticCurveTo(Math.cos(aMid) * rOut, Math.sin(aMid) * rOut * 0.27, Math.cos(((i + 1) / petals) * Math.PI * 2) * rIn, Math.sin(((i + 1) / petals) * Math.PI * 2) * rIn * 0.27);
   }
   ctx.closePath();
   ctx.fill();
-  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // Heklane rupice / uzorak čipke
+  ctx.fillStyle = '#3c2416';
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.ellipse(Math.cos(a) * 112, Math.sin(a) * 112 * 0.27, 5, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(185, 175, 150, 0.7)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 92, 24, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 
-  // Stari CRT Monitor na stolu (x: 610, y: 345)
-  ctx.fillStyle = '#3a3b3c';
-  ctx.strokeStyle = '#191a1c';
-  ctx.lineWidth = 3;
-  ctx.fillRect(600, 340, 175, 140);
-  ctx.strokeRect(600, 340, 175, 140);
-  ctx.fillStyle = state.powerOut ? '#050505' : '#122618';
-  ctx.fillRect(615, 355, 145, 105);
+  // 5. 3D RETRO CRT MONITOR NA STOLU (x: 588..778)
+  // Sjena monitora + postolje
+  ctx.fillStyle = 'rgba(0,0,0,0.52)';
+  ctx.beginPath();
+  ctx.ellipse(684, 496, 88, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#24272c';
+  ctx.fillRect(646, 476, 76, 18);
+  ctx.fillStyle = '#30343b';
+  ctx.beginPath();
+  ctx.ellipse(684, 492, 54, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Stražnja 3D dubina kućišta CRT-a (gornja i lijeva bočna ploha)
+  ctx.fillStyle = '#2a2e34';
+  ctx.beginPath();
+  ctx.moveTo(594, 336);
+  ctx.lineTo(612, 322);
+  ctx.lineTo(762, 322);
+  ctx.lineTo(776, 336);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#1e2126';
+  ctx.beginPath();
+  ctx.moveTo(594, 336);
+  ctx.lineTo(612, 322);
+  ctx.lineTo(612, 464);
+  ctx.lineTo(594, 480);
+  ctx.closePath();
+  ctx.fill();
+  // Prednja maska CRT monitora
+  const crtG = ctx.createLinearGradient(594, 336, 776, 480);
+  crtG.addColorStop(0, '#4a4e57');
+  crtG.addColorStop(1, '#2b2e35');
+  ctx.fillStyle = crtG;
+  ctx.beginPath();
+  ctx.roundRect(594, 336, 182, 144, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#17191d';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // Uvučeni zaobljeni CRT ekran
+  ctx.fillStyle = '#090b0d';
+  ctx.beginPath();
+  ctx.roundRect(606, 348, 158, 112, 10);
+  ctx.fill();
+  const scrG = ctx.createRadialGradient(685, 404, 10, 685, 404, 95);
+  if (state.powerOut) {
+    scrG.addColorStop(0, '#0a0c0b');
+    scrG.addColorStop(1, '#030404');
+  } else {
+    scrG.addColorStop(0, '#183c24');
+    scrG.addColorStop(1, '#0a1a10');
+  }
+  ctx.fillStyle = scrG;
+  ctx.beginPath();
+  ctx.roundRect(610, 352, 150, 104, 8);
+  ctx.fill();
   if (!state.powerOut) {
-    ctx.fillStyle = '#33ff55';
-    ctx.font = '11px Courier New';
+    // Zelena telemetrija + CRT scanline linije + zeleni odsjaj po stolu
+    drawLightPool(ctx, 685, 515, 110, 28, '60,255,110', 0.14);
+    ctx.fillStyle = '#3cff66';
+    ctx.font = 'bold 11px Courier New';
     ctx.textAlign = 'left';
-    ctx.fillText(state.activePreset === 'max471' ? 'MAX471-OS v1.9' : 'BALKAN-OS v1.9', 624, 376);
-    ctx.fillText(`CAM: ${state.currentCam}`, 624, 396);
-    ctx.fillText(`BATERIJA: ${Math.ceil(state.power)}%`, 624, 416);
-    ctx.fillText('STATUS: AKTIVAN', 624, 436);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(state.activePreset === 'max471' ? 'MAX471-OS v1.9' : 'BALKAN-OS v1.9', 620, 374);
+    ctx.fillText(`CAM: ${state.currentCam}`, 620, 394);
+    ctx.fillText(`BATERIJA: ${Math.ceil(state.power)}%`, 620, 414);
+    ctx.fillText('STATUS: AKTIVAN', 620, 434);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+    for (let sy = 354; sy < 454; sy += 3) ctx.fillRect(610, sy, 150, 1);
+    // Stakleni odsjaj ekrana
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.beginPath();
+    ctx.moveTo(615, 354); ctx.lineTo(660, 354); ctx.lineTo(628, 452); ctx.lineTo(612, 452);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // Zelena LED lampica napajanja i gumbi ispod ekrana
+  ctx.fillStyle = state.powerOut ? '#222' : '#33ff55';
+  ctx.beginPath();
+  ctx.arc(754, 469, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  for (let b = 0; b < 3; b++) {
+    ctx.fillStyle = '#1b1e23';
+    ctx.fillRect(614 + b * 14, 465, 10, 7);
   }
 
-  // Stolni ventilator u sredini (x: 900, y: 410)
-  ctx.fillStyle = '#222629';
-  ctx.fillRect(882, 455, 36, 40);
-  ctx.fillRect(855, 488, 90, 14);
+  // 6. 3D METALNI STOLNI VENTILATOR S KAVEZOM (x: 900, y: 395)
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
   ctx.beginPath();
-  ctx.arc(900, 395, 58, 0, Math.PI * 2);
-  ctx.fillStyle = '#15171a';
+  ctx.ellipse(900, 505, 58, 12, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = '#444';
+  // Baza ventilatora s tipkama brzine
+  const fbG = ctx.createLinearGradient(852, 484, 948, 506);
+  fbG.addColorStop(0, '#363c44');
+  fbG.addColorStop(1, '#181b20');
+  ctx.fillStyle = fbG;
+  ctx.beginPath();
+  ctx.ellipse(900, 496, 48, 13, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#111316';
+  ctx.lineWidth = 2;
   ctx.stroke();
+  [884, 895, 906].forEach((bx, bi) => {
+    ctx.fillStyle = bi === 1 && !state.powerOut ? '#ddd' : '#58606a';
+    ctx.fillRect(bx, 494, 7, 5);
+  });
+  // Vrat i stražnje kućište motora
+  ctx.fillStyle = '#252a30';
+  ctx.fillRect(888, 444, 24, 50);
+  ctx.fillStyle = '#14171c';
+  ctx.beginPath();
+  ctx.arc(900, 395, 62, 0, Math.PI * 2);
+  ctx.fill();
 
   // Lopatice ventilatora koje se vrte
   ctx.save();
   ctx.translate(900, 395);
   if (!state.powerOut) ctx.rotate(state.fanAngle);
-  ctx.fillStyle = '#5c646d';
+  if (!state.powerOut) {
+    ctx.fillStyle = 'rgba(130, 145, 165, 0.14)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 53, 0, Math.PI * 2);
+    ctx.fill();
+  }
   for (let i = 0; i < 4; i++) {
     ctx.rotate(Math.PI / 2);
+    const blG = ctx.createLinearGradient(-12, -52, 12, -8);
+    blG.addColorStop(0, '#6a7480');
+    blG.addColorStop(0.5, '#414852');
+    blG.addColorStop(1, '#262b32');
+    ctx.fillStyle = blG;
     ctx.beginPath();
-    ctx.ellipse(0, -28, 12, 24, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -30, 13, 24, 0.18, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
 
-  // Džezva i šalica (fildžan) turske kave s parom (x: 1030, y: 465)
-  // Bakrena džezva
-  ctx.fillStyle = '#b85d28';
+  // Prednji zaštitni žičani kavez ventilatora (koncentrični krugovi + žbice + grb)
+  ctx.save();
+  ctx.strokeStyle = '#6a737f';
+  ctx.lineWidth = 1.4;
+  [22, 42, 60].forEach((r, idx) => {
+    ctx.lineWidth = idx === 2 ? 3.5 : 1.3;
+    ctx.beginPath();
+    ctx.arc(900, 395, r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.lineWidth = 1.2;
+  for (let s = 0; s < 12; s++) {
+    const a = (s / 12) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(900 + Math.cos(a) * 14, 395 + Math.sin(a) * 14);
+    ctx.lineTo(900 + Math.cos(a) * 60, 395 + Math.sin(a) * 60);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#2d323a';
   ctx.beginPath();
-  ctx.moveTo(1015, 500);
-  ctx.lineTo(1025, 452);
-  ctx.lineTo(1055, 452);
-  ctx.lineTo(1065, 500);
-  ctx.closePath();
+  ctx.arc(900, 395, 14, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#331505';
+  ctx.strokeStyle = '#b89432';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  ctx.restore();
+
+  // 7. 3D BAKRENA DŽEZVA I FILDŽAN TURSKE KAVE S TANJURIĆEM I PAROM (x: 1015..1115)
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.beginPath();
+  ctx.ellipse(1042, 505, 29, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(1096, 504, 24, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Drvena drška džezve
+  ctx.strokeStyle = '#3a1d0e';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(1024, 462);
+  ctx.lineTo(986, 444);
+  ctx.stroke();
+  ctx.strokeStyle = '#703d1f';
   ctx.lineWidth = 2;
   ctx.stroke();
-  // Drška džezve
+  ctx.lineCap = 'butt';
+  // Tijelo bakrene džezve s metalnim odsjajem
+  const dzG = ctx.createLinearGradient(1014, 0, 1070, 0);
+  dzG.addColorStop(0, '#6a2e10');
+  dzG.addColorStop(0.35, '#df8444');
+  dzG.addColorStop(0.7, '#a84c1c');
+  dzG.addColorStop(1, '#4c1e09');
+  ctx.fillStyle = dzG;
   ctx.beginPath();
-  ctx.moveTo(1022, 460);
-  ctx.lineTo(990, 442);
+  ctx.moveTo(1016, 502);
+  ctx.lineTo(1026, 454);
+  ctx.lineTo(1058, 454);
+  ctx.lineTo(1068, 502);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#2d1205';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  // Otvor džezve i pjena kave
+  ctx.fillStyle = '#2d160b';
+  ctx.beginPath();
+  ctx.ellipse(1042, 454, 16, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#e59a5c';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Fildžan (šalica kave)
-  ctx.fillStyle = '#f5f5f5';
+  // Tanjurić i porculanski fildžan
+  ctx.fillStyle = '#d8d4c8';
   ctx.beginPath();
-  ctx.arc(1090, 488, 16, 0, Math.PI);
+  ctx.ellipse(1096, 501, 22, 6, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.stroke();
-  // Para iz kave
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  const cupG = ctx.createLinearGradient(1080, 0, 1112, 0);
+  cupG.addColorStop(0, '#c8c4b8');
+  cupG.addColorStop(0.4, '#ffffff');
+  cupG.addColorStop(1, '#b0aca0');
+  ctx.fillStyle = cupG;
   ctx.beginPath();
-  const steamOffset = Math.sin(Date.now() * 0.005) * 4;
-  ctx.moveTo(1090, 470);
-  ctx.quadraticCurveTo(1085 + steamOffset, 450, 1092, 432);
+  ctx.arc(1096, 484, 16, 0, Math.PI);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#706c62';
+  ctx.lineWidth = 1.2;
   ctx.stroke();
+  ctx.fillStyle = '#2b1409';
+  ctx.beginPath();
+  ctx.ellipse(1096, 484, 16, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Animirani pramenovi pare iz kave
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+  ctx.lineWidth = 1.8;
+  for (let st = 0; st < 2; st++) {
+    const sw = Math.sin(now * 0.004 + st * 2) * 5;
+    ctx.beginPath();
+    ctx.moveTo(1092 + st * 8, 476);
+    ctx.quadraticCurveTo(1088 + st * 8 + sw, 454, 1096 + st * 6 - sw * 0.6, 430);
+    ctx.stroke();
+  }
+  ctx.restore();
 
-  // Retro crveni telefon za Gazdu Mileta (x: 1175, y: 465)
-  ctx.fillStyle = '#991111';
-  ctx.fillRect(1145, 462, 78, 38);
-  ctx.fillStyle = '#cc2222';
-  ctx.fillRect(1135, 448, 98, 16);
-  ctx.fillStyle = '#eee';
+  // 8. 3D RETRO CRVENI ROTACIJSKI TELEFON ZA GAZDU MILETA (x: 1138..1238)
+  ctx.fillStyle = 'rgba(0,0,0,0.48)';
   ctx.beginPath();
-  ctx.arc(1184, 482, 12, 0, Math.PI * 2);
+  ctx.ellipse(1188, 505, 52, 11, 0, 0, Math.PI * 2);
   ctx.fill();
+  // Spiralni kabel telefona
+  ctx.strokeStyle = '#180606';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(1148, 492);
+  ctx.bezierCurveTo(1128, 515, 1152, 530, 1134, 548);
+  ctx.stroke();
+  // Konturirano Bakelite tijelo telefona
+  const phG = ctx.createLinearGradient(1142, 460, 1234, 502);
+  phG.addColorStop(0, '#c82020');
+  phG.addColorStop(0.5, '#961212');
+  phG.addColorStop(1, '#580808');
+  ctx.fillStyle = phG;
+  ctx.beginPath();
+  ctx.moveTo(1148, 464);
+  ctx.lineTo(1228, 464);
+  ctx.lineTo(1236, 500);
+  ctx.lineTo(1140, 500);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#320505';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  // Metalne vilice nosača i zaobljena slušalica
+  ctx.fillStyle = '#c8cfd6';
+  ctx.fillRect(1162, 454, 6, 12);
+  ctx.fillRect(1208, 454, 6, 12);
+  const hsG = ctx.createLinearGradient(0, 440, 0, 462);
+  hsG.addColorStop(0, '#e53535');
+  hsG.addColorStop(1, '#850d0d');
+  ctx.fillStyle = hsG;
+  ctx.beginPath();
+  ctx.roundRect(1134, 444, 108, 16, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#3a0606';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  // Rotacijski brojčanik s rupicama
+  ctx.fillStyle = '#f2ede0';
+  ctx.beginPath();
+  ctx.arc(1188, 483, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#3a3630';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#222';
+  for (let hI = 0; hI < 8; hI++) {
+    const ha = -0.3 + hI * 0.55;
+    ctx.beginPath();
+    ctx.arc(1188 + Math.cos(ha) * 9, 483 + Math.sin(ha) * 9, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#e5dcc4';
+  ctx.beginPath();
+  ctx.arc(1188, 483, 5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Suptilna vinjeta rubova ureda (prati vidno polje kamere)
+  const vig = ctx.createRadialGradient(state.panX + 640, 360, 220, state.panX + 640, 360, 760);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.46)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(state.panX, 0, 1280, H);
 
   // Ako je nestalo struje, zamrači cijeli ured!
   if (state.powerOut) {
@@ -2978,91 +3648,121 @@ function drawDoorwayAndControls(isLeft) {
   const lightOn = isLeft ? state.leftLightOn : state.rightLightOn;
   const doorAnim = isLeft ? state.leftDoorAnim : state.rightDoorAnim;
 
-  // 3D Podni svjetlosni snop kad je upaljeno hodničko svjetlo
+  // 1. 3D Podni svjetlosni snop kad je upaljeno hodničko svjetlo
   if (lightOn && !state.powerOut) {
     ctx.save();
     const beamFloor = new Path2D();
     if (isLeft) {
       beamFloor.moveTo(doorX, doorY + doorH);
       beamFloor.lineTo(doorX + doorW, doorY + doorH);
-      beamFloor.lineTo(doorX + doorW + 110, 720);
-      beamFloor.lineTo(doorX - 50, 720);
+      beamFloor.lineTo(doorX + doorW + 135, 720);
+      beamFloor.lineTo(doorX - 60, 720);
     } else {
       beamFloor.moveTo(doorX, doorY + doorH);
       beamFloor.lineTo(doorX + doorW, doorY + doorH);
-      beamFloor.lineTo(doorX + doorW + 50, 720);
-      beamFloor.lineTo(doorX - 110, 720);
+      beamFloor.lineTo(doorX + doorW + 60, 720);
+      beamFloor.lineTo(doorX - 135, 720);
     }
     beamFloor.closePath();
 
     const lightFloorGrad = ctx.createLinearGradient(0, doorY + doorH, 0, 720);
-    lightFloorGrad.addColorStop(0, 'rgba(255, 235, 170, 0.35)');
-    lightFloorGrad.addColorStop(0.5, 'rgba(255, 220, 140, 0.16)');
+    lightFloorGrad.addColorStop(0, 'rgba(255, 235, 175, 0.36)');
+    lightFloorGrad.addColorStop(0.55, 'rgba(255, 215, 130, 0.14)');
     lightFloorGrad.addColorStop(1, 'transparent');
     ctx.fillStyle = lightFloorGrad;
     ctx.fill(beamFloor);
     ctx.restore();
   }
 
-  // 3D Betonski okvir vrata (Armirani bunker profil s dubinom zida)
-  ctx.fillStyle = '#1e2129';
-  ctx.fillRect(doorX - 12, doorY - 14, doorW + 24, doorH + 14);
-  ctx.strokeStyle = '#0e1014';
+  // 2. 3D Armirani okvir vrata s dubinom špaleta i hidrauličnim vodilicama (dno točno na podu y = 655!)
+  ctx.fillStyle = '#252a34';
+  ctx.fillRect(doorX - 16, doorY - 18, doorW + 32, doorH + 18);
+  ctx.strokeStyle = '#0d0f14';
   ctx.lineWidth = 3;
-  ctx.strokeRect(doorX - 12, doorY - 14, doorW + 24, doorH + 14);
+  ctx.strokeRect(doorX - 16, doorY - 18, doorW + 32, doorH + 18);
+  // Metalni prag vrata u ravnini s podom
+  ctx.fillStyle = '#3a414e';
+  ctx.fillRect(doorX - 16, doorY + doorH - 2, doorW + 32, 6);
+  ctx.fillStyle = '#0e1015';
+  ctx.fillRect(doorX - 16, doorY + doorH + 4, doorW + 32, 2);
+  // Gornja kutija mehanizma roletne
+  ctx.fillStyle = '#1b1f27';
+  ctx.fillRect(doorX - 12, doorY - 26, doorW + 24, 18);
+  ctx.strokeStyle = '#3b4250';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(doorX - 12, doorY - 26, doorW + 24, 18);
 
-  // Unutrašnjost vrata (hodnik u mraku ili osvijetljen)
-  ctx.fillStyle = lightOn ? '#353945' : '#050508';
-  ctx.fillRect(doorX, doorY, doorW, doorH);
+  // Unutrašnjost vrata: hodnik u mraku ili osvijetljen s 3D dubinom zida i poda
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(doorX, doorY, doorW, doorH);
+  ctx.clip();
 
-  // 3D Zidni špalet (dubina betonskog zida unutar prolaza)
-  if (isLeft) {
-    const jambGrad = ctx.createLinearGradient(doorX + doorW - 30, 0, doorX + doorW, 0);
-    jambGrad.addColorStop(0, 'transparent');
-    jambGrad.addColorStop(1, 'rgba(0, 0, 0, 0.7)');
-    ctx.fillStyle = jambGrad;
-    ctx.fillRect(doorX + doorW - 30, doorY, 30, doorH);
+  if (lightOn && !state.powerOut) {
+    const hallG = ctx.createLinearGradient(0, doorY, 0, doorY + doorH);
+    hallG.addColorStop(0, '#1e2430');
+    hallG.addColorStop(0.55, '#3b4252');
+    hallG.addColorStop(1, '#262b36');
+    ctx.fillStyle = hallG;
+    ctx.fillRect(doorX, doorY, doorW, doorH);
+    // Perspektivni pod i zid hodnika iza vrata
+    ctx.fillStyle = '#1d222c';
+    ctx.beginPath();
+    ctx.moveTo(doorX, doorY + doorH);
+    ctx.lineTo(doorX + doorW, doorY + doorH);
+    ctx.lineTo(doorX + doorW - 32, doorY + doorH - 95);
+    ctx.lineTo(doorX + 32, doorY + doorH - 95);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+    ctx.lineWidth = 1.5;
+    for (let hl = 1; hl <= 4; hl++) {
+      const hy = doorY + doorH - hl * 22;
+      ctx.beginPath();
+      ctx.moveTo(doorX, hy);
+      ctx.lineTo(doorX + doorW, hy);
+      ctx.stroke();
+    }
+    // Žuto-crna traka u hodniku iza vrata
+    ctx.fillStyle = 'rgba(240, 195, 25, 0.35)';
+    ctx.fillRect(doorX, doorY + 280, doorW, 14);
   } else {
-    const jambGrad = ctx.createLinearGradient(doorX, 0, doorX + 30, 0);
-    jambGrad.addColorStop(0, 'rgba(0, 0, 0, 0.7)');
-    jambGrad.addColorStop(1, 'transparent');
-    ctx.fillStyle = jambGrad;
-    ctx.fillRect(doorX, doorY, 30, doorH);
+    const darkG = ctx.createLinearGradient(0, doorY, 0, doorY + doorH);
+    darkG.addColorStop(0, '#030406');
+    darkG.addColorStop(1, '#090b10');
+    ctx.fillStyle = darkG;
+    ctx.fillRect(doorX, doorY, doorW, doorH);
   }
 
-  // 3D Okvir prozora s metalnim kosim lajsnama
-  ctx.fillStyle = '#1c1e24';
-  ctx.fillRect(winX - 8, winY - 8, winW + 16, winH + 16);
-  ctx.strokeStyle = '#0e1014';
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(winX - 8, winY - 8, winW + 16, winH + 16);
+  // 3D dubina betonskog špaleta (unutarnji zid prolaza)
+  if (isLeft) {
+    const jg = ctx.createLinearGradient(doorX + doorW - 36, 0, doorX + doorW, 0);
+    jg.addColorStop(0, 'rgba(0,0,0,0)');
+    jg.addColorStop(1, 'rgba(0,0,0,0.8)');
+    ctx.fillStyle = jg;
+    ctx.fillRect(doorX + doorW - 36, doorY, 36, doorH);
+  } else {
+    const jg = ctx.createLinearGradient(doorX, 0, doorX + 36, 0);
+    jg.addColorStop(0, 'rgba(0,0,0,0.8)');
+    jg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = jg;
+    ctx.fillRect(doorX, doorY, 36, doorH);
+  }
 
-  // Staklo prozora
-  ctx.fillStyle = lightOn ? '#2c303a' : '#07070b';
-  ctx.fillRect(winX, winY, winW, winH);
-
-  // Dijagonalni stakleni odsjaj na prozoru
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-  ctx.beginPath();
-  ctx.moveTo(winX + 15, winY);
-  ctx.lineTo(winX + 45, winY);
-  ctx.lineTo(winX + 20, winY + winH);
-  ctx.lineTo(winX - 10, winY + winH);
-  ctx.closePath();
-  ctx.fill();
-
-  // Efekt sprinta kroz lijevi prozor dok Omco juri hodnikom
-  if (isLeft && state.entities.omco.sprinting) {
+  // Crveno alarmno bljeskanje i Foxy ulet u otvorena lijeva vrata u zadnjem djeliću sekunde!
+  if (isLeft && state.entities.omco.sprinting && !state.powerOut) {
     const p = Math.min(1.0, state.entities.omco.sprintTimer / 2.25);
-    const flashAlpha = 0.22 + 0.35 * Math.abs(Math.sin(state.entities.omco.sprintTimer * 24));
-    ctx.fillStyle = `rgba(255, 30, 30, ${flashAlpha})`;
-    ctx.fillRect(winX, winY, winW, winH);
-
-    // Silueta Omce koja projuri pored prozora pred sama vrata (p >= 0.65)
-    if (p >= 0.65) {
-      const winProg = (p - 0.65) / 0.35;
-      const silX = (winX + winW) - winProg * (winW + 70);
-      drawFoxySilhouette(ctx, silX, winY + 95, 46);
+    const alarmA = 0.14 + 0.22 * Math.abs(Math.sin(state.entities.omco.sprintTimer * 24));
+    ctx.fillStyle = `rgba(255, 25, 25, ${alarmA})`;
+    ctx.fillRect(doorX, doorY, doorW, doorH);
+    if (p >= 0.78 && (!state.cleanView || state.devShowChars)) {
+      const doorProg = (p - 0.78) / 0.22;
+      const lungeScale = 1.65 + doorProg * 1.45;
+      const lungeX = doorX + doorW * (0.95 - doorProg * 0.45);
+      const lungeY = doorY + doorH * 0.56 + Math.sin(state.entities.omco.sprintTimer * 36) * 10;
+      ctx.save();
+      renderFoxyFrame(ctx, getCharById('omco'), lungeX, lungeY, lungeScale, state.entities.omco.sprintTimer * 38, false);
+      ctx.restore();
     }
   }
 
@@ -3070,7 +3770,6 @@ function drawDoorwayAndControls(isLeft) {
   if (lightOn && !state.powerOut && (!state.cleanView || state.devShowChars)) {
     if (isLeft && state.entities.baka.loc === 'LEFT_DOOR') {
       drawFullBodyAnimatronic(ctx, getCharById('baka'), doorX + 110, doorY + doorH - 25, 410, 'door', 1.0);
-      drawCharacterPortrait(ctx, getCharById('baka'), winX + 68, winY + 130, 48);
       ctx.fillStyle = '#ff4444';
       ctx.font = 'bold 15px Courier New';
       ctx.textAlign = 'center';
@@ -3079,60 +3778,249 @@ function drawDoorwayAndControls(isLeft) {
     if (!isLeft && (state.entities.choda.loc === 'RIGHT_DOOR' || state.entities.mudja.loc === 'RIGHT_DOOR')) {
       const chId = state.entities.mudja.loc === 'RIGHT_DOOR' ? 'mudja' : 'choda';
       drawFullBodyAnimatronic(ctx, getCharById(chId), doorX + 110, doorY + doorH - 25, 410, 'door', 1.0);
+    }
+  }
+
+  // 3. TEŠKA ARMIRANA METALNA ROLETNA (spušta se od vrha prema dnu)
+  if (doorAnim > 0) {
+    const currentH = doorH * doorAnim;
+    const dGrad = ctx.createLinearGradient(doorX, 0, doorX + doorW, 0);
+    dGrad.addColorStop(0, '#363b44');
+    dGrad.addColorStop(0.25, '#59616e');
+    dGrad.addColorStop(0.55, '#474e59');
+    dGrad.addColorStop(1, '#2b3038');
+    ctx.fillStyle = dGrad;
+    ctx.fillRect(doorX, doorY, doorW, currentH);
+
+    // Rebra i zakovice čelične roletne
+    for (let y = doorY + 26; y < doorY + currentH - 26; y += 30) {
+      ctx.fillStyle = '#20242b';
+      ctx.fillRect(doorX, y, doorW, 4);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(doorX, y + 4, doorW, 2);
+      ctx.fillStyle = '#262b33';
+      ctx.beginPath();
+      ctx.arc(doorX + 12, y - 12, 2.5, 0, Math.PI * 2);
+      ctx.arc(doorX + doorW - 12, y - 12, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Dijagonalne crno-žute trake upozorenja na dnu roletne
+    const stripY = doorY + currentH - 26;
+    ctx.fillStyle = '#f2c200';
+    ctx.fillRect(doorX, stripY, doorW, 26);
+    ctx.fillStyle = '#151515';
+    for (let sx = doorX - 26; sx < doorX + doorW + 26; sx += 30) {
+      ctx.beginPath();
+      ctx.moveTo(sx, stripY + 26);
+      ctx.lineTo(sx + 15, stripY + 26);
+      ctx.lineTo(sx + 28, stripY);
+      ctx.lineTo(sx + 13, stripY);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = '#0e1014';
+    ctx.fillRect(doorX, stripY - 3, doorW, 3);
+  }
+  ctx.restore();
+
+  // Čelični okvir vrata s unutarnjom sjenom
+  ctx.strokeStyle = '#333945';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(doorX, doorY, doorW, doorH);
+  ctx.strokeStyle = '#111419';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(doorX + 4, doorY + 4, doorW - 8, doorH - 8);
+
+  // 4. 3D UREDNI PROZOR S DUBOKIM OKVIROM, VENECIJANERIMA I ODSJAJEM
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(winX - 6, winY - 4, winW + 20, winH + 22);
+  ctx.fillStyle = '#242933';
+  ctx.fillRect(winX - 10, winY - 10, winW + 20, winH + 20);
+  ctx.strokeStyle = '#0e1016';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(winX - 10, winY - 10, winW + 20, winH + 20);
+  // Donja prozorska klupčica u 3D
+  ctx.fillStyle = '#3c4350';
+  ctx.fillRect(winX - 14, winY + winH + 6, winW + 28, 9);
+  ctx.fillStyle = '#191d24';
+  ctx.fillRect(winX - 14, winY + winH + 15, winW + 28, 4);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(winX, winY, winW, winH);
+  ctx.clip();
+
+  const wBg = ctx.createLinearGradient(0, winY, 0, winY + winH);
+  if (lightOn && !state.powerOut) {
+    wBg.addColorStop(0, '#1f2530');
+    wBg.addColorStop(1, '#313947');
+  } else {
+    wBg.addColorStop(0, '#050609');
+    wBg.addColorStop(1, '#0b0d14');
+  }
+  ctx.fillStyle = wBg;
+  ctx.fillRect(winX, winY, winW, winH);
+
+  // Efekt sprinta kroz lijevi prozor dok Omčo / Foxy juri hodnikom prema vratima!
+  if (isLeft && state.entities.omco.sprinting) {
+    const tS = state.entities.omco.sprintTimer;
+    const p = Math.min(1.0, tS / 2.25);
+    const flashAlpha = 0.24 + 0.34 * Math.abs(Math.sin(tS * 24));
+    const redGlow = ctx.createLinearGradient(winX + winW, winY, winX, winY + winH);
+    redGlow.addColorStop(0, `rgba(255, 45, 25, ${flashAlpha + 0.15})`);
+    redGlow.addColorStop(1, `rgba(120, 8, 8, ${flashAlpha})`);
+    ctx.fillStyle = redGlow;
+    ctx.fillRect(winX, winY, winW, winH);
+
+    // Linije brzine preko stakla prozora
+    ctx.strokeStyle = 'rgba(255, 200, 170, 0.22)';
+    ctx.lineWidth = 1.5;
+    for (let sl = 0; sl < 5; sl++) {
+      const sy = winY + 35 + sl * 42;
+      const sx = winX + ((1 - ((tS * 5.2 + sl * 0.23) % 1)) * (winW + 50)) - 25;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + 38, sy + 4);
+      ctx.stroke();
+    }
+
+    // Animirani profil trčećeg Foxyja koji projuri s desna na lijevo prema vratima (p: 0.48..0.92)
+    if (p >= 0.48 && p <= 0.94) {
+      const winProg = Math.min(1, (p - 0.48) / 0.44);
+      const runPhase = tS * 34;
+      const silX = (winX + winW + 54) - winProg * (winW + 118);
+      const bobY = Math.abs(Math.sin(runPhase)) * 9;
+      const silY = winY + 126 - bobY;
+      const omcoCh = getCharById('omco');
+      // 2 motion-blur duha iza trkača
+      for (let tr = 2; tr >= 1; tr--) {
+        ctx.save();
+        ctx.globalAlpha = 0.28 / tr;
+        drawFoxySilhouette(ctx, silX + tr * 19, silY + tr * 2, 46, runPhase - tr * 0.55, omcoCh, true);
+        ctx.restore();
+      }
+      drawFoxySilhouette(ctx, silX, silY, 46, runPhase, omcoCh, false);
+    }
+  }
+
+  // Portret lika koji viri kroz prozor kad je upaljeno svjetlo
+  if (lightOn && !state.powerOut && (!state.cleanView || state.devShowChars)) {
+    if (isLeft && state.entities.baka.loc === 'LEFT_DOOR') {
+      drawCharacterPortrait(ctx, getCharById('baka'), winX + 68, winY + 130, 48);
+    }
+    if (!isLeft && (state.entities.choda.loc === 'RIGHT_DOOR' || state.entities.mudja.loc === 'RIGHT_DOOR')) {
+      const chId = state.entities.mudja.loc === 'RIGHT_DOOR' ? 'mudja' : 'choda';
       drawCharacterPortrait(ctx, getCharById(chId), winX + 68, winY + 125, 55);
     }
   }
 
-  // Metalna roletna (spušta se od vrha prema dnu)
-  if (doorAnim > 0) {
-    const currentH = doorH * doorAnim;
-    ctx.fillStyle = '#484d56';
-    ctx.fillRect(doorX, doorY, doorW, currentH);
-
-    // Rebra roletne
-    ctx.strokeStyle = '#26292e';
-    ctx.lineWidth = 3;
-    for (let y = doorY + 20; y < doorY + currentH; y += 28) {
-      ctx.beginPath();
-      ctx.moveTo(doorX, y);
-      ctx.lineTo(doorX + doorW, y);
-      ctx.stroke();
-    }
-
-    // Žuto-crne trake upozorenja na dnu roletne
-    ctx.fillStyle = '#ffcc00';
-    ctx.fillRect(doorX, doorY + currentH - 22, doorW, 22);
+  // Podignuti metalni venecijaneri na vrhu prozora
+  for (let bl = 0; bl < 4; bl++) {
+    ctx.fillStyle = bl % 2 === 0 ? '#2b313c' : '#1e232c';
+    ctx.fillRect(winX, winY + bl * 6, winW, 5);
   }
+  // Dijagonalni stakleni odsjaj na prozoru
+  ctx.fillStyle = 'rgba(210, 235, 255, 0.065)';
+  ctx.beginPath();
+  ctx.moveTo(winX + 18, winY);
+  ctx.lineTo(winX + 54, winY);
+  ctx.lineTo(winX + 22, winY + winH);
+  ctx.lineTo(winX - 14, winY + winH);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 
-  // Okviri vrata i prozora
-  ctx.strokeStyle = '#2d313b';
-  ctx.lineWidth = 10;
-  ctx.strokeRect(doorX, doorY, doorW, doorH);
+  ctx.strokeStyle = '#323845';
+  ctx.lineWidth = 8;
   ctx.strokeRect(winX, winY, winW, winH);
 
-  // Kontrolni panel s tipkama DOOR i LIGHT
-  ctx.fillStyle = '#1b1d24';
-  ctx.strokeStyle = '#555';
-  ctx.lineWidth = 3;
-  ctx.fillRect(panelX, panelY, 58, 155);
-  ctx.strokeRect(panelX, panelY, 58, 155);
+  // 5. 3D INDUSTRIJSKI KONTROLNI PANEL (TOČNO NA HITBOXU panelX: 45/1705, panelY: 290!)
+  // Metalna cijev kabela koja vodi od panela prema stropu
+  ctx.fillStyle = '#2b313a';
+  ctx.fillRect(panelX + 25, 92, 8, panelY - 92);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(panelX + 27, 92, 2, panelY - 92);
 
-  // Gumb DOOR (Roletna)
+  // Kućište kontrolne kutije s 3D sjenom i rubom
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(panelX + 4, panelY + 5, 58, 155);
+  const pBoxG = ctx.createLinearGradient(panelX, panelY, panelX + 58, panelY + 155);
+  pBoxG.addColorStop(0, '#323742');
+  pBoxG.addColorStop(1, '#191c22');
+  ctx.fillStyle = pBoxG;
+  ctx.beginPath();
+  ctx.roundRect(panelX, panelY, 58, 155, 5);
+  ctx.fill();
+  ctx.strokeStyle = '#576070';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // 4 vijka na kutovima kontrolne kutije
+  ctx.fillStyle = '#788292';
+  [[panelX + 6, panelY + 6], [panelX + 52, panelY + 6], [panelX + 6, panelY + 149], [panelX + 52, panelY + 149]].forEach(([vx, vy]) => {
+    ctx.beginPath();
+    ctx.arc(vx, vy, 2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Gumb DOOR (hitbox: panelX..panelX+58, y: 304..356)
   const doorClosed = isLeft ? state.leftDoorClosed : state.rightDoorClosed;
-  ctx.fillStyle = doorClosed ? '#22cc44' : '#cc2222';
-  ctx.fillRect(panelX + 9, panelY + 14, 40, 52);
-  ctx.fillStyle = '#fff';
+  ctx.save();
+  ctx.fillStyle = '#0d0f13';
+  ctx.fillRect(panelX + 7, panelY + 12, 44, 56);
+  const dBtnG = ctx.createLinearGradient(0, panelY + 14, 0, panelY + 66);
+  if (doorClosed) {
+    dBtnG.addColorStop(0, '#38eb64');
+    dBtnG.addColorStop(1, '#178a34');
+    ctx.shadowColor = '#22ee55';
+    ctx.shadowBlur = 14;
+  } else {
+    dBtnG.addColorStop(0, '#eb3636');
+    dBtnG.addColorStop(1, '#8c1414');
+    ctx.shadowColor = '#ff2222';
+    ctx.shadowBlur = 10;
+  }
+  ctx.fillStyle = dBtnG;
+  ctx.beginPath();
+  ctx.roundRect(panelX + 9, panelY + 14, 40, 52, 4);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(panelX + 10, panelY + 15, 38, 50);
+  ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 12px Courier New';
   ctx.textAlign = 'center';
-  ctx.fillText('DOOR', panelX + 29, panelY + 45);
+  ctx.textBaseline = 'middle';
+  ctx.fillText('DOOR', panelX + 29, panelY + 41);
 
-  // Gumb LIGHT (Svjetlo)
-  ctx.fillStyle = lightOn ? '#ffee55' : '#444b58';
-  ctx.fillRect(panelX + 9, panelY + 84, 40, 52);
-  ctx.fillStyle = lightOn ? '#000' : '#fff';
-  ctx.font = 'bold 12px Courier New';
+  // Gumb LIGHT (hitbox: panelX..panelX+58, y: 374..426)
+  ctx.save();
+  ctx.fillStyle = '#0d0f13';
+  ctx.fillRect(panelX + 7, panelY + 82, 44, 56);
+  const lBtnG = ctx.createLinearGradient(0, panelY + 84, 0, panelY + 136);
+  if (lightOn) {
+    lBtnG.addColorStop(0, '#fff480');
+    lBtnG.addColorStop(1, '#d4a818');
+    ctx.shadowColor = '#ffea55';
+    ctx.shadowBlur = 16;
+  } else {
+    lBtnG.addColorStop(0, '#5a6374');
+    lBtnG.addColorStop(1, '#323844');
+  }
+  ctx.fillStyle = lBtnG;
+  ctx.beginPath();
+  ctx.roundRect(panelX + 9, panelY + 84, 40, 52, 4);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(panelX + 10, panelY + 85, 38, 50);
+  ctx.fillStyle = lightOn ? '#111111' : '#eef2f6';
+  ctx.font = 'bold 11px Courier New';
   ctx.textAlign = 'center';
-  ctx.fillText('LIGHT', panelX + 29, panelY + 115);
+  ctx.textBaseline = 'middle';
+  ctx.fillText('LIGHT', panelX + 29, panelY + 111);
 }
 
 // ----------------------------------------------------------------------------
@@ -3148,8 +4036,13 @@ function renderCCTV() {
   const camId = state.currentCam;
 
   // --------------------------------------------------------------------------
-  // VIZUALNI 3D PERSPEKTIVNI PRIKAZ SVIH 11 KAMERA
+  // VIZUALNI 3D PERSPEKTIVNI PRIKAZ SVIH 11 KAMERA (strogo odrezan unutar 900x720 prikaza)
   // --------------------------------------------------------------------------
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, ROOM_W, ROOM_H);
+  ctx.clip();
+
   drawCameraRoomBackground(camId);
 
   // Ako je aktivan Dev Inspektor Soba: iscrtaj odabrane likove, a CCTV sučelje samo ako je uključeno
@@ -3157,11 +4050,13 @@ function renderCCTV() {
     if (state.devShowChars) {
       drawCharactersOnCamera(camId);
     }
+    ctx.restore();
     if (!state.devShowCctvHud) {
       return;
     }
   } else {
     drawCharactersOnCamera(camId);
+    ctx.restore();
   }
 
   // --------------------------------------------------------------------------
@@ -3201,35 +4096,35 @@ function renderCCTV() {
 // 3D PERSPEKTIVNE POZICIJE LIKOVA PO SOBAMA
 // ----------------------------------------------------------------------------
 const ROOM_SLOTS_3D = {
-  '1A': [ // Show Stage: tri izvođača stoje na drvenoj bini pod reflektorima
-    { id: 'mudja', groundX: 450, groundY: 465, height: 235 },
-    { id: 'baka',  groundX: 295, groundY: 475, height: 220 },
-    { id: 'choda', groundX: 605, groundY: 475, height: 220 }
+  '1A': [ // Show Stage: tri izvođača stoje na 3D drvenoj bini pod reflektorima
+    { id: 'mudja', groundX: 450, groundY: 455, height: 230 },
+    { id: 'baka', groundX: 295, groundY: 462, height: 215 },
+    { id: 'choda', groundX: 605, groundY: 462, height: 215 }
   ],
-  '1B': [ // Sala kafane: stoje među stolovima u perspektivi
-    { groundX: 285, groundY: 475, height: 180 },
-    { groundX: 450, groundY: 385, height: 140 },
-    { groundX: 615, groundY: 475, height: 180 }
+  '1B': [ // Sala kafane: stoje u širokim prolazima među 3D stolovima
+    { groundX: 330, groundY: 505, height: 195 },
+    { groundX: 450, groundY: 415, height: 155 },
+    { groundX: 570, groundY: 505, height: 195 }
   ],
   '2A': [ // Lijevi hodnik kad Baka vreba
     { groundX: 450, groundY: 535, height: 215 }
   ],
-  '2B': [ // Lijevi slijepi kut - stoji pred samim vratima ureda
-    { groundX: 380, groundY: 575, height: 285 }
+  '2B': [ // Lijevi slijepi kut - stoji pred vratima ureda (ne zaklanja plakat)
+    { groundX: 465, groundY: 575, height: 275 }
   ],
   '3': [ // Špajza s pivom - stoji pod njihajućom žaruljom među gajbama
     { groundX: 450, groundY: 545, height: 215 }
   ],
   '4A': [ // Desni hodnik
     { groundX: 430, groundY: 425, height: 150 },
-    { groundX: 535, groundY: 535, height: 215 }
+    { groundX: 520, groundY: 535, height: 215 }
   ],
   '4B': [ // Desni kut - krupni plan pred desnim vratima
-    { groundX: 500, groundY: 575, height: 285 }
+    { groundX: 435, groundY: 575, height: 275 }
   ],
-  '7': [ // Toaleti kafane
-    { groundX: 345, groundY: 485, height: 195 },
-    { groundX: 550, groundY: 475, height: 190 }
+  '7': [ // Toaleti kafane - stoje u prolazu između WC kabina i umivaonika
+    { groundX: 395, groundY: 495, height: 200 },
+    { groundX: 540, groundY: 465, height: 185 }
   ]
 };
 
@@ -3241,12 +4136,12 @@ function drawCameraRoomBackground(camId) {
     case '1C': drawGreenScreenCAM1C(ctx, getCharById('omco'), hideChars ? { stage: 0 } : state.entities.omco); break;
     case '2A': drawWestHallwayCAM2A(ctx, getCharById('omco'), hideChars ? { sprinting: false, sprintTimer: 0 } : state.entities.omco); break;
     case '2B': drawWestCornerCAM2B(ctx); break;
-    case '3':  drawSupplyClosetCAM3(ctx); break;
+    case '3': drawSupplyClosetCAM3(ctx); break;
     case '4A': drawEastHallwayCAM4A(ctx); break;
     case '4B': drawEastCornerCAM4B(ctx); break;
-    case '5':  drawBackstageCAM5(ctx); break;
-    case '6':  drawKitchenCAM6(ctx, hideChars ? false : (state.entities.choda.loc === '6' || state.entities.mudja.loc === '6')); break;
-    case '7':  drawRestroomsCAM7(ctx); break;
+    case '5': drawBackstageCAM5(ctx); break;
+    case '6': drawKitchenCAM6(ctx, hideChars ? false : (state.entities.choda.loc === '6' || state.entities.mudja.loc === '6')); break;
+    case '7': drawRestroomsCAM7(ctx); break;
     default:
       ctx.fillStyle = '#0a0d10';
       ctx.fillRect(0, 0, 900, 720);
@@ -3619,15 +4514,589 @@ function drawCCTVMap() {
 // ----------------------------------------------------------------------------
 // 10. GLAVNA RENDER PETLJA (Jumpscare, Victory, Game Over, Menu)
 // ----------------------------------------------------------------------------
+// Detaljni, jezoviti FNaF-stil animatronik u sredini glavnog menija (radi za Default i Max471/Custom!)
+function renderMenuHeroAnimatronic(ctx, charCfg) {
+  const W = canvas.width;
+  const H = canvas.height;
+  const now = Date.now();
+  const cx = 602;
+  const headY = 304;
+  const headR = 104;
+
+  // 1. Mrkli mrak + uski horor reflektor odozgo kroz prašinu i izmaglicu
+  ctx.fillStyle = '#050508';
+  ctx.fillRect(0, 0, W, H);
+
+  // Volumetrijski snop svjetla odozgo na lika
+  const beamG = ctx.createLinearGradient(0, 0, 0, H);
+  beamG.addColorStop(0, 'rgba(210, 175, 130, 0.14)');
+  beamG.addColorStop(0.42, 'rgba(155, 65, 50, 0.10)');
+  beamG.addColorStop(0.82, 'rgba(30, 10, 12, 0.04)');
+  beamG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = beamG;
+  ctx.beginPath();
+  ctx.moveTo(cx - 85, 0);
+  ctx.lineTo(cx + 85, 0);
+  ctx.lineTo(cx + 275, H);
+  ctx.lineTo(cx - 275, H);
+  ctx.closePath();
+  ctx.fill();
+
+  // Jezovita crvena pozadinska aura iza ramena
+  const halo = ctx.createRadialGradient(cx, headY + 45, 35, cx, headY + 75, 300);
+  halo.addColorStop(0, 'rgba(175, 28, 28, 0.24)');
+  halo.addColorStop(0.55, 'rgba(42, 12, 16, 0.14)');
+  halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, W, H);
+
+  // Plutajuće čestice prašine u svjetlu
+  ctx.fillStyle = 'rgba(255, 225, 185, 0.22)';
+  for (let m = 0; m < 18; m++) {
+    const mx = cx + Math.sin(now * 0.00045 + m * 2.3) * 190;
+    const my = ((m * 47 + now * 0.015) % (H - 80)) + 40;
+    ctx.beginPath();
+    ctx.arc(mx, my, 1 + (m % 2) * 0.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // FNaF-1 nasumični horor trzaj glave i očiju
+  const glitchBucket = Math.floor(now / 115);
+  const glitchRand = prand(glitchBucket * 13.7);
+  const isHorrorTwitch = glitchRand > 0.915;
+  const isSevereGlitch = glitchRand > 0.968;
+  const breath = Math.sin(now * 0.0022) * 4.5;
+  const headSnap = isHorrorTwitch ? (prand(glitchBucket * 3.1) - 0.5) * 0.28 : Math.sin(now * 0.0014) * 0.025;
+  const twitchX = isHorrorTwitch ? (prand(glitchBucket * 7.3) - 0.5) * 14 : 0;
+
+  // Paleta prilagođena mračnoj horor rasvjeti
+  const baseCol = charCfg.color || '#aa5522';
+  const suitHi = shadeHex(baseCol, 16);
+  const suitMid = shadeHex(baseCol, -24);
+  const suitLo = shadeHex(baseCol, -68);
+  const suitDeep = shadeHex(baseCol, -96);
+
+  const metalGrad = (x0, x1) => {
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, '#171a20');
+    g.addColorStop(0.32, '#8b95a6');
+    g.addColorStop(0.68, '#414854');
+    g.addColorStop(1, '#0e1014');
+    return g;
+  };
+
+  ctx.save();
+  ctx.translate(0, breath);
+
+  // 2. MASIVNA ARTIKULIRANA RAMENA I RUKE (LIJEVA U SJENI, DESNA DRŽI MIKROFON)
+  // Tamne šupljine ramenih zglobova + čelični nosači i viseće žice
+  [-1, 1].forEach((side) => {
+    const sx = cx + side * 116;
+    const sy = 486;
+    ctx.fillStyle = '#090a0e';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 34, 0, Math.PI * 2);
+    ctx.fill();
+    // Čelični zglob ramena
+    const sg = ctx.createRadialGradient(sx - 6, sy - 6, 2, sx, sy, 24);
+    sg.addColorStop(0, '#788294');
+    sg.addColorStop(0.6, '#2d333e');
+    sg.addColorStop(1, '#0d0f13');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 22, 0, Math.PI * 2);
+    ctx.fill();
+    // Pokidane žice iz ramenih šupljina
+    ctx.strokeStyle = side < 0 ? '#7a1216' : '#1b3d6e';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(sx - side * 12, sy - 10);
+    ctx.bezierCurveTo(sx + side * 6, sy + 28, sx - side * 18, sy + 46, sx + side * 4, sy + 72);
+    ctx.stroke();
+  });
+
+  // Lijeva ruka visi teško uz tijelo u dubokoj sjeni
+  ctx.save();
+  const lArmG = ctx.createLinearGradient(cx - 178, 0, cx - 106, 0);
+  lArmG.addColorStop(0, suitDeep);
+  lArmG.addColorStop(0.45, suitLo);
+  lArmG.addColorStop(1, '#090608');
+  ctx.fillStyle = lArmG;
+  ctx.beginPath();
+  ctx.roundRect(cx - 166, 488, 58, 152, 26);
+  ctx.fill();
+  ctx.strokeStyle = '#090608';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // Metalni zglob lakta i podlaktica prema dnu
+  ctx.fillStyle = metalGrad(cx - 156, cx - 122);
+  ctx.beginPath(); ctx.arc(cx - 137, 646, 17, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = lArmG;
+  ctx.beginPath(); ctx.roundRect(cx - 160, 654, 50, 90, 22); ctx.fill();
+  ctx.restore();
+
+  // Desna nadlaktica (spušta se do lakta, podlaktica ide ISPRED torza do ruke s mikrofonom!)
+  ctx.save();
+  const rArmG = ctx.createLinearGradient(cx + 106, 0, cx + 178, 0);
+  rArmG.addColorStop(0, suitLo);
+  rArmG.addColorStop(0.35, suitMid);
+  rArmG.addColorStop(1, suitDeep);
+  ctx.fillStyle = rArmG;
+  ctx.beginPath();
+  ctx.roundRect(cx + 108, 488, 58, 138, 26);
+  ctx.fill();
+  ctx.strokeStyle = '#090608';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // Zglob lakta
+  ctx.fillStyle = metalGrad(cx + 120, cx + 154);
+  ctx.beginPath(); ctx.arc(cx + 137, 626, 17, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // 3. MASIVNI 3D TORZO ANIMATRONIKA S OGREBOTINAMA, ŠAVOVIMA, MAŠNOM I GUMBIMA
+  const torsoG = ctx.createRadialGradient(cx - 32, 515, 22, cx, 575, 175);
+  torsoG.addColorStop(0, suitHi);
+  torsoG.addColorStop(0.42, suitMid);
+  torsoG.addColorStop(0.78, suitLo);
+  torsoG.addColorStop(1, suitDeep);
+  ctx.fillStyle = torsoG;
+  ctx.beginPath();
+  ctx.moveTo(cx - 104, 464);
+  ctx.bezierCurveTo(cx - 134, 510, cx - 126, 650, cx - 96, 725);
+  ctx.lineTo(cx + 96, 725);
+  ctx.bezierCurveTo(cx + 126, 650, cx + 134, 510, cx + 104, 464);
+  ctx.quadraticCurveTo(cx, 434, cx - 104, 464);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#070609';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Suptilni crveni rim-light rub s desne strane torza
+  ctx.strokeStyle = 'rgba(220, 45, 45, 0.25)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(cx + 102, 468);
+  ctx.bezierCurveTo(cx + 128, 515, cx + 122, 620, cx + 102, 700);
+  ctx.stroke();
+
+  // Svjetliji prošiveni trbuh sa sjenama istrošenosti i prljavštine
+  const bellyG = ctx.createRadialGradient(cx - 18, 555, 14, cx, 595, 118);
+  bellyG.addColorStop(0, shadeHex(baseCol, 34));
+  bellyG.addColorStop(0.55, shadeHex(baseCol, -8));
+  bellyG.addColorStop(1, shadeHex(baseCol, -68));
+  ctx.fillStyle = bellyG;
+  ctx.beginPath();
+  ctx.ellipse(cx, 592, 82, 108, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.42)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Istrošene mrlje, ogrebotine i napukli šav na prsima
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.48)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(cx - 66, 512); ctx.lineTo(cx - 42, 530); ctx.lineTo(cx - 50, 544);
+  ctx.moveTo(cx + 58, 540); ctx.lineTo(cx + 76, 560);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(cx - 48, 575, 18, 12, 0.3, 0, Math.PI * 2);
+  ctx.ellipse(cx + 42, 625, 22, 14, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Dva crna lakirana gumba na prsima
+  [546, 596].forEach((by) => {
+    ctx.fillStyle = '#090a0d';
+    ctx.beginPath(); ctx.arc(cx, by, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2d323d'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.beginPath(); ctx.arc(cx - 3, by - 3, 2.8, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // 4. DUBOKI MEHANIČKI OVRATNIK, HIDRAULIČNI CILINDRI VRATA I ŽICE
+  ctx.fillStyle = '#050609';
+  ctx.beginPath();
+  ctx.ellipse(cx, 456, 62, 24, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#1b1f27';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Čelični vrat i bočni hidraulični klipovi
+  ctx.fillStyle = metalGrad(cx - 22, cx + 22);
+  ctx.fillRect(cx - 20, 396, 40, 68);
+  [-30, 30].forEach((ox) => {
+    ctx.fillStyle = metalGrad(cx + ox - 7, cx + ox + 7);
+    ctx.fillRect(cx + ox - 6, 408, 12, 52);
+    ctx.fillStyle = '#161920';
+    ctx.fillRect(cx + ox - 8, 428, 16, 6);
+  });
+  // Rebra na središnjem čeličnom stupu vrata
+  ctx.fillStyle = '#12151b';
+  for (let ry = 408; ry <= 448; ry += 10) ctx.fillRect(cx - 22, ry, 44, 3);
+  // Izlazeće žice iz vrata
+  ctx.strokeStyle = '#991818';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(cx - 22, 418); ctx.quadraticCurveTo(cx - 46, 442, cx - 34, 464);
+  ctx.stroke();
+  ctx.strokeStyle = '#25528a';
+  ctx.beginPath();
+  ctx.moveTo(cx + 22, 422); ctx.quadraticCurveTo(cx + 44, 440, cx + 32, 462);
+  ctx.stroke();
+
+  // Velika 3D tamna baršunasta leptir-mašna ispod vrata
+  ctx.save();
+  const bowG = ctx.createLinearGradient(cx - 56, 462, cx + 56, 512);
+  bowG.addColorStop(0, '#09090d');
+  bowG.addColorStop(0.5, '#252730');
+  bowG.addColorStop(1, '#060609');
+  ctx.fillStyle = bowG;
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, 486);
+  ctx.lineTo(cx - 54, 462);
+  ctx.quadraticCurveTo(cx - 62, 486, cx - 54, 510);
+  ctx.closePath();
+  ctx.moveTo(cx + 6, 486);
+  ctx.lineTo(cx + 54, 462);
+  ctx.quadraticCurveTo(cx + 62, 486, cx + 54, 510);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#3a3e4a';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#14161c';
+  ctx.beginPath(); ctx.roundRect(cx - 12, 474, 24, 24, 6); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  // Desna podlaktica savijena prema prsima + artikulirana šaka s mikrofonom!
+  const handX = cx + 80;
+  const handY = 568;
+  ctx.save();
+  const faAng = Math.atan2(handY - 626, handX - (cx + 137));
+  const faLen = Math.hypot(handX - (cx + 137), handY - 626);
+  ctx.translate(cx + 137, 626);
+  ctx.rotate(faAng);
+  const faG = ctx.createLinearGradient(0, -24, 0, 24);
+  faG.addColorStop(0, suitHi);
+  faG.addColorStop(0.5, suitMid);
+  faG.addColorStop(1, suitDeep);
+  ctx.fillStyle = faG;
+  ctx.beginPath();
+  ctx.roundRect(-14, -22, faLen + 20, 44, 20);
+  ctx.fill();
+  ctx.strokeStyle = '#090608';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // Metalni prsten ručnog zgloba
+  ctx.fillStyle = '#252a33';
+  ctx.fillRect(faLen - 8, -16, 12, 32);
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(handX, handY);
+  ctx.rotate(-0.22);
+  // Drška mikrofona
+  ctx.fillStyle = '#101217';
+  ctx.fillRect(-5, -36, 10, 82);
+  // Kromirana glava mikrofona s rešetkom
+  const micG = ctx.createRadialGradient(-5, -48, 2, 0, -44, 20);
+  micG.addColorStop(0, '#eef5ff');
+  micG.addColorStop(0.45, '#8c96a6');
+  micG.addColorStop(1, '#262b34');
+  ctx.fillStyle = micG;
+  ctx.beginPath(); ctx.arc(0, -44, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#181b22'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(15,18,24,0.65)';
+  ctx.lineWidth = 1.3;
+  for (let mg = -54; mg <= -34; mg += 5) {
+    ctx.beginPath(); ctx.moveTo(-14, mg); ctx.lineTo(14, mg); ctx.stroke();
+  }
+  // Animatronik prsti stisnuti oko mikrofona
+  for (let f = 0; f < 4; f++) {
+    ctx.fillStyle = f % 2 === 0 ? suitLo : suitDeep;
+    ctx.beginPath();
+    ctx.roundRect(-18, -14 + f * 12, 34, 10, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#070609';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 5. DETALJNA, STRAŠNA 3D GLAVA ANIMATRONIKA (S TRZAJEM I KROMATSKIM GLITCHEM!)
+  ctx.save();
+  ctx.translate(cx + twitchX, headY);
+  ctx.rotate(headSnap);
+
+  // Medvjeđe uši na vidljivim čeličnim nosačima (prikazane u oba preseta!)
+  [-1, 1].forEach((side) => {
+    const ex = side * headR * 0.88;
+    const ey = -headR * 0.78;
+    ctx.fillStyle = metalGrad(ex - 7, ex + 7);
+    ctx.fillRect(ex - 5, ey + 18, 10, 32);
+    const eg = ctx.createRadialGradient(ex - 8, ey - 8, 3, ex, ey, 36);
+    eg.addColorStop(0, suitHi);
+    eg.addColorStop(0.65, suitMid);
+    eg.addColorStop(1, suitDeep);
+    ctx.fillStyle = eg;
+    ctx.beginPath(); ctx.arc(ex, ey, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#08070a'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = shadeHex(baseCol, -72);
+    ctx.beginPath(); ctx.arc(ex, ey, 17, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Visoki 3D crni cilindar (Top Hat) s crvenom vrpcom i sjenom
+  ctx.save();
+  ctx.translate(0, -headR * 0.98);
+  ctx.rotate(-0.04);
+  const hatG = ctx.createLinearGradient(-44, 0, 44, 0);
+  hatG.addColorStop(0, '#07080b');
+  hatG.addColorStop(0.32, '#2d323e');
+  hatG.addColorStop(0.7, '#11131a');
+  hatG.addColorStop(1, '#040507');
+  ctx.fillStyle = hatG;
+  ctx.beginPath(); ctx.ellipse(0, 0, 62, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#1b1f28'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-40, 0); ctx.lineTo(-46, -78); ctx.lineTo(46, -78); ctx.lineTo(40, 0);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#8e141c';
+  ctx.fillRect(-41, -18, 82, 12);
+  ctx.restore();
+
+  // Slušalice (obruč + masivne tamnocrvene školjke sa sjajem)
+  ctx.strokeStyle = '#14171f';
+  ctx.lineWidth = 14;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, 0, headR * 1.07, Math.PI * 1.12, Math.PI * 1.88);
+  ctx.stroke();
+  ctx.strokeStyle = '#363d4c';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, headR * 1.09, Math.PI * 1.18, Math.PI * 1.82);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+  [-1, 1].forEach((side) => {
+    const ex = side < 0 ? -headR * 1.18 : headR * 0.94;
+    const cupG = ctx.createLinearGradient(ex, 0, ex + 26, 0);
+    cupG.addColorStop(0, '#4a080c');
+    cupG.addColorStop(0.45, '#b81a24');
+    cupG.addColorStop(1, '#2d0407');
+    ctx.fillStyle = cupG;
+    ctx.beginPath(); ctx.roundRect(ex, -34, 25, 68, 9); ctx.fill();
+    ctx.strokeStyle = '#090a0d'; ctx.lineWidth = 2; ctx.stroke();
+  });
+
+  if (charCfg.customImg && drawCircularCoverImage(ctx, charCfg.customImg, 0, 0, headR, '#0e1017', isSevereGlitch ? 'rgba(180, 15, 20, 0.38)' : null)) {
+    // Horor rasvjeta odozgo + duboka sjena ruba da se custom lice sablasno uklopi u tijelo animatronika
+    const fVig = ctx.createRadialGradient(-18, -26, headR * 0.35, 0, 0, headR);
+    fVig.addColorStop(0, 'rgba(255, 210, 165, 0.05)');
+    fVig.addColorStop(0.62, 'rgba(6, 7, 12, 0.25)');
+    fVig.addColorStop(1, isHorrorTwitch ? 'rgba(125, 8, 12, 0.85)' : 'rgba(5, 6, 10, 0.88)');
+    ctx.fillStyle = fVig;
+    ctx.beginPath(); ctx.arc(0, 0, headR, 0, Math.PI * 2); ctx.fill();
+
+    // Teški metalni okvir maske sa zakovicama
+    ctx.strokeStyle = isHorrorTwitch ? '#aa1a1e' : '#262b36';
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(0, 0, headR, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, headR - 3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    // 6 metalnih zakovica po rubu maske
+    ctx.fillStyle = '#5a6374';
+    for (let rv = 0; rv < 6; rv++) {
+      const a = (rv / 6) * Math.PI * 2 + 0.5;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * headR, Math.sin(a) * headR, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    // DEFAULT HOROR VEKTORSKA GLAVA ANIMATRONIKA (FNaF 1 RAZINA DETALJA!)
+    // A. Zglobna donja čeljust s tamnim razmakom i metalnim šarkama
+    const jawDrop = isHorrorTwitch ? 18 : 5 + Math.sin(now * 0.0022) * 2;
+    // Metalne šarke čeljusti s obje strane
+    ctx.fillStyle = metalGrad(-68, 68);
+    ctx.fillRect(-56, 36, 10, 38 + jawDrop);
+    ctx.fillRect(46, 36, 10, 38 + jawDrop);
+
+    // Mračna unutrašnjost usta + unutarnji čelični endoskelet zubi!
+    ctx.fillStyle = '#040204';
+    ctx.beginPath();
+    ctx.roundRect(-52, 30, 104, 52 + jawDrop, 16);
+    ctx.fill();
+    ctx.fillStyle = '#687282';
+    for (let et = -3; et <= 3; et++) {
+      ctx.fillRect(et * 12 - 3.5, 42, 7, 10);
+      ctx.fillRect(et * 12 - 3.5, 58 + jawDrop * 0.65, 7, 10);
+    }
+
+    // Donja čeljust odijela + požutjeli animatronik zubi
+    const jG = ctx.createLinearGradient(-64, 62, 64, 108 + jawDrop);
+    jG.addColorStop(0, suitMid);
+    jG.addColorStop(0.55, suitLo);
+    jG.addColorStop(1, suitDeep);
+    ctx.fillStyle = jG;
+    ctx.beginPath();
+    ctx.roundRect(-58, 62 + jawDrop, 116, 44, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#070609'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    for (let t = -3; t <= 3; t++) {
+      const tx = t * 14.5;
+      ctx.fillStyle = '#dcd4bc';
+      ctx.beginPath(); ctx.roundRect(tx - 5.5, 51 + jawDrop, 11, 15, 3); ctx.fill();
+      ctx.strokeStyle = '#2b2418'; ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    // B. Gornja lubanja i teški obrazi animatronika
+    const hdG = ctx.createRadialGradient(-26, -34, 12, 0, -4, headR * 1.1);
+    hdG.addColorStop(0, suitHi);
+    hdG.addColorStop(0.45, suitMid);
+    hdG.addColorStop(0.82, suitLo);
+    hdG.addColorStop(1, suitDeep);
+    ctx.fillStyle = hdG;
+    ctx.beginPath();
+    ctx.ellipse(0, -10, headR * 0.94, headR * 0.86, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Širi donji obrazi (Freddy silueta)
+    ctx.beginPath();
+    ctx.ellipse(-52, 24, 48, 36, -0.18, 0, Math.PI * 2);
+    ctx.ellipse(52, 24, 48, 36, 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#070609';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.ellipse(0, -10, headR * 0.94, headR * 0.86, 0, Math.PI * 0.95, Math.PI * 2.05);
+    ctx.stroke();
+
+    // Ogrebotine, vertikalni šavovi maske i mrlje po licu
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -96); ctx.lineTo(0, -42);
+    ctx.moveTo(-64, -36); ctx.lineTo(-42, -16);
+    ctx.moveTo(58, -50); ctx.lineTo(44, -24);
+    ctx.stroke();
+
+    // C. Duboke crne šuplje očne duplje + jezovite oči
+    const eyeSep = 37;
+    const eyeY = -20;
+    [-1, 1].forEach((side) => {
+      const ex = side * eyeSep;
+      // Uvučena crna rupa oka
+      ctx.fillStyle = '#020204';
+      ctx.beginPath();
+      ctx.ellipse(ex, eyeY, 26, 22, side * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      if (isHorrorTwitch) {
+        // Horor "silver eyes" — crne duplje s ubojitim svijetlećim točkicama!
+        ctx.save();
+        ctx.fillStyle = isSevereGlitch ? '#ff2a2a' : '#ffffff';
+        ctx.shadowColor = isSevereGlitch ? '#ff0000' : '#ffffff';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(ex, eyeY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        // Poluotvorene teške vjeđe + hladne staklaste oči koje zure u igrača
+        const ebG = ctx.createRadialGradient(ex - 4, eyeY - 3, 2, ex, eyeY, 17);
+        ebG.addColorStop(0, '#cfd8e6');
+        ebG.addColorStop(0.6, '#6e7a8c');
+        ebG.addColorStop(1, '#1a1e26');
+        ctx.fillStyle = ebG;
+        ctx.beginPath(); ctx.arc(ex, eyeY + 1, 16, 0, Math.PI * 2); ctx.fill();
+        // Plavkasta šarenica i sitna zjenica
+        ctx.fillStyle = '#3a78a8';
+        ctx.beginPath(); ctx.arc(ex, eyeY + 1, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#050608';
+        ctx.beginPath(); ctx.arc(ex, eyeY + 1, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath(); ctx.arc(ex - 2.5, eyeY - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+        // Teški spušteni gornji kapak (daje sablasni polupospani izraz!)
+        ctx.fillStyle = suitLo;
+        ctx.beginPath();
+        ctx.ellipse(ex, eyeY - 12, 24, 12, side * 0.08, 0, Math.PI);
+        ctx.fill();
+        ctx.strokeStyle = '#070609'; ctx.lineWidth = 2; ctx.stroke();
+      }
+    });
+
+    // Teške namrštene obrve koje bacaju sjenu na oči
+    ctx.fillStyle = '#0c0806';
+    ctx.beginPath();
+    ctx.roundRect(-64, -52, 46, 12, 5);
+    ctx.roundRect(18, -52, 46, 12, 5);
+    ctx.fill();
+
+    // D. 3D Njuška s pjegicama, gornjim zubima i sjajnim crnim nosom
+    const muzG = ctx.createRadialGradient(-10, 14, 6, 0, 24, 62);
+    muzG.addColorStop(0, shadeHex(baseCol, 34));
+    muzG.addColorStop(0.6, shadeHex(baseCol, -8));
+    muzG.addColorStop(1, shadeHex(baseCol, -62));
+    ctx.fillStyle = muzG;
+    ctx.beginPath();
+    ctx.ellipse(-22, 24, 34, 24, 0, 0, Math.PI * 2);
+    ctx.ellipse(22, 24, 34, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, 12); ctx.lineTo(0, 44);
+    ctx.stroke();
+
+    // Pjegice na njušci
+    ctx.fillStyle = 'rgba(18, 10, 6, 0.72)';
+    [[-34, 22], [-26, 30], [-18, 22], [18, 22], [26, 30], [34, 22]].forEach(([fx, fy]) => {
+      ctx.beginPath(); ctx.arc(fx, fy, 2.3, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Sjajni tamni medvjeđi nos
+    const noseG = ctx.createRadialGradient(-6, 4, 2, 0, 10, 22);
+    noseG.addColorStop(0, '#444a56');
+    noseG.addColorStop(0.45, '#12141a');
+    noseG.addColorStop(1, '#040406');
+    ctx.fillStyle = noseG;
+    ctx.beginPath();
+    ctx.ellipse(0, 10, 20, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore(); // restore glava
+  ctx.restore(); // restore cijelo tijelo + breath
+
+  // 6. DUBOKA SJENA / MAGLA NA DNU EKRANA (tijelo izranja iz tame bez oštrog reza!)
+  const fogG = ctx.createLinearGradient(0, H - 155, 0, H);
+  fogG.addColorStop(0, 'rgba(5, 5, 8, 0)');
+  fogG.addColorStop(0.65, 'rgba(5, 5, 8, 0.78)');
+  fogG.addColorStop(1, 'rgba(5, 5, 8, 0.99)');
+  ctx.fillStyle = fogG;
+  ctx.fillRect(0, H - 155, W, 155);
+
+  // 7. POVREMENA HOROR CRT STATIKA PREKO LIKA PRI TRZAJU
+  if (isHorrorTwitch) {
+    ctx.fillStyle = isSevereGlitch ? 'rgba(255, 30, 30, 0.08)' : 'rgba(255, 255, 255, 0.06)';
+    for (let gl = 0; gl < 9; gl++) {
+      const gy = 140 + prand(glitchBucket + gl * 5) * 520;
+      ctx.fillRect(cx - 210, gy, 420, 2 + (gl % 3) * 2);
+    }
+  }
+}
+
 function renderScreen() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   if (state.screen === 'MENU') {
-    // Pozadinska animacija streamera u sjeni na glavnom meniju
-    ctx.fillStyle = '#08080c';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const twitchX = Math.random() < 0.08 ? (Math.random() - 0.5) * 18 : 0;
-    drawCharacterPortrait(ctx, getCharById('mudja'), 980 + twitchX, 390, 145, Math.random() < 0.05);
+    renderMenuHeroAnimatronic(ctx, getCharById('mudja'));
     return;
   }
 
@@ -4500,7 +5969,7 @@ canvas.addEventListener('mousemove', e => {
       if (Math.hypot(worldX - 900, worldY - 158) <= 28) isClickable = true;
       // Lijevi i desni paneli (DOOR i LIGHT)
       if ((worldX >= 45 && worldX <= 103 && worldY >= 304 && worldY <= 426) ||
-          (worldX >= 1705 && worldX <= 1763 && worldY >= 304 && worldY <= 426)) {
+        (worldX >= 1705 && worldX <= 1763 && worldY >= 304 && worldY <= 426)) {
         isClickable = true;
       }
     }
@@ -4714,2151 +6183,3980 @@ function drawFullBodyAnimatronic(ctx, charCfg, groundX, groundY, totalHeight, po
   const H = totalHeight;
   const X = groundX;
   const Y = groundY;
+  const now = Date.now();
+  const amb = Math.max(0.45, Math.min(1.15, ambient || 1.0));
+  const breath = Math.sin(now * 0.0024 + groundX * 0.03) * (H * 0.004);
 
   ctx.save();
 
-  // 1. SJENA POD NOGAMA NA 3D PODU
-  ctx.save();
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+  // 1. REALISTIČNA 3D KONTAKTNA SJENA NA PODU (meka ambijentalna + oštrija sjena pod stopalima)
+  const shG = ctx.createRadialGradient(X, Y, H * 0.03, X, Y, H * 0.26);
+  shG.addColorStop(0, 'rgba(0, 0, 0, 0.82)');
+  shG.addColorStop(0.55, 'rgba(0, 0, 0, 0.46)');
+  shG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = shG;
   ctx.beginPath();
-  ctx.ellipse(X, Y, H * 0.22, H * 0.07, 0, 0, Math.PI * 2);
+  ctx.ellipse(X, Y, H * 0.26, H * 0.075, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.restore();
 
-  // Dimenzije dijelova tijela u prirodnim animatronik omjerima
+  // Dimenzije tijela u prirodnim FNaF animatronik proporcijama
   const legH = H * 0.40;
-  const hipSep = H * 0.085;
-  const pelvisY = Y - legH;
+  const hipSep = H * 0.088;
+  const pelvisY = Y - legH + breath * 0.35;
   const torsoH = H * 0.32;
-  const chestW = H * 0.25;
-  const chestY = pelvisY - torsoH * 0.52;
-  const shoulderY = pelvisY - torsoH * 0.95;
+  const chestW = H * 0.26;
+  const chestY = pelvisY - torsoH * 0.52 + breath;
+  const shoulderY = pelvisY - torsoH * 0.95 + breath;
   const neckH = H * 0.055;
-  const headR = H * 0.135;
-  const headY = shoulderY - neckH - headR * 0.82;
+  const headR = H * 0.138;
+  const headY = shoulderY - neckH - headR * 0.80;
 
-  // Boje animatronika prilagođene ambijentalnom svjetlu prostorije
-  const suitColor = charCfg.color || '#aa5522';
-  const darkMetal = '#20242b';
-  const jointMetal = '#6b7482';
+  // 3D Paleta boja prilagođena ambijentalnom svjetlu prostorije
+  const suitBase = charCfg.color || '#aa5522';
+  const ambShift = Math.round((amb - 1.0) * 65);
+  const suitHi = shadeHex(suitBase, 38 + ambShift);
+  const suitMid = shadeHex(suitBase, ambShift);
+  const suitLo = shadeHex(suitBase, -46 + ambShift);
+  const suitDeep = shadeHex(suitBase, -78 + ambShift);
+  const darkMetal = '#1b1f26';
+  const jointMetal = '#6d7786';
+  const lineW = Math.max(1.1, H * 0.008);
 
-  // Mikro-mehanički titraj glave i tijela
-  const microTwitch = Math.sin(Date.now() * 0.003 + groundX * 0.05) * 0.02;
+  // Pomoćnik za 3D cilindrični gradijent dijelova odijela
+  const cylGrad = (x0, x1) => {
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, suitLo);
+    g.addColorStop(0.28, suitHi);
+    g.addColorStop(0.65, suitMid);
+    g.addColorStop(1, suitDeep);
+    return g;
+  };
+  const metalGrad = (x0, x1) => {
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, '#2a303a');
+    g.addColorStop(0.35, '#9ea8b8');
+    g.addColorStop(0.7, '#586170');
+    g.addColorStop(1, '#1c2028');
+    return g;
+  };
 
-  // 2. ANIMATRONIK STOPALA I NOGE
-  const drawAnimatronicLeg = (legX, isLeft) => {
-    const kneeY = Y - legH * 0.50;
-    const footY = Y - 4;
+  // Mikro-mehanički titraj glave
+  const microTwitch = Math.sin(now * 0.0032 + groundX * 0.05) * 0.028 + (Math.sin(now * 0.019 + groundX) > 0.97 ? 0.06 : 0);
 
-    // A. Metalno stopalo s 3 zglobna prsta
+  // 2. 3D ANIMATRONIK NOGE, ENDOSKELET I STOPALA
+  const drawAnimatronicLeg = (legX) => {
+    const kneeY = Y - legH * 0.50 + breath * 0.15;
+    const footY = Y - Math.max(3, H * 0.018);
+
+    // Unutarnja čelična šipka endoskeleta (vidljiva u zglobovima)
+    ctx.fillStyle = metalGrad(legX - H * 0.016, legX + H * 0.016);
+    ctx.fillRect(legX - H * 0.014, pelvisY + 4, H * 0.028, footY - pelvisY - 4);
+
+    // A. Metalno stopalo s 3 artikulirana prsta i metalnim kapicama
     ctx.fillStyle = darkMetal;
     ctx.beginPath();
-    ctx.ellipse(legX, footY, H * 0.065, H * 0.025, 0, 0, Math.PI * 2);
+    ctx.ellipse(legX, footY, H * 0.068, H * 0.025, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#090a0d';
+    ctx.lineWidth = lineW;
+    ctx.stroke();
 
-    // 3 prsta na stopalu
     for (let t = -1; t <= 1; t++) {
-      ctx.fillStyle = '#444c59';
+      const tx = legX + t * (H * 0.038);
+      const ty = footY + H * 0.006;
+      const tg = ctx.createRadialGradient(tx - H * 0.005, ty - H * 0.006, 1, tx, ty, H * 0.019);
+      tg.addColorStop(0, '#788394');
+      tg.addColorStop(0.6, '#3a414d');
+      tg.addColorStop(1, '#16191f');
+      ctx.fillStyle = tg;
       ctx.beginPath();
-      ctx.arc(legX + t * (H * 0.038), footY + 2, H * 0.016, 0, Math.PI * 2);
+      ctx.arc(tx, ty, H * 0.017, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = '#0c0d11';
+      ctx.lineWidth = Math.max(0.8, lineW * 0.7);
+      ctx.stroke();
     }
 
-    // B. Potkoljenica (Suit casing + metalni zglob)
-    ctx.fillStyle = suitColor;
-    ctx.beginPath();
-    ctx.roundRect(legX - H * 0.036, kneeY + 4, H * 0.072, footY - kneeY - 8, 4);
-    ctx.fill();
-    ctx.strokeStyle = '#111';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    // B. Potkoljenica (Omčo ima ogoljene metalne endoskelet noge, ostali 3D pliš/oklop!)
+    if (charCfg.id === 'omco') {
+      // Metalni hidraulični cilindri potkoljenice (Foxy stil)
+      ctx.fillStyle = metalGrad(legX - H * 0.02, legX + H * 0.02);
+      ctx.fillRect(legX - H * 0.018, kneeY + 4, H * 0.036, footY - kneeY - 10);
+      ctx.strokeStyle = '#14171c';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(legX - H * 0.018, kneeY + 4, H * 0.036, footY - kneeY - 10);
+      // Horizontalni prstenovi cijevi
+      for (let r = 0.25; r <= 0.75; r += 0.25) {
+        const ry = kneeY + (footY - kneeY) * r;
+        ctx.fillStyle = '#252a32';
+        ctx.fillRect(legX - H * 0.024, ry, H * 0.048, Math.max(2, H * 0.014));
+      }
+    } else {
+      const sw = H * 0.076;
+      ctx.fillStyle = cylGrad(legX - sw / 2, legX + sw / 2);
+      ctx.beginPath();
+      ctx.roundRect(legX - sw / 2, kneeY + H * 0.02, sw, footY - kneeY - H * 0.036, H * 0.02);
+      ctx.fill();
+      ctx.strokeStyle = '#0d0e12';
+      ctx.lineWidth = lineW;
+      ctx.stroke();
+      // Suptilna linija šava oklopa
+      ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(legX - sw * 0.45, kneeY + (footY - kneeY) * 0.52);
+      ctx.lineTo(legX + sw * 0.45, kneeY + (footY - kneeY) * 0.52);
+      ctx.stroke();
+    }
 
-    // Koljenski zglob (okrugla metalna šarka)
-    ctx.fillStyle = jointMetal;
+    // Koljenski metalni zglob s vijkom
+    const kg = ctx.createRadialGradient(legX - H * 0.007, kneeY - H * 0.007, 1, legX, kneeY, H * 0.027);
+    kg.addColorStop(0, '#b5bfd0');
+    kg.addColorStop(0.55, '#5b6473');
+    kg.addColorStop(1, '#1d2129');
+    ctx.fillStyle = kg;
     ctx.beginPath();
-    ctx.arc(legX, kneeY, H * 0.024, 0, Math.PI * 2);
+    ctx.arc(legX, kneeY, H * 0.026, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#111';
+    ctx.strokeStyle = '#0c0d11';
+    ctx.lineWidth = lineW;
     ctx.stroke();
-
-    // C. Natkoljenica (Suit casing prema zdjelici)
-    ctx.fillStyle = suitColor;
+    ctx.fillStyle = '#20242c';
     ctx.beginPath();
-    ctx.roundRect(legX - H * 0.040, pelvisY + 6, H * 0.080, kneeY - pelvisY - 8, 5);
+    ctx.arc(legX, kneeY, H * 0.008, 0, Math.PI * 2);
     ctx.fill();
+
+    // C. Natkoljenica (3D oklop prema zdjelici)
+    const tw = H * 0.084;
+    if (charCfg.id === 'omco') {
+      // Smeđe gusarske kratke hlače (Foxy)
+      const shG = ctx.createLinearGradient(legX - tw / 2, 0, legX + tw / 2, 0);
+      shG.addColorStop(0, '#3a2214');
+      shG.addColorStop(0.35, '#6e4228');
+      shG.addColorStop(1, '#26140a');
+      ctx.fillStyle = shG;
+    } else {
+      ctx.fillStyle = cylGrad(legX - tw / 2, legX + tw / 2);
+    }
+    ctx.beginPath();
+    ctx.roundRect(legX - tw / 2, pelvisY + H * 0.024, tw, kneeY - pelvisY - H * 0.04, H * 0.024);
+    ctx.fill();
+    ctx.strokeStyle = '#0d0e12';
+    ctx.lineWidth = lineW;
     ctx.stroke();
   };
 
-  drawAnimatronicLeg(X - hipSep, true);
-  drawAnimatronicLeg(X + hipSep, false);
+  drawAnimatronicLeg(X - hipSep);
+  drawAnimatronicLeg(X + hipSep);
 
-  // 3. ZDJELICA I HIDRAULIČNA KRALJEŽNICA
-  ctx.fillStyle = darkMetal;
+  // 3. 3D ZDJELICA, HIDRAULIČNA KRALJEŽNICA I ŽICE
+  const pelW = H * 0.19;
+  const pelH = H * 0.068;
+  const pelG = ctx.createLinearGradient(X - pelW / 2, 0, X + pelW / 2, 0);
+  pelG.addColorStop(0, '#161920');
+  pelG.addColorStop(0.32, '#3a414e');
+  pelG.addColorStop(1, '#101217');
+  ctx.fillStyle = pelG;
   ctx.beginPath();
-  ctx.roundRect(X - H * 0.09, pelvisY - 2, H * 0.18, H * 0.065, 4);
+  ctx.roundRect(X - pelW / 2, pelvisY - H * 0.01, pelW, pelH, H * 0.02);
   ctx.fill();
-
-  // Kralježnica od hidrauličnih cilindara s vidljivim žicama
-  ctx.fillStyle = jointMetal;
-  ctx.fillRect(X - H * 0.025, pelvisY - torsoH * 0.22, H * 0.05, torsoH * 0.25);
-
-  // Žice na struku
-  ctx.strokeStyle = '#cc2222';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(X - H * 0.05, pelvisY);
-  ctx.quadraticCurveTo(X - H * 0.08, pelvisY - torsoH * 0.12, X - H * 0.02, pelvisY - torsoH * 0.2);
+  ctx.strokeStyle = '#090a0d';
+  ctx.lineWidth = lineW;
   ctx.stroke();
 
-  // 4. PRSA I TORZO (KARAKTERISTIČAN ZA SVAKOG STREAMAERA)
+  // Čelična kralježnica i žice u struku
+  ctx.fillStyle = metalGrad(X - H * 0.026, X + H * 0.026);
+  ctx.fillRect(X - H * 0.026, pelvisY - torsoH * 0.24, H * 0.052, torsoH * 0.26);
+  ctx.strokeStyle = '#cc2424';
+  ctx.lineWidth = Math.max(1.2, H * 0.008);
+  ctx.beginPath();
+  ctx.moveTo(X - H * 0.052, pelvisY);
+  ctx.quadraticCurveTo(X - H * 0.085, pelvisY - torsoH * 0.12, X - H * 0.022, pelvisY - torsoH * 0.22);
+  ctx.stroke();
+  ctx.strokeStyle = '#3268b8';
+  ctx.beginPath();
+  ctx.moveTo(X + H * 0.05, pelvisY);
+  ctx.quadraticCurveTo(X + H * 0.075, pelvisY - torsoH * 0.1, X + H * 0.022, pelvisY - torsoH * 0.2);
+  ctx.stroke();
+
+  // 4. 3D PRSA I TORZO S AMBIJENTALNIM SJENČANJEM I DETALJIMA
   ctx.save();
-  ctx.fillStyle = suitColor;
+  const tGrad = ctx.createRadialGradient(X - chestW * 0.18, chestY - torsoH * 0.18, chestW * 0.08, X, chestY, Math.max(chestW, torsoH) * 0.62);
+  tGrad.addColorStop(0, suitHi);
+  tGrad.addColorStop(0.5, suitMid);
+  tGrad.addColorStop(0.86, suitLo);
+  tGrad.addColorStop(1, suitDeep);
+  ctx.fillStyle = tGrad;
   ctx.beginPath();
-  ctx.ellipse(X, chestY, chestW * 0.5, torsoH * 0.48, 0, 0, Math.PI * 2);
+  ctx.ellipse(X, chestY, chestW * 0.52, torsoH * 0.49, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#111';
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#0b0c10';
+  ctx.lineWidth = Math.max(1.6, lineW * 1.3);
   ctx.stroke();
 
-  // Specifični detalji na trbuhu i prsima
+  // Specifični detalji torza po liku
   if (charCfg.id === 'mudja') {
-    // Muđa (Freddy stil): Svjetliji trbuh i crna leptir-mašna
-    ctx.fillStyle = '#ba7e44';
+    const bG = ctx.createRadialGradient(X - chestW * 0.1, chestY, 2, X, chestY + torsoH * 0.06, chestW * 0.42);
+    bG.addColorStop(0, shadeHex('#d49658', ambShift));
+    bG.addColorStop(1, shadeHex('#8f5a2a', ambShift));
+    ctx.fillStyle = bG;
     ctx.beginPath();
     ctx.ellipse(X, chestY + torsoH * 0.06, chestW * 0.36, torsoH * 0.36, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
 
-    // Dva crna gumba na trbuhu
-    ctx.fillStyle = '#111';
-    ctx.beginPath();
-    ctx.arc(X, chestY, 3.5, 0, Math.PI * 2);
-    ctx.arc(X, chestY + torsoH * 0.14, 3.5, 0, Math.PI * 2);
-    ctx.fill();
+    // Sjajni crni gumbi
+    [0, torsoH * 0.14].forEach((offY) => {
+      ctx.fillStyle = '#121318';
+      ctx.beginPath();
+      ctx.arc(X, chestY + offY, Math.max(2.2, H * 0.016), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath();
+      ctx.arc(X - 1, chestY + offY - 1, Math.max(0.8, H * 0.005), 0, Math.PI * 2);
+      ctx.fill();
+    });
 
-    // Crna satenska leptir mašna
-    ctx.fillStyle = '#151515';
+    // Crna 3D leptir-mašna
+    ctx.fillStyle = '#121317';
     ctx.beginPath();
-    ctx.moveTo(X - H * 0.055, shoulderY + H * 0.03);
-    ctx.lineTo(X + H * 0.055, shoulderY + H * 0.065);
-    ctx.lineTo(X + H * 0.055, shoulderY + H * 0.03);
-    ctx.lineTo(X - H * 0.055, shoulderY + H * 0.065);
+    ctx.moveTo(X - H * 0.056, shoulderY + H * 0.028);
+    ctx.lineTo(X + H * 0.056, shoulderY + H * 0.066);
+    ctx.lineTo(X + H * 0.056, shoulderY + H * 0.028);
+    ctx.lineTo(X - H * 0.056, shoulderY + H * 0.066);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = '#333842';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#252830';
     ctx.beginPath();
-    ctx.arc(X, shoulderY + H * 0.048, 4.5, 0, Math.PI * 2);
+    ctx.arc(X, shoulderY + H * 0.047, Math.max(3, H * 0.018), 0, Math.PI * 2);
     ctx.fill();
 
   } else if (charCfg.id === 'baka') {
-    // Baka (Bonnie stil): Svijetloplavi trbuh + MASIVNI ZLATNI BALKANSKI LANAC
-    ctx.fillStyle = '#737bd4';
+    const bG = ctx.createRadialGradient(X - chestW * 0.1, chestY, 2, X, chestY + torsoH * 0.06, chestW * 0.42);
+    bG.addColorStop(0, shadeHex('#929be8', ambShift));
+    bG.addColorStop(1, shadeHex('#535ba8', ambShift));
+    ctx.fillStyle = bG;
     ctx.beginPath();
     ctx.ellipse(X, chestY + torsoH * 0.06, chestW * 0.36, torsoH * 0.36, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Zlatni lanac i medaljon
-    ctx.strokeStyle = '#ffd700';
-    ctx.lineWidth = 3.5;
+    // Masivni 3D zlatni balkanski lanac i medaljon
+    ctx.strokeStyle = '#996d08';
+    ctx.lineWidth = Math.max(2.5, H * 0.018);
     ctx.beginPath();
-    ctx.arc(X, shoulderY + H * 0.08, chestW * 0.32, 0.2, Math.PI - 0.2);
+    ctx.arc(X, shoulderY + H * 0.082, chestW * 0.33, 0.2, Math.PI - 0.2);
     ctx.stroke();
-
-    ctx.fillStyle = '#ffd700';
+    ctx.strokeStyle = '#ffe158';
+    ctx.lineWidth = Math.max(1.2, H * 0.008);
     ctx.beginPath();
-    ctx.arc(X, shoulderY + H * 0.16, 6.5, 0, Math.PI * 2);
+    ctx.arc(X, shoulderY + H * 0.08, chestW * 0.32, 0.24, Math.PI - 0.24);
+    ctx.stroke();
+    const medG = ctx.createRadialGradient(X - 2, shoulderY + H * 0.155, 1, X, shoulderY + H * 0.16, Math.max(4, H * 0.028));
+    medG.addColorStop(0, '#fff4a0');
+    medG.addColorStop(0.5, '#f2c200');
+    medG.addColorStop(1, '#8c6205');
+    ctx.fillStyle = medG;
+    ctx.beginPath();
+    ctx.arc(X, shoulderY + H * 0.16, Math.max(4, H * 0.026), 0, Math.PI * 2);
     ctx.fill();
 
     // Crvena leptir mašna
-    ctx.fillStyle = '#cc1122';
+    ctx.fillStyle = '#cc1828';
     ctx.beginPath();
-    ctx.moveTo(X - H * 0.045, shoulderY + H * 0.03);
-    ctx.lineTo(X + H * 0.045, shoulderY + H * 0.055);
-    ctx.lineTo(X + H * 0.045, shoulderY + H * 0.03);
-    ctx.lineTo(X - H * 0.045, shoulderY + H * 0.055);
+    ctx.moveTo(X - H * 0.048, shoulderY + H * 0.028);
+    ctx.lineTo(X + H * 0.048, shoulderY + H * 0.056);
+    ctx.lineTo(X + H * 0.048, shoulderY + H * 0.028);
+    ctx.lineTo(X - H * 0.048, shoulderY + H * 0.056);
     ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ff4a58';
+    ctx.beginPath();
+    ctx.arc(X, shoulderY + H * 0.042, Math.max(2.5, H * 0.014), 0, Math.PI * 2);
     ctx.fill();
 
   } else if (charCfg.id === 'choda') {
-    // Choda (Chica stil): Žuti trbuh + BIJELI PODBRADAK "VOLIM ĆEVAPE!"
-    ctx.fillStyle = '#f0cc35';
+    const bG = ctx.createRadialGradient(X - chestW * 0.1, chestY, 2, X, chestY + torsoH * 0.06, chestW * 0.42);
+    bG.addColorStop(0, shadeHex('#ffe46a', ambShift));
+    bG.addColorStop(1, shadeHex('#cca21a', ambShift));
+    ctx.fillStyle = bG;
     ctx.beginPath();
     ctx.ellipse(X, chestY + torsoH * 0.06, chestW * 0.36, torsoH * 0.36, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bijeli trokutasti podbradak
-    ctx.fillStyle = '#f7f7f7';
+    // Bijeli 3D zaobljeni podbradak s blagom sjenom nabora
+    const bibG = ctx.createLinearGradient(X - chestW * 0.4, shoulderY, X + chestW * 0.4, chestY + torsoH * 0.28);
+    bibG.addColorStop(0, '#ffffff');
+    bibG.addColorStop(0.7, '#f1ede2');
+    bibG.addColorStop(1, '#cfc8b6');
+    ctx.fillStyle = bibG;
     ctx.beginPath();
-    ctx.moveTo(X - chestW * 0.42, shoulderY + H * 0.02);
-    ctx.lineTo(X + chestW * 0.42, shoulderY + H * 0.02);
-    ctx.lineTo(X, chestY + torsoH * 0.28);
+    ctx.moveTo(X - chestW * 0.44, shoulderY + H * 0.015);
+    ctx.lineTo(X + chestW * 0.44, shoulderY + H * 0.015);
+    ctx.quadraticCurveTo(X + chestW * 0.42, chestY + torsoH * 0.23, X, chestY + torsoH * 0.29);
+    ctx.quadraticCurveTo(X - chestW * 0.42, chestY + torsoH * 0.23, X - chestW * 0.44, shoulderY + H * 0.015);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#ccaa22';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#c49d20';
+    ctx.lineWidth = Math.max(1, H * 0.007);
     ctx.stroke();
 
-    // Natpis na podbratku
-    ctx.fillStyle = '#cc1122';
-    ctx.font = 'bold 9px Courier New';
+    const bibMaxW = chestW * 0.68;
+    const bibPx = Math.max(4.5, Math.min(10.5, H * 0.042));
     ctx.textAlign = 'center';
-    ctx.fillText('VOLIM', X, chestY - torsoH * 0.02);
-    ctx.fillStyle = '#9911aa';
-    ctx.fillText('ĆEVAPE!', X, chestY + torsoH * 0.12);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#cc1122';
+    fillTextFit(ctx, 'VOLIM', X, chestY - torsoH * 0.04, bibMaxW, bibPx);
+    ctx.fillStyle = '#8b14a6';
+    fillTextFit(ctx, 'ĆEVAPE!', X, chestY + torsoH * 0.09, bibMaxW * 0.88, bibPx * 0.92);
 
   } else if (charCfg.id === 'omco') {
-    // Omčo (Foxy stil): Poderano krzno i vidljiva metalna rebra
-    ctx.fillStyle = '#181b20';
-    ctx.fillRect(X - chestW * 0.3, chestY - torsoH * 0.15, chestW * 0.6, torsoH * 0.32);
-    ctx.strokeStyle = jointMetal;
-    ctx.lineWidth = 2.5;
+    // Poderani otvor na prsima s 3D metalnim rebrima i isprekidanim žicama
+    ctx.fillStyle = '#0e1015';
+    ctx.beginPath();
+    ctx.moveTo(X - chestW * 0.30, chestY - torsoH * 0.16);
+    ctx.lineTo(X - chestW * 0.06, chestY - torsoH * 0.22);
+    ctx.lineTo(X + chestW * 0.28, chestY - torsoH * 0.14);
+    ctx.lineTo(X + chestW * 0.33, chestY + torsoH * 0.14);
+    ctx.lineTo(X + chestW * 0.05, chestY + torsoH * 0.20);
+    ctx.lineTo(X - chestW * 0.32, chestY + torsoH * 0.15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#400c0e';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
     for (let rib = -2; rib <= 2; rib++) {
-      ctx.beginPath();
-      ctx.moveTo(X - chestW * 0.26, chestY + rib * 7);
-      ctx.lineTo(X + chestW * 0.26, chestY + rib * 7);
-      ctx.stroke();
+      const ry = chestY + rib * (torsoH * 0.075);
+      ctx.fillStyle = metalGrad(X - chestW * 0.26, X + chestW * 0.26);
+      ctx.fillRect(X - chestW * 0.25, ry - 1.5, chestW * 0.50, Math.max(2, H * 0.012));
     }
+    // Centralna šipka prsne kosti
+    ctx.fillStyle = '#49525e';
+    ctx.fillRect(X - H * 0.01, chestY - torsoH * 0.18, H * 0.02, torsoH * 0.36);
   }
   ctx.restore();
 
-  // 5. RUKE I REKVIZITI (MIKROFON, GITARA, PLJESKAVICA, KUKA)
+  // 5. 3D ZGLOBNE RUKE I DETALJNI REKVIZITI
   const drawArm = (armX, isLeft) => {
     const sX = armX;
-    const sY = shoulderY + H * 0.03;
-    const elbowX = isLeft ? (sX - H * 0.07) : (sX + H * 0.07);
-    const elbowY = sY + H * 0.14;
-    const handX = isLeft ? (elbowX + H * 0.02) : (elbowX - H * 0.02);
-    const handY = elbowY + H * 0.12;
+    const sY = shoulderY + H * 0.04;
+    const elbowX = isLeft ? (sX - H * 0.068) : (sX + H * 0.068);
+    const elbowY = sY + H * 0.135;
+    const handX = isLeft ? (elbowX + H * 0.022) : (elbowX - H * 0.022);
+    const handY = elbowY + H * 0.118;
 
-    // Nadlaktica
-    ctx.strokeStyle = suitColor;
-    ctx.lineWidth = H * 0.055;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(sX, sY); ctx.lineTo(elbowX, elbowY);
-    ctx.stroke();
-
-    // Zglob lakta
-    ctx.fillStyle = jointMetal;
-    ctx.beginPath();
-    ctx.arc(elbowX, elbowY, H * 0.022, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Podlaktica
-    ctx.beginPath();
-    ctx.moveTo(elbowX, elbowY); ctx.lineTo(handX, handY);
-    ctx.stroke();
-
-    // Šaka s animatronik prstima
+    // Metalna kugla ramena
     ctx.fillStyle = darkMetal;
     ctx.beginPath();
-    ctx.arc(handX, handY, H * 0.024, 0, Math.PI * 2);
+    ctx.arc(sX, sY, H * 0.032, 0, Math.PI * 2);
     ctx.fill();
 
+    // Pomoćnik za crtanje 3D segmenta ruke između dvije točke
+    const drawLimbSeg = (ax, ay, bx, by, w) => {
+      const ang = Math.atan2(by - ay, bx - ax);
+      const len = Math.hypot(bx - ax, by - ay);
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(ang);
+      const g = ctx.createLinearGradient(0, -w / 2, 0, w / 2);
+      g.addColorStop(0, suitHi);
+      g.addColorStop(0.55, suitMid);
+      g.addColorStop(1, suitDeep);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(0, -w / 2, len, w, w * 0.42);
+      ctx.fill();
+      ctx.strokeStyle = '#0c0d11';
+      ctx.lineWidth = Math.max(1, lineW * 0.9);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawLimbSeg(sX, sY, elbowX, elbowY, H * 0.062);
+
+    // Zglob lakta
+    const eg = ctx.createRadialGradient(elbowX - 2, elbowY - 2, 1, elbowX, elbowY, H * 0.025);
+    eg.addColorStop(0, '#b5bfd0');
+    eg.addColorStop(0.6, '#586170');
+    eg.addColorStop(1, '#1c2028');
+    ctx.fillStyle = eg;
+    ctx.beginPath();
+    ctx.arc(elbowX, elbowY, H * 0.024, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0c0d11';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    drawLimbSeg(elbowX, elbowY, handX, handY, H * 0.054);
+
+    // Šaka ili metalna manžeta za kuku (Omčo desna ruka)
+    if (charCfg.id === 'omco' && !isLeft) {
+      ctx.fillStyle = metalGrad(handX - H * 0.026, handX + H * 0.026);
+      ctx.beginPath();
+      ctx.arc(handX, handY, H * 0.026, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#111';
+      ctx.stroke();
+    } else {
+      const hg = ctx.createRadialGradient(handX - 2, handY - 2, 1, handX, handY, H * 0.028);
+      hg.addColorStop(0, '#5a6372');
+      hg.addColorStop(1, '#171a20');
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.arc(handX, handY, H * 0.026, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#090a0d';
+      ctx.stroke();
+    }
     return { handX, handY };
   };
 
-  const leftArm = drawArm(X - chestW * 0.44, true);
-  const rightArm = drawArm(X + chestW * 0.44, false);
+  drawArm(X - chestW * 0.45, true);
+  const rightArm = drawArm(X + chestW * 0.45, false);
 
-  // Rekviziti u rukama likova:
+  // Detaljni 3D rekviziti u rukama
   if (charCfg.id === 'mudja') {
-    // Vintage kromirani mikrofon u desnoj ruci
-    const mX = rightArm.handX + 4;
-    const mY = rightArm.handY - 8;
-    ctx.fillStyle = '#111';
-    ctx.fillRect(mX - 2, mY, 4, 18);
-    ctx.fillStyle = '#d5dde8';
+    const mX = rightArm.handX + H * 0.016;
+    const mY = rightArm.handY - H * 0.032;
+    ctx.fillStyle = '#14161b';
+    ctx.fillRect(mX - H * 0.011, mY, H * 0.022, H * 0.085);
+    const mhG = ctx.createRadialGradient(mX - 2, mY - H * 0.025, 1, mX, mY - H * 0.018, H * 0.032);
+    mhG.addColorStop(0, '#f4f8ff');
+    mhG.addColorStop(0.5, '#9ea8b8');
+    mhG.addColorStop(1, '#343b46');
+    ctx.fillStyle = mhG;
     ctx.beginPath();
-    ctx.arc(mX, mY - 4, 6, 0, Math.PI * 2);
+    ctx.arc(mX, mY - H * 0.018, H * 0.029, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#1f232a';
+    ctx.lineWidth = 1;
+    ctx.stroke();
 
   } else if (charCfg.id === 'baka') {
-    // Crvena električna rock gitara u rukama
     ctx.save();
-    const gX = X - H * 0.02;
-    const gY = chestY + H * 0.08;
+    const gX = X - H * 0.01;
+    const gY = chestY + H * 0.075;
+    const gs = H / 215;
     ctx.translate(gX, gY);
     ctx.rotate(-0.35);
-
-    // Tijelo gitare
-    ctx.fillStyle = '#cc1122';
+    ctx.scale(gs, gs);
+    // Tijelo crvene rock gitare s 3D sjajem
+    const gtG = ctx.createLinearGradient(-26, -16, 26, 16);
+    gtG.addColorStop(0, '#ff3040');
+    gtG.addColorStop(0.55, '#b80e1c');
+    gtG.addColorStop(1, '#5c050c');
+    ctx.fillStyle = gtG;
     ctx.beginPath();
-    ctx.roundRect(-24, -14, 48, 28, 8);
+    ctx.roundRect(-26, -15, 52, 30, 9);
     ctx.fill();
-
-    // Bijeli pickguard
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(-10, -8, 20, 16);
-
-    // Vrat gitare
-    ctx.fillStyle = '#d9a76a';
-    ctx.fillRect(20, -4, 42, 8);
-    ctx.fillStyle = '#222';
-    ctx.fillRect(60, -6, 10, 12);
+    ctx.strokeStyle = '#140406';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#f5f2ea';
+    ctx.beginPath();
+    ctx.roundRect(-12, -9, 22, 18, 3);
+    ctx.fill();
+    ctx.fillStyle = '#22262e';
+    ctx.fillRect(-19, -8, 4, 16);
+    // Vrat gitare i žice
+    ctx.fillStyle = '#d49d5e';
+    ctx.fillRect(22, -4.5, 44, 9);
+    ctx.strokeStyle = '#3a2210';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(22, -4.5, 44, 9);
+    ctx.strokeStyle = 'rgba(240,245,255,0.5)';
+    for (let st = -2.5; st <= 2.5; st += 2.5) {
+      ctx.beginPath(); ctx.moveTo(-18, st); ctx.lineTo(66, st); ctx.stroke();
+    }
+    ctx.fillStyle = '#181a20';
+    ctx.beginPath();
+    ctx.roundRect(63, -7, 13, 14, 3);
+    ctx.fill();
     ctx.restore();
 
   } else if (charCfg.id === 'choda') {
-    // Tanjur s balkanskom pljeskavicom i svijećicom (Chica cupcake stil)
-    const pX = rightArm.handX + 12;
-    const pY = rightArm.handY - 6;
-    ctx.fillStyle = '#c0c0c0';
+    const pX = rightArm.handX + H * 0.052;
+    const pY = rightArm.handY - H * 0.022;
+    const ps = H / 215;
+    // Srebrni tanjur
+    const plG = ctx.createLinearGradient(pX - 16 * ps, pY, pX + 16 * ps, pY);
+    plG.addColorStop(0, '#78808a');
+    plG.addColorStop(0.4, '#eef3f8');
+    plG.addColorStop(1, '#58606a');
+    ctx.fillStyle = plG;
     ctx.beginPath();
-    ctx.ellipse(pX, pY, 14, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(pX, pY, 15 * ps, 5.5 * ps, 0, 0, Math.PI * 2);
     ctx.fill();
-
-    // Pljeskavica
-    ctx.fillStyle = '#5c2d12';
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // Balkanska pljeskavica s tragovima roštilja
+    ctx.fillStyle = '#5c2c11';
     ctx.beginPath();
-    ctx.ellipse(pX, pY - 5, 11, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(pX, pY - 5 * ps, 11.5 * ps, 6.2 * ps, 0, 0, Math.PI * 2);
     ctx.fill();
-
-    // Plamičak svijeće
-    ctx.fillStyle = '#ffcc00';
+    ctx.strokeStyle = '#2d1205';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(pX, pY - 14, 3, 0, Math.PI * 2);
+    ctx.moveTo(pX - 7 * ps, pY - 6 * ps); ctx.lineTo(pX + 7 * ps, pY - 6 * ps);
+    ctx.moveTo(pX - 5 * ps, pY - 3 * ps); ctx.lineTo(pX + 5 * ps, pY - 3 * ps);
+    ctx.stroke();
+    // Svijeća i sjajni plamičak
+    ctx.fillStyle = '#f2efe6';
+    ctx.fillRect(pX - 1.5 * ps, pY - 14 * ps, 3 * ps, 7 * ps);
+    ctx.save();
+    ctx.shadowColor = '#ffaa00';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#ffe055';
+    ctx.beginPath();
+    ctx.ellipse(pX, pY - 17 * ps, 2.8 * ps, 4.5 * ps, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
 
   } else if (charCfg.id === 'omco') {
-    // Metalna gusarska kuka
+    // 3D Sjajna čelična gusarska kuka
     const hX = rightArm.handX;
     const hY = rightArm.handY;
-    ctx.strokeStyle = '#d5dde8';
-    ctx.lineWidth = 3.5;
+    const hr = Math.max(7, H * 0.048);
+    ctx.save();
+    ctx.strokeStyle = '#1c2028';
+    ctx.lineWidth = Math.max(4, H * 0.024);
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(hX + 4, hY - 6, 9, 0.4, Math.PI * 1.5, false);
+    ctx.arc(hX + hr * 0.35, hY - hr * 0.55, hr, 0.42, Math.PI * 1.58, false);
     ctx.stroke();
+    ctx.strokeStyle = '#e2e9f2';
+    ctx.lineWidth = Math.max(2.2, H * 0.014);
+    ctx.beginPath();
+    ctx.arc(hX + hr * 0.35, hY - hr * 0.55, hr, 0.45, Math.PI * 1.55, false);
+    ctx.stroke();
+    ctx.restore();
   }
 
-  // 6. VRAT I GLAVA ANIMATRONIKA
+  // 6. 3D VRAT, UŠI/ŠEŠIR I GLAVA ANIMATRONIKA
   ctx.save();
   ctx.translate(X, headY);
   ctx.rotate(microTwitch);
 
-  // Metalni vrat s prstenovima
-  ctx.fillStyle = jointMetal;
-  ctx.fillRect(-H * 0.024, headR * 0.65, H * 0.048, neckH * 1.3);
+  // Metalni zglobni vrat s prstenovima
+  ctx.fillStyle = metalGrad(-H * 0.026, H * 0.026);
+  ctx.fillRect(-H * 0.024, headR * 0.65, H * 0.048, neckH * 1.32);
+  ctx.fillStyle = '#1b1f26';
+  ctx.fillRect(-H * 0.028, headR * 0.92, H * 0.056, Math.max(2, H * 0.012));
 
-  // UŠI / ŠEŠIR
+  // Uši / Kapa / Pera
   if (charCfg.id === 'mudja') {
-    // Medvjeđe uši na metalnim nosačima
-    ctx.fillStyle = suitColor;
+    [-1, 1].forEach((side) => {
+      const ex = side * headR * 0.85;
+      const ey = -headR * 0.82;
+      ctx.fillStyle = '#4e5664';
+      ctx.fillRect(ex - 2, ey + headR * 0.18, 4, headR * 0.25);
+      const eg = ctx.createRadialGradient(ex - headR * 0.08, ey - headR * 0.08, 1, ex, ey, headR * 0.36);
+      eg.addColorStop(0, suitHi);
+      eg.addColorStop(0.7, suitMid);
+      eg.addColorStop(1, suitDeep);
+      ctx.fillStyle = eg;
+      ctx.beginPath();
+      ctx.arc(ex, ey, headR * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0d0e12';
+      ctx.lineWidth = lineW;
+      ctx.stroke();
+      ctx.fillStyle = shadeHex(suitMid, -36);
+      ctx.beginPath();
+      ctx.arc(ex, ey, headR * 0.17, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // 3D Crni cilindar s odsjajem i crvenom vrpcom
+    const hatG = ctx.createLinearGradient(-headR * 0.4, 0, headR * 0.4, 0);
+    hatG.addColorStop(0, '#0a0b0e');
+    hatG.addColorStop(0.32, '#343944');
+    hatG.addColorStop(1, '#08090c');
+    ctx.fillStyle = hatG;
     ctx.beginPath();
-    ctx.arc(-headR * 0.85, -headR * 0.82, headR * 0.34, 0, Math.PI * 2);
-    ctx.arc(headR * 0.85, -headR * 0.82, headR * 0.34, 0, Math.PI * 2);
+    ctx.roundRect(-headR * 0.58, -headR * 1.07, headR * 1.16, headR * 0.19, 3);
     ctx.fill();
-    ctx.strokeStyle = '#111';
-    ctx.stroke();
-
-    // Crni cilindar (Top Hat) s crvenom vrpcom
-    ctx.fillStyle = '#111';
-    ctx.fillRect(-headR * 0.55, -headR * 1.05, headR * 1.1, headR * 0.18); // Obod
-    ctx.fillRect(-headR * 0.36, -headR * 1.85, headR * 0.72, headR * 0.82); // Klobuk
-    ctx.fillStyle = '#cc2222';
-    ctx.fillRect(-headR * 0.36, -headR * 1.18, headR * 0.72, headR * 0.14); // Vrpca
+    ctx.beginPath();
+    ctx.roundRect(-headR * 0.37, -headR * 1.85, headR * 0.74, headR * 0.82, 4);
+    ctx.fill();
+    ctx.fillStyle = '#cc1c24';
+    ctx.fillRect(-headR * 0.37, -headR * 1.20, headR * 0.74, headR * 0.14);
 
   } else if (charCfg.id === 'baka') {
-    // Zglobne zečje uši s metalnim šarkama
     const drawRabbitEar = (earX, angle, bent) => {
       ctx.save();
       ctx.translate(earX, -headR * 0.8);
       ctx.rotate(angle);
-
-      // Donji segment uha
-      ctx.fillStyle = suitColor;
+      const ew = headR * 0.36;
+      ctx.fillStyle = cylGrad(-ew / 2, ew / 2);
       ctx.beginPath();
-      ctx.roundRect(-headR * 0.18, -headR * 0.75, headR * 0.36, headR * 0.75, 8);
+      ctx.roundRect(-ew / 2, -headR * 0.75, ew, headR * 0.75, 8);
+      ctx.fill();
+      ctx.strokeStyle = '#0c0d11';
+      ctx.lineWidth = lineW;
+      ctx.stroke();
+      ctx.fillStyle = shadeHex(suitMid, 36);
+      ctx.beginPath();
+      ctx.roundRect(-ew * 0.24, -headR * 0.66, ew * 0.48, headR * 0.58, 5);
       ctx.fill();
 
-      // Metalni zglob uha
       ctx.fillStyle = jointMetal;
       ctx.beginPath();
-      ctx.arc(0, -headR * 0.75, 4, 0, Math.PI * 2);
+      ctx.arc(0, -headR * 0.75, Math.max(3, headR * 0.14), 0, Math.PI * 2);
       ctx.fill();
 
-      // Gornji segment uha
       ctx.translate(0, -headR * 0.75);
-      if (bent) ctx.rotate(0.3);
-      ctx.fillStyle = suitColor;
+      if (bent) ctx.rotate(0.32);
+      const ew2 = headR * 0.32;
+      ctx.fillStyle = cylGrad(-ew2 / 2, ew2 / 2);
       ctx.beginPath();
-      ctx.roundRect(-headR * 0.16, -headR * 0.75, headR * 0.32, headR * 0.75, 8);
+      ctx.roundRect(-ew2 / 2, -headR * 0.75, ew2, headR * 0.75, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = shadeHex(suitMid, 36);
+      ctx.beginPath();
+      ctx.roundRect(-ew2 * 0.22, -headR * 0.65, ew2 * 0.44, headR * 0.56, 4);
       ctx.fill();
       ctx.restore();
     };
     drawRabbitEar(-headR * 0.55, -0.1, false);
-    drawRabbitEar(headR * 0.55, 0.15, true); // Desno uho malo nagnuto
+    drawRabbitEar(headR * 0.55, 0.15, true);
 
   } else if (charCfg.id === 'choda') {
-    // Tri animatronik pera na vrhu glave
-    ctx.fillStyle = suitColor;
     for (let f = -1; f <= 1; f++) {
+      ctx.fillStyle = cylGrad(f * headR * 0.26 - 5, f * headR * 0.26 + 5);
       ctx.beginPath();
-      ctx.ellipse(f * 8, -headR * 1.15, 4, 16, f * 0.25, 0, Math.PI * 2);
+      ctx.ellipse(f * headR * 0.26, -headR * 1.16, headR * 0.14, headR * 0.48, f * 0.25, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = '#181408';
+      ctx.lineWidth = Math.max(0.8, lineW * 0.7);
+      ctx.stroke();
     }
 
   } else if (charCfg.id === 'omco') {
-    // Lisičje uši
-    ctx.fillStyle = suitColor;
-    ctx.beginPath();
-    ctx.moveTo(-headR * 0.8, -headR * 0.4);
-    ctx.lineTo(-headR * 1.3, -headR * 1.4);
-    ctx.lineTo(-headR * 0.3, -headR * 0.9);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(headR * 0.8, -headR * 0.4);
-    ctx.lineTo(headR * 1.3, -headR * 1.4);
-    ctx.lineTo(headR * 0.3, -headR * 0.9);
-    ctx.closePath();
-    ctx.fill();
+    [-1, 1].forEach((side) => {
+      ctx.fillStyle = cylGrad(side * headR * 0.3, side * headR * 1.3);
+      ctx.beginPath();
+      ctx.moveTo(side * headR * 0.8, -headR * 0.4);
+      ctx.lineTo(side * headR * 1.32, -headR * 1.42);
+      ctx.lineTo(side * headR * 0.28, -headR * 0.9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#0e0a0b';
+      ctx.lineWidth = lineW;
+      ctx.stroke();
+      ctx.fillStyle = '#3a0c10';
+      ctx.beginPath();
+      ctx.moveTo(side * headR * 0.75, -headR * 0.55);
+      ctx.lineTo(side * headR * 1.12, -headR * 1.18);
+      ctx.lineTo(side * headR * 0.42, -headR * 0.85);
+      ctx.closePath();
+      ctx.fill();
+    });
   }
 
-  // GLAVA / LICE (CUSTOM SLIKA ILI HOROR VEKTORSKA GLAVA)
-  if (charCfg.customImg && drawCircularCoverImage(ctx, charCfg.customImg, 0, 0, headR, '#141720')) {
-    ctx.strokeStyle = '#222';
-    ctx.lineWidth = 3;
+  // GLAVA / LICE (CUSTOM SLIKA U 3D OKVIRU ILI 3D VEKTORSKA GLAVA)
+  if (charCfg.customImg && drawCircularCoverImage(ctx, charCfg.customImg, 0, 0, headR, '#12151d')) {
+    const faceVig = ctx.createRadialGradient(-headR * 0.15, -headR * 0.2, headR * 0.45, 0, 0, headR);
+    faceVig.addColorStop(0, 'rgba(0,0,0,0)');
+    faceVig.addColorStop(0.76, `rgba(0,0,0,${0.25 + (1 - amb) * 0.3})`);
+    faceVig.addColorStop(1, 'rgba(6,8,12,0.72)');
+    ctx.fillStyle = faceVig;
+    ctx.beginPath();
+    ctx.arc(0, 0, headR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#2c323e';
+    ctx.lineWidth = Math.max(2.2, headR * 0.11);
     ctx.beginPath();
     ctx.arc(0, 0, headR, 0, Math.PI * 2);
     ctx.stroke();
-
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, headR - 1, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
   } else {
-    // Vektorska animatronik glava
-    ctx.fillStyle = suitColor;
+    // Slušalice iza glave
+    ctx.strokeStyle = '#15181e';
+    ctx.lineWidth = Math.max(3, headR * 0.17);
+    ctx.beginPath();
+    ctx.arc(0, 0, headR * 1.07, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.stroke();
+
+    // 3D sferična glava animatronika
+    const hG = ctx.createRadialGradient(-headR * 0.28, -headR * 0.32, headR * 0.1, 0, 0, headR * 1.05);
+    hG.addColorStop(0, suitHi);
+    hG.addColorStop(0.55, suitMid);
+    hG.addColorStop(0.88, suitLo);
+    hG.addColorStop(1, suitDeep);
+    ctx.fillStyle = hG;
     ctx.beginPath();
     ctx.arc(0, 0, headR, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#111';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#0c0d11';
+    ctx.lineWidth = Math.max(1.5, lineW * 1.2);
     ctx.stroke();
 
-    // Slušalice (svi su streameri!)
-    ctx.strokeStyle = '#151515';
-    ctx.lineWidth = Math.max(3, headR * 0.16);
-    ctx.beginPath();
-    ctx.arc(0, 0, headR * 1.05, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.stroke();
-
-    ctx.fillStyle = '#cc1111';
-    ctx.fillRect(-headR * 1.15, -headR * 0.25, headR * 0.22, headR * 0.5);
-    ctx.fillRect(headR * 0.93, -headR * 0.25, headR * 0.22, headR * 0.5);
-
-    // OČNE DUPLJE I UŽARENE ZJENICE
-    const eyeSep = headR * 0.38;
-    const eyeY = -headR * 0.15;
-
-    // Crne animatronik duplje
-    ctx.fillStyle = '#050505';
-    ctx.beginPath();
-    ctx.arc(-eyeSep, eyeY, headR * 0.26, 0, Math.PI * 2);
-    ctx.arc(eyeSep, eyeY, headR * 0.26, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Užarene oči koje sjaje u tami
-    const eyePulse = 0.8 + 0.2 * Math.sin(Date.now() * 0.007);
-    ctx.fillStyle = `rgba(255, 255, 255, ${eyePulse})`;
-    ctx.shadowColor = '#ffffff';
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.arc(-eyeSep, eyeY, headR * 0.09, 0, Math.PI * 2);
-    ctx.arc(eyeSep, eyeY, headR * 0.09, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Specifični detalji lica:
-    if (charCfg.id === 'mudja') {
-      // Smeđa njuška
-      ctx.fillStyle = '#ba7e44';
+    // Bočne školjke slušalica s 3D odsjajem
+    [-1, 1].forEach((side) => {
+      const ex = side < 0 ? -headR * 1.16 : headR * 0.92;
+      const ew = headR * 0.24;
+      const eh = headR * 0.54;
+      const cupG = ctx.createLinearGradient(ex, 0, ex + ew, 0);
+      cupG.addColorStop(0, '#680c12');
+      cupG.addColorStop(0.5, '#dd222a');
+      cupG.addColorStop(1, '#4c080c');
+      ctx.fillStyle = cupG;
       ctx.beginPath();
-      ctx.ellipse(0, headR * 0.25, headR * 0.44, headR * 0.28, 0, 0, Math.PI * 2);
+      ctx.roundRect(ex, -eh / 2, ew, eh, ew * 0.35);
       ctx.fill();
-      ctx.fillStyle = '#111';
-      ctx.beginPath();
-      ctx.arc(0, headR * 0.16, 5, 0, Math.PI * 2);
-      ctx.fill();
-
-    } else if (charCfg.id === 'baka') {
-      // Sunčane naočale
-      ctx.fillStyle = 'rgba(10, 10, 12, 0.9)';
-      ctx.beginPath();
-      ctx.roundRect(-headR * 0.65, -headR * 0.28, headR * 0.55, headR * 0.32, 4);
-      ctx.roundRect(headR * 0.10, -headR * 0.28, headR * 0.55, headR * 0.32, 4);
-      ctx.fill();
-      ctx.strokeStyle = '#333';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#101116';
+      ctx.lineWidth = 1.2;
       ctx.stroke();
+    });
+
+    // Specifični detalji lica (njuška, naočale, kljun, povez)
+    if (charCfg.id === 'mudja') {
+      const mg = ctx.createRadialGradient(0, headR * 0.18, 2, 0, headR * 0.26, headR * 0.46);
+      mg.addColorStop(0, shadeHex('#d49658', ambShift));
+      mg.addColorStop(1, shadeHex('#8c5626', ambShift));
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.ellipse(0, headR * 0.25, headR * 0.45, headR * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f1014';
+      ctx.beginPath();
+      ctx.ellipse(0, headR * 0.14, headR * 0.16, headR * 0.10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(-headR * 0.04, headR * 0.11, headR * 0.05, headR * 0.025, 0, 0, Math.PI * 2);
+      ctx.fill();
 
     } else if (charCfg.id === 'choda') {
-      // Narančasti kljun i zubi
-      ctx.fillStyle = '#e87313';
+      const bkG = ctx.createLinearGradient(0, headR * 0.12, 0, headR * 0.52);
+      bkG.addColorStop(0, '#ff9c28');
+      bkG.addColorStop(1, '#b84c08');
+      ctx.fillStyle = bkG;
       ctx.beginPath();
       ctx.moveTo(-headR * 0.32, headR * 0.15);
       ctx.lineTo(headR * 0.32, headR * 0.15);
       ctx.lineTo(0, headR * 0.52);
       ctx.closePath();
       ctx.fill();
-
-    } else if (charCfg.id === 'omco') {
-      // Crni povez preko oka
-      ctx.fillStyle = '#111';
-      ctx.beginPath();
-      ctx.arc(eyeSep, eyeY, headR * 0.28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#111';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(-headR, -headR * 0.4);
-      ctx.lineTo(headR, headR * 0.1);
+      ctx.strokeStyle = '#4c1e04';
+      ctx.lineWidth = 1;
       ctx.stroke();
     }
 
-    // Čeljust s animatronik zubima
-    ctx.fillStyle = '#110505';
-    ctx.fillRect(-headR * 0.38, headR * 0.48, headR * 0.76, headR * 0.24);
-    ctx.fillStyle = '#eee';
+    // Duboke očne duplje i užarene zjenice
+    const eyeSep = headR * 0.38;
+    const eyeY = -headR * 0.16;
+    ctx.fillStyle = '#040407';
+    ctx.beginPath();
+    ctx.arc(-eyeSep, eyeY, headR * 0.26, 0, Math.PI * 2);
+    ctx.arc(eyeSep, eyeY, headR * 0.26, 0, Math.PI * 2);
+    ctx.fill();
+
+    const eyePulse = 0.8 + 0.2 * Math.sin(now * 0.007 + groundX);
+    ctx.save();
+    ctx.fillStyle = charCfg.id === 'omco' ? `rgba(255, 220, 90, ${eyePulse})` : `rgba(255, 255, 255, ${eyePulse})`;
+    ctx.shadowColor = charCfg.id === 'omco' ? '#ffaa00' : '#ffffff';
+    ctx.shadowBlur = Math.max(6, headR * 0.42);
+    ctx.beginPath();
+    ctx.arc(-eyeSep, eyeY, headR * 0.095, 0, Math.PI * 2);
+    if (charCfg.id !== 'omco') ctx.arc(eyeSep, eyeY, headR * 0.095, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (charCfg.id === 'baka') {
+      // Sunčane naočale s odsjajem
+      ctx.fillStyle = 'rgba(10, 12, 18, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(-headR * 0.66, -headR * 0.30, headR * 0.56, headR * 0.32, 4);
+      ctx.roundRect(headR * 0.10, -headR * 0.30, headR * 0.56, headR * 0.32, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#485060';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(200,230,255,0.16)';
+      ctx.fillRect(-headR * 0.58, -headR * 0.26, headR * 0.16, headR * 0.22);
+      ctx.fillRect(headR * 0.18, -headR * 0.26, headR * 0.16, headR * 0.22);
+    } else if (charCfg.id === 'omco') {
+      // Gusarski povez preko oka
+      ctx.fillStyle = '#0e0f13';
+      ctx.beginPath();
+      ctx.arc(eyeSep, eyeY, headR * 0.29, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#14151a';
+      ctx.lineWidth = Math.max(2, headR * 0.09);
+      ctx.beginPath();
+      ctx.moveTo(-headR, -headR * 0.42);
+      ctx.lineTo(headR, headR * 0.12);
+      ctx.stroke();
+    }
+
+    // Mehanička čeljust sa sjenčanim zubima
+    const mW = headR * 0.78;
+    const mH = headR * 0.25;
+    ctx.fillStyle = '#0d0305';
+    ctx.beginPath();
+    ctx.roundRect(-mW / 2, headR * 0.47, mW, mH, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#1c1d24';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    const toothW = mW / 8.5;
     for (let t = -3; t <= 3; t++) {
-      ctx.fillRect(t * 6 - 2, headR * 0.49, 4, 6);
+      ctx.fillStyle = '#ece7d8';
+      ctx.fillRect(t * (mW * 0.125) - toothW / 2, headR * 0.48, toothW, mH * 0.52);
     }
   }
 
   ctx.restore(); // restore glava
+
+  // Suptilno zatamnjenje prema ambijentu sobe kad je ambient < 0.95
+  if (amb < 0.95) {
+    ctx.fillStyle = `rgba(4, 6, 12, ${(1 - amb) * 0.35})`;
+    ctx.beginPath();
+    ctx.ellipse(X, Y - H * 0.46, H * 0.26, H * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   ctx.restore(); // restore cijelo tijelo
 
-  // Oznaka imena lika ispod nogu
-  ctx.fillStyle = '#ffaa00';
+  // Oznaka imena lika ispod nogu s blagim tamnim obrisom za čitljivost
+  ctx.save();
   ctx.font = 'bold 13px Courier New';
   ctx.textAlign = 'center';
-  ctx.fillText(charCfg.name, X, Y + 18);
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+  ctx.strokeText(charCfg.name, X, Y + 17);
+  ctx.fillStyle = '#ffbb22';
+  ctx.fillText(charCfg.name, X, Y + 17);
+  ctx.restore();
 }
 
-// 1. CAM 1A: GLAVNI STUDIO / BINA (SHOW STAGE) - 3D MASTER PERSPECTIVE
+// 1. CAM 1A: GLAVNI STUDIO / BINA (SHOW STAGE) - PRAVA 3D PERSPEKTIVA
+function paintStageMarquee(title, subtitle) {
+  return (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#16070c');
+    bg.addColorStop(1, '#080305');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#d4af37';
+    g.lineWidth = 8;
+    g.strokeRect(4, 4, w - 8, h - 8);
+    g.strokeStyle = '#7a5c14';
+    g.lineWidth = 2;
+    g.strokeRect(12, 12, w - 24, h - 24);
+    for (let x = 22; x <= w - 22; x += 28) {
+      g.fillStyle = '#ffe98a';
+      g.beginPath();
+      g.arc(x, 12, 2.6, 0, Math.PI * 2);
+      g.arc(x, h - 12, 2.6, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = '#ffea77';
+    g.shadowColor = '#ffaa00';
+    g.shadowBlur = 14;
+    fillTextFit(g, title, w / 2, h * 0.42, w * 0.88, h * 0.34);
+    g.shadowBlur = 0;
+    g.fillStyle = '#d9b54a';
+    fillTextFit(g, subtitle, w / 2, h * 0.74, w * 0.88, h * 0.17);
+  };
+}
+
+function paintAmpFront(brand) {
+  return (g, w, h) => {
+    g.fillStyle = '#141518';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#3b4048';
+    g.lineWidth = 6;
+    g.strokeRect(3, 3, w - 6, h - 6);
+    g.fillStyle = '#1c1d22';
+    g.fillRect(10, 10, w - 20, h * 0.18);
+    g.fillStyle = '#e5c052';
+    fillTextFit(g, brand, w * 0.45, 10 + h * 0.09, w * 0.64, h * 0.1);
+    g.fillStyle = '#ff2a2a';
+    g.beginPath();
+    g.arc(w - 22, 10 + h * 0.09, 5, 0, Math.PI * 2);
+    g.fill();
+    const gy = 14 + h * 0.2;
+    const gh = h - gy - 12;
+    g.fillStyle = '#202226';
+    g.fillRect(12, gy, w - 24, gh);
+    g.strokeStyle = '#111215';
+    g.lineWidth = 2;
+    for (let y = gy + 4; y < gy + gh; y += 7) {
+      g.beginPath();
+      g.moveTo(12, y);
+      g.lineTo(w - 12, y);
+      g.stroke();
+    }
+    g.strokeStyle = '#b89432';
+    g.lineWidth = 2;
+    g.strokeRect(12, gy, w - 24, gh);
+  };
+}
+
+function paintAccordionFront(g, w, h) {
+  g.fillStyle = '#8e1120';
+  g.beginPath();
+  g.roundRect(4, 4, w - 8, h - 8, 10);
+  g.fill();
+  g.strokeStyle = '#d9b54a';
+  g.lineWidth = 4;
+  g.stroke();
+  // Mjeh harmonike (sredina)
+  g.fillStyle = '#e6dec8';
+  g.fillRect(w * 0.3, 12, w * 0.4, h - 24);
+  g.strokeStyle = '#3a2420';
+  g.lineWidth = 3;
+  for (let x = w * 0.34; x < w * 0.68; x += w * 0.065) {
+    g.beginPath();
+    g.moveTo(x, 12);
+    g.lineTo(x, h - 12);
+    g.stroke();
+  }
+  // Tipke (desna strana)
+  g.fillStyle = '#f8f6f0';
+  const kx = w * 0.72;
+  const kw = w * 0.21;
+  const nKeys = 9;
+  const kh = (h - 24) / nKeys;
+  for (let i = 0; i < nKeys; i++) {
+    const ky = 12 + i * kh;
+    g.fillStyle = '#f8f6f0';
+    g.fillRect(kx, ky, kw, kh - 1.5);
+    if (i < nKeys - 1 && i % 7 !== 2 && i % 7 !== 6) {
+      g.fillStyle = '#141416';
+      g.fillRect(kx, ky + kh * 0.62, kw * 0.62, kh * 0.56);
+    }
+  }
+  // Bas gumbi (lijeva strana)
+  g.fillStyle = '#f0ede4';
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 3; c++) {
+      g.beginPath();
+      g.arc(w * 0.11 + c * w * 0.065, 22 + r * ((h - 44) / 5), 3.2, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+}
+
 function drawStageCAM1A(ctx) {
-  const W = 900, H = 720;
-  const vx = 450, vy = 240; // Glavna točka nedogleda (Vanishing Point)
+  const cam = makeRoomCam(450, 230, 520);
+  const L = 4.0;
+  const R = 4.0;
+  const h = 2.45;
+  const c = 1.25;
+  const zn = 1.0;
+  const zb = 8.4;
+  const yF = -h;
+  const yS = -1.75; // Gornja ploha povišene bine
+  const zStage = 3.55;
+  const now = Date.now();
 
   ctx.save();
-  // 1. Duboka tamna atmosfera kafane
-  ctx.fillStyle = '#060407';
-  ctx.fillRect(0, 0, W, H);
-
-  // --------------------------------------------------------------------------
-  // 3D BOČNI ZIDOVI KAFANE I STROP U PERSPEKTIVI
-  // --------------------------------------------------------------------------
-  // Lijevi bočni zid u dubokoj perspektivi (od lijevog ruba ekrana prema bini)
-  const leftWallGrad = ctx.createLinearGradient(0, 0, 180, 0);
-  leftWallGrad.addColorStop(0, '#1c1015');
-  leftWallGrad.addColorStop(0.6, '#130a0d');
-  leftWallGrad.addColorStop(1, '#090507');
-  ctx.fillStyle = leftWallGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(180, 100);
-  ctx.lineTo(180, 530);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fill();
-
-  // Vrata za backstage na lijevom zidu u perspektivi
-  ctx.fillStyle = '#10080c';
-  ctx.beginPath();
-  ctx.moveTo(35, 230);
-  ctx.lineTo(115, 210);
-  ctx.lineTo(115, 470);
-  ctx.lineTo(35, 520);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#2d1822';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  // Znak za hitni izlaz (IZLAZ / EXIT) iznad bekstejdž vrata
-  ctx.fillStyle = '#112211';
-  ctx.fillRect(45, 178, 60, 20);
-  ctx.strokeStyle = '#225522';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(45, 178, 60, 20);
-  ctx.fillStyle = '#33ff55';
-  ctx.font = 'bold 9px Courier New';
-  ctx.textAlign = 'center';
-  ctx.fillText('⚡ IZLAZ ⚡', 75, 192);
-
-  // Jezoviti crveni odsjaj ispod poluotvorenih bekstejdž vrata
-  const doorGlow = ctx.createRadialGradient(75, 490, 5, 75, 490, 60);
-  doorGlow.addColorStop(0, 'rgba(255, 30, 30, 0.35)');
-  doorGlow.addColorStop(1, 'transparent');
-  ctx.fillStyle = doorGlow;
-  ctx.beginPath();
-  ctx.ellipse(75, 490, 55, 20, -0.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Desni bočni zid u perspektivi
-  const rightWallGrad = ctx.createLinearGradient(W, 0, 720, 0);
-  rightWallGrad.addColorStop(0, '#1c1015');
-  rightWallGrad.addColorStop(0.6, '#130a0d');
-  rightWallGrad.addColorStop(1, '#090507');
-  ctx.fillStyle = rightWallGrad;
-  ctx.beginPath();
-  ctx.moveTo(W, 0);
-  ctx.lineTo(720, 100);
-  ctx.lineTo(720, 530);
-  ctx.lineTo(W, H);
-  ctx.closePath();
-  ctx.fill();
-
-  // Industrijski razvodni ormar sa strujom na desnom zidu
-  ctx.fillStyle = '#22252a';
-  ctx.beginPath();
-  ctx.moveTo(780, 240);
-  ctx.lineTo(845, 255);
-  ctx.lineTo(845, 420);
-  ctx.lineTo(780, 395);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#3a3f47';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  // Upozorenje na ormaru (žuti trokut)
-  ctx.fillStyle = '#ffcc00';
-  ctx.beginPath();
-  ctx.moveTo(812, 290);
-  ctx.lineTo(824, 310);
-  ctx.lineTo(800, 310);
-  ctx.closePath();
-  ctx.fill();
-  // Treptajuća crvena lampica napajanja
-  const redBlink = Math.sin(Date.now() * 0.005) > 0.2;
-  ctx.fillStyle = redBlink ? '#ff2222' : '#550808';
-  ctx.beginPath();
-  ctx.arc(812, 272, 4, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Gornji strop u 3D perspektivi
-  const ceilingGrad = ctx.createLinearGradient(0, 0, 0, 100);
-  ceilingGrad.addColorStop(0, '#100c14');
-  ceilingGrad.addColorStop(1, '#060408');
-  ctx.fillStyle = ceilingGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(W, 0);
-  ctx.lineTo(720, 100);
-  ctx.lineTo(180, 100);
-  ctx.closePath();
-  ctx.fill();
-
-  // --------------------------------------------------------------------------
-  // STRAŽNJI ZID BINE SA SVODOM I ZLATNIM NATPISOM
-  // --------------------------------------------------------------------------
-  ctx.fillStyle = '#12070c';
-  ctx.fillRect(180, 100, 540, 245);
-
-  // Zidne letvice / drvene akustične ploče u pozadini
-  ctx.strokeStyle = '#1d0b13';
-  ctx.lineWidth = 2;
-  for (let wx = 195; wx < 710; wx += 24) {
-    ctx.beginPath();
-    ctx.moveTo(wx, 100);
-    ctx.lineTo(wx, 345);
-    ctx.stroke();
-  }
-
-  // Zlatni drveni reljefni okvir i natpis bine
-  ctx.fillStyle = '#0a0407';
-  ctx.fillRect(230, 115, 440, 52);
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(230, 115, 440, 52);
-  ctx.strokeStyle = '#8a6e1c';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(234, 119, 432, 44);
-
-  ctx.fillStyle = '#ffea77';
-  ctx.shadowColor = '#ffbb00';
-  ctx.shadowBlur = 10;
-  ctx.font = 'bold 20px Courier New';
-  ctx.textAlign = 'center';
-  ctx.fillText(state.activePreset === 'max471' ? '★ MAX471 SHOW STAGE ★' : '★ BALKAN SHOW STAGE ★', vx, 142);
-  ctx.shadowBlur = 0;
-
-  ctx.fillStyle = '#d4af37';
-  ctx.font = 'bold 11px Courier New';
-  ctx.fillText(`KAFANA LIVE  •  ${getCharById('mudja').name.toUpperCase()}, ${getCharById('baka').name.toUpperCase()} & ${getCharById('choda').name.toUpperCase()}`, vx, 158);
-
-  // Viseće zvjezdice na nevidljivim žicama koje svjetlucaju
-  const starGlowTime = Date.now() * 0.003;
-  const stars = [
-    { x: 220, y: 195, size: 7, phase: 0 },
-    { x: 275, y: 180, size: 9, phase: 1.2 },
-    { x: 350, y: 205, size: 6, phase: 2.5 },
-    { x: 550, y: 200, size: 7, phase: 3.8 },
-    { x: 625, y: 180, size: 9, phase: 4.7 },
-    { x: 680, y: 195, size: 6, phase: 5.4 }
-  ];
-  stars.forEach(st => {
-    // Žica s plafona
-    ctx.strokeStyle = '#332211';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(st.x, 100);
-    ctx.lineTo(st.x, st.y);
-    ctx.stroke();
-
-    const twinkle = 0.5 + 0.5 * Math.sin(starGlowTime + st.phase);
-    ctx.fillStyle = twinkle > 0.4 ? '#ffe566' : '#997722';
-    ctx.beginPath();
-    ctx.arc(st.x, st.y, st.size * (0.8 + 0.3 * twinkle), 0, Math.PI * 2);
-    ctx.fill();
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#120a0e', ceilFar: '#060305',
+    floorNear: '#151216', floorFar: '#09070a',
+    wallNear: '#271216', wallFar: '#0f070a',
+    back: '#13080d'
   });
 
-  // --------------------------------------------------------------------------
-  // 3D POVIŠENA DRVENA BINA (ELEVATED WOODEN STAGE IN PERSPECTIVE)
-  // --------------------------------------------------------------------------
-  const stageBackY = 345;
-  const stageFrontY = 520;
-  const stageRiserH = 95; // Visina prednjeg čela bine (od 520 do 615)
+  // 1. Karirani pod kafane ispred bine (prava 3D perspektiva)
+  drawTiledFloor3D(ctx, cam, -L, R, zn, zStage + 0.05, yF, 0.52, '#3c3835', '#131114', '#08070a');
 
-  // Poligon gornje plohe drvene bine u perspektivi
-  const stageDeckPoly = new Path2D();
-  stageDeckPoly.moveTo(190, stageBackY);
-  stageDeckPoly.lineTo(710, stageBackY);
-  stageDeckPoly.lineTo(825, stageFrontY);
-  stageDeckPoly.lineTo(75, stageFrontY);
-  stageDeckPoly.closePath();
+  // Bočni zidovi dvorane s tapetom i drvenom oblogom
+  const wallpaper = getRoomTex('kafana_wallpaper', 1000, 230, paintKafanaWallpaper);
+  drawWallDecal(ctx, cam, wallpaper, [-L, zn], [-L, zb], yF + 1.05, c, 0.72);
+  drawWallDecal(ctx, cam, wallpaper, [R, zb], [R, zn], yF + 1.05, c, 0.72);
+  drawWainscot3D(ctx, cam, -L, zn, zb, yF, 1.05, '#2a150c', '#6a4422', 0.85, 'rgba(0,0,0,0.45)');
+  drawWainscot3D(ctx, cam, R, zn, zb, yF, 1.05, '#2a150c', '#6a4422', 0.85, 'rgba(0,0,0,0.45)');
 
-  ctx.save();
-  ctx.clip(stageDeckPoly);
+  // Zidne lampe na bočnim zidovima dvorane
+  drawWallSconce3D(ctx, cam, -L, -0.35, 2.3, -1, '255,175,85');
+  drawWallSconce3D(ctx, cam, R, -0.35, 2.3, 1, '255,175,85');
 
-  // Temeljna drvena boja daski
-  const deckBaseGrad = ctx.createLinearGradient(0, stageBackY, 0, stageFrontY);
-  deckBaseGrad.addColorStop(0, '#241209');
-  deckBaseGrad.addColorStop(0.5, '#3a1f11');
-  deckBaseGrad.addColorStop(1, '#4e2a17');
-  ctx.fillStyle = deckBaseGrad;
-  ctx.fillRect(50, stageBackY, 800, stageFrontY - stageBackY);
-
-  // 3D Daske bine koje se šire iz točke nedogleda (vx, vy)
-  const numDeckRays = 16;
+  // 2. Stražnji zid bine: drvene akustične letvice + pozadina
+  const backW = frontRect(cam, -3.6, yS, 3.6, c, zb);
+  const bwGrad = ctx.createLinearGradient(0, backW.y, 0, backW.y + backW.h);
+  bwGrad.addColorStop(0, '#0c0408');
+  bwGrad.addColorStop(0.55, '#1c0b12');
+  bwGrad.addColorStop(1, '#11060a');
+  ctx.fillStyle = bwGrad;
+  ctx.fillRect(backW.x, backW.y, backW.w, backW.h);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.42)';
   ctx.lineWidth = 2;
-  for (let r = 0; r <= numDeckRays; r++) {
-    const t = r / numDeckRays;
-    const topX = 190 + (710 - 190) * t;
-    const botX = 75 + (825 - 75) * t;
-
-    // Sjena između daski
-    ctx.strokeStyle = '#1b0d06';
-    ctx.beginPath();
-    ctx.moveTo(topX, stageBackY);
-    ctx.lineTo(botX, stageFrontY);
-    ctx.stroke();
-
-    // Odsjaj / highlight na rubu svake daske
-    ctx.strokeStyle = 'rgba(255, 180, 110, 0.12)';
-    ctx.beginPath();
-    ctx.moveTo(topX + 1.5, stageBackY);
-    ctx.lineTo(botX + 2, stageFrontY);
-    ctx.stroke();
+  for (let wx = -3.4; wx <= 3.4; wx += 0.24) {
+    line3D(ctx, cam, [wx, yS, zb - 0.01], [wx, c, zb - 0.01], 'rgba(255,180,120,0.05)', 1.5);
+    line3D(ctx, cam, [wx + 0.04, yS, zb - 0.01], [wx + 0.04, c, zb - 0.01], 'rgba(0,0,0,0.45)', 2);
   }
 
-  // Poprečne linije spajanja daski u perspektivi
-  const numHorizontalPlanks = 8;
-  for (let p = 1; p < numHorizontalPlanks; p++) {
-    const t = Math.pow(p / numHorizontalPlanks, 1.5);
-    const py = stageBackY + (stageFrontY - stageBackY) * t;
-    const px0 = 190 + (75 - 190) * t;
-    const px1 = 710 + (825 - 710) * t;
+  // Zlatni reljefni natpis na stražnjem zidu bine
+  const stageTitle = state.activePreset === 'max471' ? '★ MAX471 SHOW STAGE ★' : '★ BALKAN SHOW STAGE ★';
+  const stageSub = `KAFANA LIVE  •  ${getCharById('mudja').name.toUpperCase()}, ${getCharById('baka').name.toUpperCase()} & ${getCharById('choda').name.toUpperCase()}`;
+  const marqueeTex = getRoomTex(`stage_marquee_${stageTitle}_${stageSub}`, 760, 120, paintStageMarquee(stageTitle, stageSub));
+  const mr = frontRect(cam, -2.5, 0.24, 2.5, 0.96, zb - 0.02);
+  ctx.drawImage(marqueeTex, mr.x, mr.y, mr.w, mr.h);
 
-    ctx.strokeStyle = '#150904';
-    ctx.lineWidth = 1.5;
+  // Viseće zlatne zvjezdice iza bine
+  const starT = now * 0.003;
+  [[-2.2, 0.05, 0], [-1.55, -0.15, 1.2], [-0.9, 0.1, 2.4], [0.9, 0.08, 3.6], [1.55, -0.15, 4.7], [2.2, 0.05, 5.5]].forEach(([sx, sy, ph]) => {
+    line3D(ctx, cam, [sx, c, zb - 0.1], [sx, sy, zb - 0.1], 'rgba(90,65,25,0.55)', 1);
+    const sp = cam.p(sx, sy, zb - 0.1);
+    const tw = 0.55 + 0.45 * Math.sin(starT + ph);
+    const sr = cam.s(0.085 * (0.85 + 0.25 * tw), zb - 0.1);
+    ctx.save();
+    ctx.fillStyle = tw > 0.5 ? '#ffe777' : '#a88324';
+    ctx.shadowColor = '#ffcc44';
+    ctx.shadowBlur = 10 * tw;
     ctx.beginPath();
-    ctx.moveTo(px0, py);
-    ctx.lineTo(px1, py);
-    ctx.stroke();
+    ctx.arc(sp[0], sp[1], sr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // 3. Povišena 3D drvena bina (gornja ploha + prednja obloga)
+  drawPlankFloor3D(ctx, cam, -3.55, 3.55, zStage, zb, yS, 0.26, '#432414', '#331a0d');
+  // Sjena dubine na stražnjem dijelu plohe bine
+  const dBack = cam.p(0, yS, zb)[1];
+  const dFront = cam.p(0, yS, zStage)[1];
+  const deckSh = ctx.createLinearGradient(0, dBack, 0, dFront);
+  deckSh.addColorStop(0, 'rgba(0,0,0,0.58)');
+  deckSh.addColorStop(0.45, 'rgba(0,0,0,0.12)');
+  deckSh.addColorStop(1, 'rgba(255,190,110,0.06)');
+  fillPoly3D(ctx, cam, [[-3.55, yS, zStage], [3.55, yS, zStage], [3.55, yS, zb], [-3.55, yS, zb]], deckSh);
+
+  // Prednje vertikalno čelo bine (riser) s drvenim letvicama i mesinganim lajsnama
+  const rf = frontRect(cam, -3.55, yF, 3.55, yS, zStage);
+  const riserG = ctx.createLinearGradient(0, rf.y, 0, rf.y + rf.h);
+  riserG.addColorStop(0, '#140a05');
+  riserG.addColorStop(0.25, '#2b160b');
+  riserG.addColorStop(0.85, '#201008');
+  riserG.addColorStop(1, '#100703');
+  ctx.fillStyle = riserG;
+  ctx.fillRect(rf.x, rf.y, rf.w, rf.h);
+  for (let x = -3.4; x <= 3.4; x += 0.26) {
+    line3D(ctx, cam, [x, yF, zStage - 0.002], [x, yS, zStage - 0.002], '#100602', 2);
+    line3D(ctx, cam, [x + 0.02, yF, zStage - 0.002], [x + 0.02, yS, zStage - 0.002], 'rgba(212,175,55,0.16)', 1);
   }
+  // Zlatna gornja i donja lajsna bine
+  fillPoly3D(ctx, cam, [[-3.58, yS - 0.04, zStage - 0.02], [3.58, yS - 0.04, zStage - 0.02], [3.58, yS + 0.02, zStage - 0.02], [-3.58, yS + 0.02, zStage - 0.02]], '#d4af37', '#5e4510', 1);
+  fillPoly3D(ctx, cam, [[-3.58, yF, zStage - 0.02], [3.58, yF, zStage - 0.02], [3.58, yF + 0.045, zStage - 0.02], [-3.58, yF + 0.045, zStage - 0.02]], '#8a6b1b', '#2b1e06', 1);
 
-  ctx.restore();
-
-  // --------------------------------------------------------------------------
-  // PREDNJE ČELO / VERTIKALNA FRONTA BINE U PERSPEKTIVI (y: 520 -> 615)
-  // --------------------------------------------------------------------------
-  const riserPoly = new Path2D();
-  riserPoly.moveTo(75, stageFrontY);
-  riserPoly.lineTo(825, stageFrontY);
-  riserPoly.lineTo(838, stageFrontY + stageRiserH);
-  riserPoly.lineTo(62, stageFrontY + stageRiserH);
-  riserPoly.closePath();
+  // Sjena bine na prednjem podu i audio kablovi u 3D
+  const floorShadow = ctx.createLinearGradient(0, rf.y + rf.h, 0, rf.y + rf.h + 45);
+  floorShadow.addColorStop(0, 'rgba(0,0,0,0.72)');
+  floorShadow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = floorShadow;
+  ctx.fillRect(0, rf.y + rf.h, ROOM_W, 45);
 
   ctx.save();
-  ctx.clip(riserPoly);
-
-  // Bogata tamna lakirana fronta s gradijentom
-  const riserGrad = ctx.createLinearGradient(0, stageFrontY, 0, stageFrontY + stageRiserH);
-  riserGrad.addColorStop(0, '#1c0e07');
-  riserGrad.addColorStop(0.7, '#2c160b');
-  riserGrad.addColorStop(1, '#150a04');
-  ctx.fillStyle = riserGrad;
-  ctx.fillRect(50, stageFrontY, 800, stageRiserH);
-
-  // Vertikalne dekorativne letvice (wainscot) na čelu bine
-  ctx.strokeStyle = '#120703';
-  ctx.lineWidth = 3;
-  for (let x = 70; x <= 830; x += 28) {
-    ctx.beginPath();
-    ctx.moveTo(x, stageFrontY);
-    ctx.lineTo(x + (x - vx) * 0.04, stageFrontY + stageRiserH);
-    ctx.stroke();
-    // Svjetliji rub letvice
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.2)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x + 2, stageFrontY);
-    ctx.lineTo(x + 2 + (x - vx) * 0.04, stageFrontY + stageRiserH);
-    ctx.stroke();
-    ctx.strokeStyle = '#120703';
-    ctx.lineWidth = 3;
-  }
-
-  // Sjena koju gornja ploha bine baca na prednje čelo
-  const lipShadow = ctx.createLinearGradient(0, stageFrontY, 0, stageFrontY + 22);
-  lipShadow.addColorStop(0, 'rgba(0, 0, 0, 0.85)');
-  lipShadow.addColorStop(1, 'transparent');
-  ctx.fillStyle = lipShadow;
-  ctx.fillRect(50, stageFrontY, 800, 22);
-
-  ctx.restore();
-
-  // Zlatna masivna lajsna na vrhu ruba bine
-  ctx.fillStyle = '#d4af37';
-  ctx.fillRect(70, stageFrontY - 4, 760, 6);
-  ctx.fillStyle = '#5c4510';
-  ctx.fillRect(70, stageFrontY + 2, 760, 3);
-
-  // Donja mesingana lajsna na spoju sa podom sale
-  ctx.fillStyle = '#8a6e1c';
-  ctx.fillRect(58, stageFrontY + stageRiserH - 4, 784, 6);
-
-  // --------------------------------------------------------------------------
-  // POD SALE U PRVOM PLANU ISPRED BINE (CHECKERBOARD TILES)
-  // --------------------------------------------------------------------------
-  const foreFloorY = stageFrontY + stageRiserH; // 615
-  const forePoly = new Path2D();
-  forePoly.moveTo(0, foreFloorY);
-  forePoly.lineTo(W, foreFloorY);
-  forePoly.lineTo(W, H);
-  forePoly.lineTo(0, H);
-  forePoly.closePath();
-
-  ctx.save();
-  ctx.clip(forePoly);
-
-  ctx.fillStyle = '#0c0a0f';
-  ctx.fillRect(0, foreFloorY, W, H - foreFloorY);
-
-  // Karirane pločice u 3D perspektivi
-  const numTileCols = 18;
-  const numTileRows = 5;
-  for (let tr = 0; tr < numTileRows; tr++) {
-    const t0 = Math.pow(tr / numTileRows, 1.4);
-    const t1 = Math.pow((tr + 1) / numTileRows, 1.4);
-    const y0 = foreFloorY + (H - foreFloorY) * t0;
-    const y1 = foreFloorY + (H - foreFloorY) * t1;
-
-    for (let tc = 0; tc < numTileCols; tc++) {
-      const u0 = tc / numTileCols;
-      const u1 = (tc + 1) / numTileCols;
-
-      const x0Top = u0 * W;
-      const x1Top = u1 * W;
-      const x0Bot = u0 * W;
-      const x1Bot = u1 * W;
-
-      const isWhite = (tc + tr) % 2 === 0;
-      ctx.fillStyle = isWhite ? '#3a3835' : '#141315';
-
-      ctx.beginPath();
-      ctx.moveTo(x0Top, y0);
-      ctx.lineTo(x1Top, y0);
-      ctx.lineTo(x1Bot, y1);
-      ctx.lineTo(x0Bot, y1);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = '#09080b';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-  }
-
-  // Teški debeli audio kabel koji zmijoliko ide preko prednjeg poda
-  ctx.strokeStyle = '#08080a';
-  ctx.lineWidth = 9;
-  ctx.beginPath();
-  ctx.moveTo(140, foreFloorY);
-  ctx.bezierCurveTo(240, 640, 200, 690, 340, 720);
-  ctx.stroke();
-  ctx.strokeStyle = '#222';
-  ctx.lineWidth = 4;
-  ctx.stroke();
-
-  // Drugi kabel s desne strane
-  ctx.strokeStyle = '#0a0a0c';
+  ctx.strokeStyle = '#09090c';
   ctx.lineWidth = 7;
+  const c1a = cam.p(-2.2, yF, zStage);
+  const c1b = cam.p(-0.9, yF, 1.5);
   ctx.beginPath();
-  ctx.moveTo(760, foreFloorY);
-  ctx.bezierCurveTo(680, 650, 720, 690, 610, 720);
+  ctx.moveTo(c1a[0], c1a[1]);
+  ctx.bezierCurveTo(c1a[0] + 65, c1a[1] + 22, c1b[0] - 55, c1b[1] - 18, c1b[0], c1b[1]);
   ctx.stroke();
-
+  const c2a = cam.p(2.1, yF, zStage);
+  const c2b = cam.p(1.1, yF, 1.45);
+  ctx.beginPath();
+  ctx.moveTo(c2a[0], c2a[1]);
+  ctx.bezierCurveTo(c2a[0] - 50, c2a[1] + 24, c2b[0] + 45, c2b[1] - 16, c2b[0], c2b[1]);
+  ctx.stroke();
   ctx.restore();
 
-  // --------------------------------------------------------------------------
-  // 3D RAMPA SA REFLEKTORIMA NA PLAFONU (OVERHEAD LIGHTING TRUSS & PAR CANS)
-  // --------------------------------------------------------------------------
-  const trussY = 62;
-  // Glavne horizontalne cijevi aluminijske rešetke
-  ctx.strokeStyle = '#5a626d';
-  ctx.lineWidth = 4;
+  // 4. 3D Scenska oprema na bini (od stražnje prema prednjoj)
+  // Lijevi PA stack "BALKAN" u 3D
+  drawBox3D(ctx, cam, -2.55, -1.92, yS, yS + 1.05, 4.45, 5.1, { front: '#16171b', side: '#0d0e11', top: '#24262c', edge: '#08080a' });
+  drawWallDecal(ctx, cam, getRoomTex(`stage_amp_${presetTag()}`, 180, 260, paintAmpFront(presetTag())), [-2.55, 4.448], [-1.92, 4.448], yS, yS + 1.05);
+
+  // 3D Harmonika na drvenom stalku pokraj pojačala
+  drawBox3D(ctx, cam, -1.8, -1.35, yS, yS + 0.16, 4.6, 5.0, { front: '#3a2212', side: '#26150a', top: '#4e2f19', edge: '#140a04' });
+  drawBox3D(ctx, cam, -1.78, -1.37, yS + 0.16, yS + 0.64, 4.66, 4.94, { front: '#7a0e1b', side: '#4c0810', top: '#a61829', edge: '#240408' });
+  drawWallDecal(ctx, cam, getRoomTex('stage_accordion', 180, 210, paintAccordionFront), [-1.78, 4.658], [-1.37, 4.658], yS + 0.16, yS + 0.64);
+
+  // Desni visoki koncertni zvučnik + kosi podni wedge monitor
+  drawBox3D(ctx, cam, 2.02, 2.62, yS, yS + 1.15, 4.65, 5.25, { front: '#121316', side: '#0b0c0e', top: '#1e2025', edge: '#060608' });
+  drawWallDecal(ctx, cam, getRoomTex('speaker_front', 180, 400, paintSpeakerFront), [2.02, 4.648], [2.62, 4.648], yS, yS + 1.15);
+
+  // Kosi 3D scenski monitor (wedge) s desne strane
+  fillPoly3D(ctx, cam, [[1.55, yS, 3.85], [2.25, yS, 4.02], [2.18, yS + 0.28, 4.38], [1.48, yS + 0.28, 4.21]], '#21252d', '#0b0c10', 1.5);
+  fillPoly3D(ctx, cam, [[1.55, yS, 3.85], [1.48, yS + 0.28, 4.21], [1.48, yS, 4.21]], '#101216', '#060708', 1);
+  fillPoly3D(ctx, cam, [[2.25, yS, 4.02], [2.18, yS + 0.28, 4.38], [2.18, yS, 4.38]], '#14171c', '#060708', 1);
+  const wSpk = cam.p(1.86, yS + 0.15, 4.12);
+  ctx.fillStyle = '#0e1014';
   ctx.beginPath();
-  ctx.moveTo(60, trussY);
-  ctx.lineTo(840, trussY);
-  ctx.moveTo(60, trussY + 22);
-  ctx.lineTo(840, trussY + 22);
-  ctx.stroke();
-
-  // Dijagonalne prečke rešetke (truss webbing)
-  ctx.strokeStyle = '#414852';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (let tx = 60; tx < 840; tx += 28) {
-    ctx.moveTo(tx, trussY);
-    ctx.lineTo(tx + 14, trussY + 22);
-    ctx.lineTo(tx + 28, trussY);
-  }
-  ctx.stroke();
-
-  // Čelične sajle koje drže rampu s plafona
-  ctx.strokeStyle = '#2a2f38';
-  ctx.lineWidth = 2;
-  [120, 300, 600, 780].forEach(cx => {
-    ctx.beginPath();
-    ctx.moveTo(cx, 0);
-    ctx.lineTo(cx, trussY);
-    ctx.stroke();
-  });
-
-  // 4 Masivna PAR 64 reflektora montirana na rampu
-  const parSpots = [
-    { x: 220, angle: 0.18, targetX: 295, color: 'rgba(255, 175, 45, ' }, // Za Baku
-    { x: 410, angle: 0.06, targetX: 440, color: 'rgba(255, 235, 160, ' }, // Za Muđu
-    { x: 490, angle: -0.06, targetX: 460, color: 'rgba(255, 235, 160, ' }, // Za Muđu
-    { x: 680, angle: -0.18, targetX: 605, color: 'rgba(255, 195, 50, ' }  // Za Chodu
-  ];
-
-  parSpots.forEach(par => {
-    // Stezaljka i kućište reflektora
-    ctx.save();
-    ctx.translate(par.x, trussY + 22);
-    ctx.rotate(par.angle);
-
-    ctx.fillStyle = '#1c1f24';
-    ctx.fillRect(-10, 0, 20, 26);
-    ctx.strokeStyle = '#3e444f';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(-10, 0, 20, 26);
-
-    // Otvor leće
-    ctx.fillStyle = '#ffeaa0';
-    ctx.fillRect(-8, 24, 16, 4);
-
-    ctx.restore();
-  });
-
-  // Disko kugla / zrcalna kugla u sredini
-  ctx.strokeStyle = '#444';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(vx, 0);
-  ctx.lineTo(vx, 98);
-  ctx.stroke();
-
-  ctx.fillStyle = '#8f9baa';
-  ctx.beginPath();
-  ctx.arc(vx, 108, 14, 0, Math.PI * 2);
+  ctx.ellipse(wSpk[0], wSpk[1], cam.s(0.14, 4.12), cam.s(0.08, 4.12), 0.16, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#c5d1e0';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#404652';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
-  // Iskre sa zrcalne kugle
-  const sparklePhase = Date.now() * 0.005;
-  for (let sp = 0; sp < 3; sp++) {
-    const sx = vx + Math.cos(sparklePhase + sp * 2.1) * 11;
-    const sy = 108 + Math.sin(sparklePhase + sp * 2.1) * 11;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
-  }
 
-  // --------------------------------------------------------------------------
-  // VOLUMETRIJSKI 3D KONUSI SVJETLA I DUBINA ATMOSFERE
-  // --------------------------------------------------------------------------
-  const drawVolumetricCone = (sourceX, sourceY, floorX, floorY, radiusX, radiusY, baseColor) => {
-    ctx.save();
-
-    // 1. Osvijetljena elipsa na drvenom podu
-    const floorGlow = ctx.createRadialGradient(floorX, floorY, 10, floorX, floorY, radiusX);
-    floorGlow.addColorStop(0, baseColor + '0.42)');
-    floorGlow.addColorStop(0.5, baseColor + '0.22)');
-    floorGlow.addColorStop(0.85, baseColor + '0.08)');
-    floorGlow.addColorStop(1, 'transparent');
-    ctx.fillStyle = floorGlow;
-    ctx.beginPath();
-    ctx.ellipse(floorX, floorY, radiusX, radiusY, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 2. Volumetrijski stožac svjetlosti kroz maglu/prašinu
-    const beamGrad = ctx.createLinearGradient(sourceX, sourceY, floorX, floorY);
-    beamGrad.addColorStop(0, baseColor + '0.28)');
-    beamGrad.addColorStop(0.4, baseColor + '0.12)');
-    beamGrad.addColorStop(0.85, baseColor + '0.04)');
-    beamGrad.addColorStop(1, 'transparent');
-    ctx.fillStyle = beamGrad;
-
-    ctx.beginPath();
-    ctx.moveTo(sourceX - 9, sourceY);
-    ctx.lineTo(sourceX + 9, sourceY);
-    ctx.lineTo(floorX + radiusX * 0.9, floorY);
-    ctx.lineTo(floorX - radiusX * 0.9, floorY);
-    ctx.closePath();
-    ctx.fill();
-
-    // 3. Plutajuće čestice scenske prašine u zraku (drift dust motes)
-    const timeMote = Date.now() * 0.001;
-    ctx.fillStyle = baseColor + '0.55)';
-    for (let m = 0; m < 5; m++) {
-      const mx = floorX + Math.sin(timeMote * 1.5 + m * 1.7) * (radiusX * 0.55);
-      const my = sourceY + 40 + ((m * 65 + timeMote * 20) % (floorY - sourceY - 50));
+  // 5. Volumetrijski reflektori i osvjetljenje bine (3 glavna spota za izvođače)
+  const spots = [
+    { xSrc: -1.6, xDst: -1.12, zDst: 3.72, rgb: '255,180,65' },
+    { xSrc: 0.0,  xDst: 0.0,   zDst: 3.85, rgb: '255,235,165' },
+    { xSrc: 1.6,  xDst: 1.12,  zDst: 3.72, rgb: '255,195,75' }
+  ];
+  spots.forEach((sp, si) => {
+    const src = cam.p(sp.xSrc, 0.72, 3.8);
+    const dst = cam.p(sp.xDst, yS, sp.zDst);
+    const fl = projDisc(cam, sp.xDst, yS, sp.zDst, 0.85);
+    drawLightPool(ctx, fl.cx, fl.cy, fl.rx, fl.ry, sp.rgb, 0.36);
+    drawLightCone(ctx, (src[0] + dst[0]) * 0.5, src[1], 18, dst[1], fl.rx * 1.6, sp.rgb, 0.15);
+    // Čestice scenske prašine u zraku
+    const mt = now * 0.001;
+    ctx.fillStyle = `rgba(${sp.rgb}, 0.52)`;
+    for (let m = 0; m < 4; m++) {
+      const mx = dst[0] + Math.sin(mt * 1.4 + si * 2 + m * 1.7) * fl.rx * 0.48;
+      const my = src[1] + 35 + ((m * 70 + mt * 18) % Math.max(40, dst[1] - src[1] - 40));
       ctx.beginPath();
-      ctx.arc(mx, my, 1.2, 0, Math.PI * 2);
+      ctx.arc(mx, my, 1.3, 0, Math.PI * 2);
       ctx.fill();
     }
+  });
 
-    ctx.restore();
-  };
-
-  // Tri velika scenska reflektora
-  drawVolumetricCone(220, 86, 295, 475, 125, 45, 'rgba(255, 175, 45, ');  // Baka
-  drawVolumetricCone(450, 86, 450, 465, 140, 50, 'rgba(255, 235, 160, '); // Muđa
-  drawVolumetricCone(680, 86, 605, 475, 125, 45, 'rgba(255, 195, 50, ');  // Choda
-
-  // --------------------------------------------------------------------------
-  // 3D BOGATI CRVENI BARŠUNASTI ZASTORI SA ZLATNIM RESAMA (THEATRE CURTAINS)
-  // --------------------------------------------------------------------------
-  // Gornji ukrasni nabor (Valance / pelmet)
-  const drawValanceSwag = (x1, x2, depth) => {
-    const midX = (x1 + x2) / 2;
-    ctx.save();
+  // 6. Vintage 3D mikrofoni na stalcima (prikazani kad izvođač nije na bini ili u praznom pregledu)
+  const drawMic3D = (X, Z) => {
+    const base = projDisc(cam, X, yS + 0.005, Z, 0.13);
+    ctx.fillStyle = '#181a1f';
     ctx.beginPath();
-    ctx.moveTo(x1, 75);
-    ctx.quadraticCurveTo(midX, 75 + depth, x2, 75);
-    ctx.lineTo(x2, 60);
-    ctx.lineTo(x1, 60);
-    ctx.closePath();
-
-    const swagGrad = ctx.createLinearGradient(0, 60, 0, 75 + depth);
-    swagGrad.addColorStop(0, '#4a0b14');
-    swagGrad.addColorStop(0.5, '#781524');
-    swagGrad.addColorStop(1, '#32060d');
-    ctx.fillStyle = swagGrad;
+    ctx.ellipse(base.cx, base.cy, base.rx, base.ry, 0, 0, Math.PI * 2);
     ctx.fill();
-
-    // Zlatna bordura / resice na dnu nabora
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(x1, 75);
-    ctx.quadraticCurveTo(midX, 75 + depth, x2, 75);
+    ctx.strokeStyle = '#565d68';
+    ctx.lineWidth = 1.2;
     ctx.stroke();
-    ctx.restore();
-  };
-
-  drawValanceSwag(60, 320, 45);
-  drawValanceSwag(310, 590, 52);
-  drawValanceSwag(580, 840, 45);
-
-  // 3D Bočni zastori s valovitim naborima i zlatnim užetom
-  const draw3DCurtainWing = (startX, archX, bottomX, isLeft) => {
-    ctx.save();
-
-    // Tijelo zastora
-    const curtainGrad = ctx.createLinearGradient(isLeft ? 0 : W, 0, archX, 0);
-    curtainGrad.addColorStop(0, '#2e060d');
-    curtainGrad.addColorStop(0.4, '#5c0f1b');
-    curtainGrad.addColorStop(0.7, '#7b1424');
-    curtainGrad.addColorStop(1, '#3b0810');
-
-    ctx.fillStyle = curtainGrad;
+    line3D(ctx, cam, [X, yS + 0.01, Z], [X, yS + 0.88, Z], '#cfd6de', Math.max(2, cam.s(0.022, Z)));
+    const head = cam.p(X, yS + 0.96, Z);
+    const hw = cam.s(0.065, Z);
+    const hh = cam.s(0.11, Z);
+    ctx.fillStyle = '#dde2e8';
+    ctx.strokeStyle = '#555b64';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(startX, 60);
-    ctx.lineTo(archX, 60);
-    // Skriveni nabor uvezan zlatnim užetom
-    const cinchX = isLeft ? 155 : 745;
-    const cinchY = 370;
-    ctx.quadraticCurveTo(isLeft ? archX - 10 : archX + 10, 220, cinchX, cinchY);
-    ctx.quadraticCurveTo(isLeft ? cinchX - 15 : cinchX + 15, 450, bottomX, stageFrontY);
-    ctx.lineTo(startX, stageFrontY + 60);
-    ctx.closePath();
-    ctx.fill();
-
-    // Vertikalni nabori i sjene
-    ctx.lineWidth = 4;
-    const foldCount = 6;
-    for (let f = 1; f <= foldCount; f++) {
-      const fxTop = startX + (archX - startX) * (f / (foldCount + 1));
-      const fxCinch = startX + (cinchX - startX) * (f / (foldCount + 1));
-      const fxBot = startX + (bottomX - startX) * (f / (foldCount + 1));
-
-      // Sjena nabora
-      ctx.strokeStyle = '#1d0307';
-      ctx.beginPath();
-      ctx.moveTo(fxTop, 60);
-      ctx.quadraticCurveTo(fxCinch - (isLeft ? 8 : -8), cinchY, fxBot, stageFrontY);
-      ctx.stroke();
-
-      // Svjetliji greben nabora
-      ctx.strokeStyle = 'rgba(235, 110, 130, 0.28)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(fxTop + (isLeft ? 4 : -4), 60);
-      ctx.quadraticCurveTo(fxCinch + (isLeft ? 3 : -3), cinchY, fxBot + (isLeft ? 4 : -4), stageFrontY);
-      ctx.stroke();
-    }
-
-    // Zlatno pleteno uže i viseća kićanka (Tassel)
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(cinchX, cinchY, 18, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Kićanka koja visi
-    ctx.fillStyle = '#ffea77';
-    ctx.beginPath();
-    ctx.moveTo(cinchX - 6, cinchY + 16);
-    ctx.lineTo(cinchX + 6, cinchY + 16);
-    ctx.lineTo(cinchX + 11, cinchY + 48);
-    ctx.lineTo(cinchX - 11, cinchY + 48);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#aa851c';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.restore();
-  };
-
-  draw3DCurtainWing(0, 190, 95, true);
-  draw3DCurtainWing(W, 710, 805, false);
-
-  // --------------------------------------------------------------------------
-  // FOOTLIGHTS NA RUBU BINE (MESINGANA SVJETLA U NIZU)
-  // --------------------------------------------------------------------------
-  const numFootlights = 13;
-  for (let fl = 0; fl <= numFootlights; fl++) {
-    const fx = 105 + (795 - 105) * (fl / numFootlights);
-    const fy = stageFrontY - 2;
-
-    // Mesingani oklop
-    ctx.fillStyle = '#2b2108';
-    ctx.beginPath();
-    ctx.arc(fx, fy + 4, 7, Math.PI, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Svijetleća žaruljica
-    const bulbPulse = 0.8 + 0.2 * Math.sin(Date.now() * 0.007 + fl);
-    ctx.fillStyle = fl % 3 === 0 ? `rgba(255, 230, 150, ${bulbPulse})` : `rgba(255, 170, 50, ${bulbPulse})`;
-    ctx.beginPath();
-    ctx.arc(fx, fy - 1, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // --------------------------------------------------------------------------
-  // 3D SCENSKI REKVIZITI (POJAČALO, HARMONIKA, MIKROFON, ZVUČNICI)
-  // --------------------------------------------------------------------------
-  // 1. Marshall / Balkan Stack pojačalo s lijeve strane bine u 3D perspektivi
-  ctx.save();
-  const ampX = 115, ampY = 415, ampW = 60, ampH = 90;
-  // Prednja strana pojačala
-  ctx.fillStyle = '#18181b';
-  ctx.fillRect(ampX, ampY, ampW, ampH);
-  ctx.strokeStyle = '#383b42';
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(ampX, ampY, ampW, ampH);
-
-  // Zvučnička tkanina s rešetkom
-  ctx.fillStyle = '#252528';
-  ctx.fillRect(ampX + 5, ampY + 22, ampW - 10, ampH - 28);
-  ctx.strokeStyle = '#151517';
-  ctx.lineWidth = 1;
-  for (let ay = ampY + 26; ay < ampY + ampH - 8; ay += 7) {
-    ctx.beginPath();
-    ctx.moveTo(ampX + 6, ay);
-    ctx.lineTo(ampX + ampW - 6, ay);
-    ctx.stroke();
-  }
-  // Zlatni natpis pojačala "BALKAN"
-  ctx.fillStyle = '#e5c052';
-  ctx.font = 'bold 8px Courier New';
-  ctx.fillText('BALKAN', ampX + 30, ampY + 15);
-  // Crvena LED lampica napajanja
-  ctx.fillStyle = '#ff2222';
-  ctx.beginPath();
-  ctx.arc(ampX + ampW - 10, ampY + 12, 2.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 3D bočna stranica pojačala u perspektivi
-  ctx.fillStyle = '#0f0f11';
-  ctx.beginPath();
-  ctx.moveTo(ampX + ampW, ampY);
-  ctx.lineTo(ampX + ampW + 15, ampY - 8);
-  ctx.lineTo(ampX + ampW + 15, ampY + ampH - 8);
-  ctx.lineTo(ampX + ampW, ampY + ampH);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#28282e';
-  ctx.stroke();
-
-  // 2. Harmonika naslonjena uz pojačalo
-  const harmX = 175, harmY = 445;
-  ctx.fillStyle = '#9e1422';
-  ctx.fillRect(harmX, harmY, 44, 62);
-  ctx.strokeStyle = '#220306';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(harmX, harmY, 44, 62);
-  // Tipke harmonike
-  ctx.fillStyle = '#f8f8f8';
-  for (let k = 0; k < 6; k++) {
-    ctx.fillRect(harmX + 3 + k * 6, harmY + 38, 5, 21);
-    if (k < 5) {
-      ctx.fillStyle = '#111';
-      ctx.fillRect(harmX + 7 + k * 6, harmY + 38, 3, 12);
-      ctx.fillStyle = '#f8f8f8';
-    }
-  }
-  // Mjeh harmonike s naborima
-  ctx.strokeStyle = '#e0d8c8';
-  ctx.lineWidth = 2;
-  for (let m = 0; m < 5; m++) {
-    ctx.strokeRect(harmX + 6 + m * 5, harmY + 6, 4, 26);
-  }
-  ctx.restore();
-
-  // 3. Desni scenski monitor zvučnik (wedge monitor)
-  ctx.save();
-  ctx.fillStyle = '#16181c';
-  ctx.beginPath();
-  ctx.moveTo(715, 510);
-  ctx.lineTo(775, 465);
-  ctx.lineTo(805, 505);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#323740';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = '#23272e';
-  ctx.beginPath();
-  ctx.ellipse(755, 488, 14, 9, 0.4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // 4. Scenski mikrofoni na stalcima
-  const draw3DMicStand = (x, y) => {
-    ctx.save();
-    // Okrugla teška baza mikrofona
-    ctx.fillStyle = '#222';
-    ctx.beginPath();
-    ctx.ellipse(x, y + 25, 14, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#555';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Kromirani okomiti stalak
-    ctx.strokeStyle = '#bbb';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(x, y + 25);
-    ctx.lineTo(x, y - 45);
-    ctx.stroke();
-
-    // Vintage Shure 55SH stil mikrofona
-    ctx.fillStyle = '#ddd';
-    ctx.strokeStyle = '#666';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(x - 6, y - 62, 12, 18, 4) : ctx.rect(x - 6, y - 62, 12, 18);
+    ctx.roundRect(head[0] - hw, head[1] - hh, hw * 2, hh * 2, hw * 0.7);
     ctx.fill();
     ctx.stroke();
-
-    // Horizontalne rešetke mikrofona
-    ctx.strokeStyle = '#222';
+    ctx.strokeStyle = '#25282e';
     ctx.lineWidth = 1;
-    for (let my = y - 58; my < y - 46; my += 3) {
+    for (let g = -0.5; g <= 0.5; g += 0.35) {
       ctx.beginPath();
-      ctx.moveTo(x - 5, my);
-      ctx.lineTo(x + 5, my);
+      ctx.moveTo(head[0] - hw * 0.8, head[1] + hh * g);
+      ctx.lineTo(head[0] + hw * 0.8, head[1] + hh * g);
       ctx.stroke();
     }
-
-    // Kabel mikrofona koji ide po podu
-    ctx.strokeStyle = '#111';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(x, y + 25);
-    ctx.quadraticCurveTo(x + 25, y + 35, x + 45, stageFrontY);
-    ctx.stroke();
-
-    ctx.restore();
-  };
-
-  // Prikazuj mikrofone kad izvođač nije na bini (ili kao scenski detalj)
-  if (state.entities.baka.loc !== '1A') draw3DMicStand(295, 445);
-  if (state.entities.mudja.loc !== '1A') draw3DMicStand(450, 435);
-  if (state.entities.choda.loc !== '1A') draw3DMicStand(605, 445);
-
-  ctx.restore();
-}
-
-// 2. CAM 1B: SALA KAFANE SA STOLOVIMA (DINING HALL)
-function drawDiningHallCAM1B(ctx) {
-  const W = 900, H = 720;
-  const vx = 450, vy = 265;
-
-  ctx.save();
-  ctx.fillStyle = '#09080a';
-  ctx.fillRect(0, 0, W, H);
-
-  // Stražnji zid sa svodom prema bini
-  ctx.fillStyle = '#141217';
-  ctx.fillRect(220, 110, 460, 200);
-
-  // Zidovi od cigle i drvene obloge
-  const leftGrad = ctx.createLinearGradient(0, 0, 220, 0);
-  leftGrad.addColorStop(0, '#211816');
-  leftGrad.addColorStop(1, '#110c0b');
-  ctx.fillStyle = leftGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, 0); ctx.lineTo(220, 110);
-  ctx.lineTo(220, 310); ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fill();
-
-  const rightGrad = ctx.createLinearGradient(W, 0, 680, 0);
-  rightGrad.addColorStop(0, '#211816');
-  rightGrad.addColorStop(1, '#110c0b');
-  ctx.fillStyle = rightGrad;
-  ctx.beginPath();
-  ctx.moveTo(W, 0); ctx.lineTo(680, 110);
-  ctx.lineTo(680, 310); ctx.lineTo(W, H);
-  ctx.closePath();
-  ctx.fill();
-
-  // Uokvirene slike na lijevom zidu
-  ctx.fillStyle = '#3d2c1e';
-  ctx.fillRect(60, 210, 75, 55);
-  ctx.fillStyle = '#aa8855';
-  ctx.fillRect(65, 215, 65, 45);
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 8px Courier New';
-  ctx.fillText('JANJETINA', 97, 242);
-
-  // Zidne svjetiljke (baklje/fenjeri)
-  const drawLantern = (x, y) => {
-    ctx.fillStyle = '#e89c38';
-    ctx.shadowColor = '#ffaa33';
-    ctx.shadowBlur = 16;
-    ctx.beginPath();
-    ctx.arc(x, y, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-  };
-  drawLantern(180, 210);
-  drawLantern(720, 210);
-
-  // Karirani pod kafane u 3D perspektivi
-  const floorTopY = 310;
-  const floorPoly = new Path2D();
-  floorPoly.moveTo(220, floorTopY);
-  floorPoly.lineTo(680, floorTopY);
-  floorPoly.lineTo(W, H);
-  floorPoly.lineTo(0, H);
-  floorPoly.closePath();
-
-  ctx.save();
-  ctx.clip(floorPoly);
-  ctx.fillStyle = '#161012';
-  ctx.fillRect(0, floorTopY, W, H - floorTopY);
-
-  const numRows = 12;
-  const numCols = 8;
-  for (let r = 0; r < numRows; r++) {
-    const t0 = Math.pow(r / numRows, 2.0);
-    const t1 = Math.pow((r + 1) / numRows, 2.0);
-    const y0 = floorTopY + (H - floorTopY) * t0;
-    const y1 = floorTopY + (H - floorTopY) * t1;
-
-    const rowLX0 = 220 * (1 - t0);
-    const rowRX0 = 680 + (W - 680) * t0;
-    const rowLX1 = 220 * (1 - t1);
-    const rowRX1 = 680 + (W - 680) * t1;
-
-    for (let c = 0; c < numCols; c++) {
-      if ((r + c) % 2 === 0) {
-        ctx.fillStyle = '#5c1920'; // Tradicionalna kafanska crvena pločica
-        ctx.beginPath();
-        ctx.moveTo(rowLX0 + (rowRX0 - rowLX0) * (c / numCols), y0);
-        ctx.lineTo(rowLX0 + (rowRX0 - rowLX0) * ((c + 1) / numCols), y0);
-        ctx.lineTo(rowLX1 + (rowRX1 - rowLX1) * ((c + 1) / numCols), y1);
-        ctx.lineTo(rowLX1 + (rowRX1 - rowLX1) * (c / numCols), y1);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-  }
-  ctx.restore();
-
-  // 3D OKRUGLI STOLOVI S KARIRANIM STOLNJACIMA
-  const drawDiningTable = (cx, cy, radius, scale) => {
-    // Sjena stola na podu
-    ctx.save();
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + radius * 0.9, radius * 1.15, radius * 0.45, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Stolice u pozadini
-    ctx.fillStyle = '#3b2214';
-    ctx.fillRect(cx - radius * 0.8, cy - radius * 0.9, radius * 0.35, radius * 0.65);
-    ctx.fillRect(cx + radius * 0.45, cy - radius * 0.9, radius * 0.35, radius * 0.65);
-
-    // Spušteni rub kariranog stolnjaka
-    ctx.fillStyle = '#8f1d24';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + radius * 0.4, radius * 0.95, radius * 0.6, 0, 0, Math.PI);
-    ctx.fill();
-
-    // Gornja ploha stola sa stolnjakom
-    ctx.fillStyle = '#f2ebe4';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, radius, radius * 0.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Crveno-bijeli karirani uzorak stolnjaka
-    ctx.save();
-    ctx.clip();
-    ctx.fillStyle = 'rgba(180, 20, 30, 0.65)';
-    const gridStep = 10 * scale;
-    for (let gx = cx - radius; gx <= cx + radius; gx += gridStep * 2) {
-      ctx.fillRect(gx, cy - radius, gridStep, radius * 2);
-    }
-    for (let gy = cy - radius; gy <= cy + radius; gy += gridStep * 2) {
-      ctx.fillRect(cx - radius, gy, radius * 2, gridStep);
-    }
-    ctx.restore();
-
-    // Predmeti na stolu: Svijeća u čaši i boca piva
-    ctx.fillStyle = '#c79134';
-    ctx.fillRect(cx - 5 * scale, cy - 28 * scale, 9 * scale, 22 * scale);
-    ctx.fillStyle = '#225522';
-    ctx.fillRect(cx + 12 * scale, cy - 32 * scale, 7 * scale, 26 * scale);
-    ctx.restore();
-  };
-
-  // Stražnji stolovi (daljina)
-  drawDiningTable(320, 370, 38, 0.6);
-  drawDiningTable(580, 370, 38, 0.6);
-
-  // Srednji stolovi
-  drawDiningTable(240, 465, 58, 0.85);
-  drawDiningTable(660, 465, 58, 0.85);
-
-  // Prednji stolovi (krupni plan u dnu ekrana)
-  drawDiningTable(180, 600, 84, 1.15);
-  drawDiningTable(720, 600, 84, 1.15);
-
-  // Viseće tvorničke zelene svjetiljke sa stropa
-  [280, 450, 620].forEach(lx => {
-    ctx.strokeStyle = '#111';
+    const cEnd = cam.p(X + 0.32, yS + 0.005, zStage);
+    ctx.strokeStyle = '#0c0d10';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(lx, 0); ctx.lineTo(lx, 110);
+    ctx.moveTo(base.cx, base.cy);
+    ctx.quadraticCurveTo(base.cx + 18, base.cy + 10, cEnd[0], cEnd[1]);
+    ctx.stroke();
+  };
+  const emptyView = state.cleanView && !state.devShowChars;
+  if (emptyView || state.entities.baka.loc !== '1A') drawMic3D(-1.12, 3.72);
+  if (emptyView || state.entities.mudja.loc !== '1A') drawMic3D(0.0, 3.85);
+  if (emptyView || state.entities.choda.loc !== '1A') drawMic3D(1.12, 3.72);
+
+  // 7. Mesingana podna rasvjeta duž prednjeg ruba bine (footlights)
+  for (let i = 0; i <= 10; i++) {
+    const fx = -3.1 + (6.2 * i) / 10;
+    const fp = cam.p(fx, yS + 0.02, zStage + 0.04);
+    const r = cam.s(0.06, zStage);
+    const pulse = 0.8 + 0.2 * Math.sin(now * 0.007 + i);
+    drawLightPool(ctx, fp[0], fp[1] - r, r * 3.2, r * 1.4, '255,205,95', 0.2 * pulse);
+    ctx.fillStyle = '#2a2009';
+    ctx.beginPath();
+    ctx.arc(fp[0], fp[1] + 2, r, Math.PI, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = `rgba(255, 226, 130, ${pulse})`;
+    ctx.beginPath();
+    ctx.arc(fp[0], fp[1] - 1, r * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 8. 3D Aluminijska rampa s PAR reflektorima i disko kuglom
+  const zTruss = 3.75;
+  line3D(ctx, cam, [-3.3, 0.92, zTruss], [3.3, 0.92, zTruss], '#5c6470', 3.5);
+  line3D(ctx, cam, [-3.3, 0.76, zTruss], [3.3, 0.76, zTruss], '#454c57', 3);
+  for (let tx = -3.2; tx < 3.2; tx += 0.32) {
+    line3D(ctx, cam, [tx, 0.92, zTruss], [tx + 0.16, 0.76, zTruss], '#3c434d', 1.5);
+    line3D(ctx, cam, [tx + 0.16, 0.76, zTruss], [tx + 0.32, 0.92, zTruss], '#3c434d', 1.5);
+  }
+  [-2.6, -1.0, 1.0, 2.6].forEach((cx) => line3D(ctx, cam, [cx, c, zTruss], [cx, 0.92, zTruss], '#242930', 2));
+  [[-1.6, 0.18], [-0.28, 0.05], [0.28, -0.05], [1.6, -0.18]].forEach(([px, ang]) => {
+    const pp = cam.p(px, 0.76, zTruss);
+    ctx.save();
+    ctx.translate(pp[0], pp[1]);
+    ctx.rotate(ang);
+    ctx.fillStyle = '#1b1f25';
+    ctx.strokeStyle = '#404854';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-9, 0, 18, 22);
+    ctx.strokeRect(-9, 0, 18, 22);
+    ctx.fillStyle = '#ffebb0';
+    ctx.fillRect(-7, 20, 14, 3.5);
+    ctx.restore();
+  });
+  // Disko kugla
+  line3D(ctx, cam, [0, c, 4.1], [0, 0.72, 4.1], '#464d56', 1.5);
+  const disco = cam.p(0, 0.62, 4.1);
+  const dr = cam.s(0.11, 4.1);
+  const dg = ctx.createRadialGradient(disco[0] - dr * 0.3, disco[1] - dr * 0.3, 1, disco[0], disco[1], dr);
+  dg.addColorStop(0, '#eef5ff');
+  dg.addColorStop(0.6, '#8f9bad');
+  dg.addColorStop(1, '#3b424d');
+  ctx.fillStyle = dg;
+  ctx.beginPath();
+  ctx.arc(disco[0], disco[1], dr, 0, Math.PI * 2);
+  ctx.fill();
+  const spPh = now * 0.005;
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(disco[0] + Math.cos(spPh + i * 1.6) * dr * 0.7 - 1.2, disco[1] + Math.sin(spPh + i * 1.6) * dr * 0.7 - 1.2, 2.4, 2.4);
+  }
+
+  // 9. Bogati grimizni baršunasti kazališni zastori (s pravim naborima i zlatnim užetom oko nabora)
+  const drawStageCurtain = (isLeft) => {
+    const xOut = isLeft ? -3.65 : 3.65;
+    const xInTop = isLeft ? -2.15 : 2.15;
+    const xTie = isLeft ? -2.55 : 2.55;
+    const xInBot = isLeft ? -2.75 : 2.75;
+    const zC = zStage - 0.05;
+    const pOutTop = cam.p(xOut, 1.05, zC);
+    const pInTop = cam.p(xInTop, 1.05, zC);
+    const pTie = cam.p(xTie, -0.55, zC);
+    const pInBot = cam.p(xInBot, yS + 0.02, zC);
+    const pOutBot = cam.p(xOut, yS - 0.15, zC);
+    const dir = isLeft ? 1 : -1;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pOutTop[0], pOutTop[1]);
+    ctx.lineTo(pInTop[0], pInTop[1]);
+    ctx.quadraticCurveTo(pInTop[0] - dir * 10, (pInTop[1] + pTie[1]) * 0.5, pTie[0], pTie[1]);
+    ctx.quadraticCurveTo(pTie[0] - dir * 14, (pTie[1] + pInBot[1]) * 0.5, pInBot[0], pInBot[1]);
+    ctx.lineTo(pOutBot[0], pOutBot[1]);
+    ctx.closePath();
+
+    const cg = ctx.createLinearGradient(pOutTop[0], 0, pInTop[0], 0);
+    for (let i = 0; i <= 12; i++) {
+      cg.addColorStop(i / 12, i % 2 === 0 ? '#2b050b' : '#7c1425');
+    }
+    ctx.fillStyle = cg;
+    ctx.fill();
+    const shade = ctx.createLinearGradient(0, pOutTop[1], 0, pInBot[1]);
+    shade.addColorStop(0, 'rgba(0,0,0,0.45)');
+    shade.addColorStop(0.35, 'rgba(255,180,190,0.06)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.52)');
+    ctx.fillStyle = shade;
+    ctx.fill();
+    ctx.strokeStyle = '#1a0307';
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    ctx.fillStyle = '#1b3b22';
+    // Zlatno uže koje obuhvaća nabor zastora + mala kićanka
+    const pOuterTie = cam.p(xOut, -0.45, zC);
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(lx, 115, 20, Math.PI, 0);
+    ctx.moveTo(pOuterTie[0], pOuterTie[1]);
+    ctx.quadraticCurveTo((pOuterTie[0] + pTie[0]) * 0.5, pTie[1] + 14, pTie[0], pTie[1]);
+    ctx.stroke();
+    ctx.fillStyle = '#f2d36b';
+    ctx.beginPath();
+    ctx.moveTo(pTie[0] - 4, pTie[1] + 2);
+    ctx.lineTo(pTie[0] + 4, pTie[1] + 2);
+    ctx.lineTo(pTie[0] + 7, pTie[1] + 24);
+    ctx.lineTo(pTie[0] - 7, pTie[1] + 24);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
+  };
+  drawStageCurtain(true);
+  drawStageCurtain(false);
 
-    // Svjetlosni stožac lampe
-    const cone = ctx.createRadialGradient(lx, 120, 10, lx, 320, 190);
-    cone.addColorStop(0, 'rgba(255, 235, 170, 0.28)');
-    cone.addColorStop(1, 'transparent');
-    ctx.fillStyle = cone;
+  // Gornji ukrasni kazališni zastor (valance) sa zlatnim rubom
+  const valY = cam.p(0, 1.05, zStage - 0.06)[1];
+  const valTop = cam.p(0, 1.25, zStage - 0.06)[1];
+  const valL = cam.p(-3.65, 1.05, zStage - 0.06)[0];
+  const valR = cam.p(3.65, 1.05, zStage - 0.06)[0];
+  const segW = (valR - valL) / 3;
+  for (let s = 0; s < 3; s++) {
+    const x1 = valL + s * segW;
+    const x2 = x1 + segW;
+    const mid = (x1 + x2) / 2;
+    const sag = s === 1 ? 42 : 34;
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(lx, 120);
-    ctx.lineTo(lx - 120, 380);
-    ctx.lineTo(lx + 120, 380);
+    ctx.moveTo(x1, valTop);
+    ctx.lineTo(x2, valTop);
+    ctx.lineTo(x2, valY);
+    ctx.quadraticCurveTo(mid, valY + sag, x1, valY);
+    ctx.closePath();
+    const vg = ctx.createLinearGradient(0, valTop, 0, valY + sag);
+    vg.addColorStop(0, '#3a0710');
+    vg.addColorStop(0.55, '#7a1425');
+    vg.addColorStop(1, '#2a050b');
+    ctx.fillStyle = vg;
+    ctx.fill();
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(x1, valY);
+    ctx.quadraticCurveTo(mid, valY + sag, x2, valY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawRoomVignette(ctx, 0.52);
+  ctx.restore();
+}
+
+// ============================================================================
+// 3D PERSPEKTIVNI SUSTAV ZA SOBE (PRAVA KAMERA, TEKSTURE NA ZIDOVIMA, SVJETLO)
+// ----------------------------------------------------------------------------
+// Svaka soba ima vlastitu "kameru" (točka nedogleda + žarišna duljina) i gradi
+// se u svjetskim koordinatama (metri). Posteri, natpisi i slike crtaju se kao
+// teksture zalijepljene na zid s perspektivno ispravnim mapiranjem, pa tekst
+// nikad ne izlazi izvan predmeta na kojem se nalazi.
+// ============================================================================
+const ROOM_W = 900;
+const ROOM_H = 720;
+const roomTexCache = new Map();
+
+function makeRoomCam(vpX, vpY, f) {
+  return {
+    vpX,
+    vpY,
+    f,
+    p(X, Y, Z) {
+      const z = Z < 0.05 ? 0.05 : Z;
+      return [vpX + (f * X) / z, vpY - (f * Y) / z];
+    },
+    s(len, Z) {
+      return (f * len) / (Z < 0.05 ? 0.05 : Z);
+    }
+  };
+}
+
+function prand(seed) {
+  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function getRoomTex(key, w, h, painter) {
+  let tex = roomTexCache.get(key);
+  if (!tex) {
+    tex = document.createElement('canvas');
+    tex.width = w;
+    tex.height = h;
+    const g = tex.getContext('2d');
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    painter(g, w, h);
+    roomTexCache.set(key, tex);
+  }
+  return tex;
+}
+
+function fillTextFit(g, text, x, y, maxW, maxPx, weight = 'bold', family = 'Courier New', minPx = 3.5) {
+  let px = maxPx;
+  g.font = `${weight} ${px}px ${family}`;
+  const w = g.measureText(text).width;
+  if (w > maxW && w > 0) px = (px * maxW) / w;
+  if (px < minPx) return false;
+  g.font = `${weight} ${px.toFixed(2)}px ${family}`;
+  g.fillText(text, x, y);
+  return true;
+}
+
+function pathPoly3D(ctx, cam, pts) {
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const q = cam.p(pts[i][0], pts[i][1], pts[i][2]);
+    if (i === 0) ctx.moveTo(q[0], q[1]);
+    else ctx.lineTo(q[0], q[1]);
+  }
+  ctx.closePath();
+}
+
+function fillPoly3D(ctx, cam, pts, fill, stroke, lw) {
+  pathPoly3D(ctx, cam, pts);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lw || 1;
+    ctx.stroke();
+  }
+}
+
+function line3D(ctx, cam, A, B, color, lw) {
+  const a = cam.p(A[0], A[1], A[2]);
+  const b = cam.p(B[0], B[1], B[2]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(a[0], a[1]);
+  ctx.lineTo(b[0], b[1]);
+  ctx.stroke();
+}
+
+function frontRect(cam, x0, y0, x1, y1, Z) {
+  const a = cam.p(x0, y1, Z);
+  const b = cam.p(x1, y0, Z);
+  return { x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1] };
+}
+
+// Kutija u 3D (stol, pult, ormar...) - crta samo stranice okrenute prema kameri
+function drawBox3D(ctx, cam, x0, x1, y0, y1, z0, z1, c) {
+  const e = c.edge || null;
+  if (x0 > 0 && c.side) fillPoly3D(ctx, cam, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], c.side, e);
+  if (x1 < 0 && c.side) fillPoly3D(ctx, cam, [[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], c.side, e);
+  if (y1 < 0 && c.top) fillPoly3D(ctx, cam, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], c.top, e);
+  if (y0 > 0 && c.bottom) fillPoly3D(ctx, cam, [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], c.bottom, e);
+  if (c.front) fillPoly3D(ctx, cam, [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], c.front, e);
+}
+
+// Projekcija vodoravnog kruga (vrh stola, tanjur, sjena) u elipsu
+function projDisc(cam, X, Y, Z, r) {
+  const c = cam.p(X, Y, Z);
+  const n = cam.p(X, Y, Z - r);
+  const fz = cam.p(X, Y, Z + r);
+  return {
+    cx: c[0],
+    cy: (n[1] + fz[1]) / 2,
+    rx: cam.s(r, Z),
+    ry: Math.max(0.5, Math.abs(n[1] - fz[1]) / 2)
+  };
+}
+
+// Okomiti valjak (stup, boca, aparat za gašenje, kanta...)
+function drawCylinder3D(ctx, cam, X, Z, r, y0, y1, sideFill, topFill, edge) {
+  const top = projDisc(cam, X, y1, Z, r);
+  const bot = projDisc(cam, X, y0, Z, r);
+  ctx.beginPath();
+  ctx.moveTo(top.cx - top.rx, top.cy);
+  ctx.lineTo(bot.cx - bot.rx, bot.cy);
+  ctx.ellipse(bot.cx, bot.cy, bot.rx, bot.ry, 0, Math.PI, 0, true);
+  ctx.lineTo(top.cx + top.rx, top.cy);
+  ctx.ellipse(top.cx, top.cy, top.rx, top.ry, 0, 0, Math.PI, false);
+  ctx.closePath();
+  if (Array.isArray(sideFill)) {
+    const g = ctx.createLinearGradient(bot.cx - bot.rx, 0, bot.cx + bot.rx, 0);
+    g.addColorStop(0, sideFill[0]);
+    g.addColorStop(0.35, sideFill[1]);
+    g.addColorStop(1, sideFill[0]);
+    ctx.fillStyle = g;
+  } else {
+    ctx.fillStyle = sideFill;
+  }
+  ctx.fill();
+  if (edge) {
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  if (topFill && y1 < 0) {
+    ctx.beginPath();
+    ctx.ellipse(top.cx, top.cy, top.rx, top.ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = topFill;
+    ctx.fill();
+    if (edge) ctx.stroke();
+  }
+  return { top, bot };
+}
+
+// Tekstura zalijepljena na okomitu ravninu (zid, vrata, ploča) s perspektivno ispravnim mapiranjem.
+// A i B su [X, Z] točke ravnine; A mora na ekranu biti lijevo od B.
+function drawWallDecal(ctx, cam, tex, A, B, yBot, yTop, alpha = 1) {
+  const ax = cam.p(A[0], 0, A[1])[0];
+  const bx = cam.p(B[0], 0, B[1])[0];
+  const span = bx - ax;
+  if (Math.abs(span) < 0.5) return;
+  const t1 = (-4 - ax) / span;
+  const t2 = (ROOM_W + 4 - ax) / span;
+  const tLo = Math.max(0, Math.min(t1, t2));
+  const tHi = Math.min(1, Math.max(t1, t2));
+  if (tLo >= tHi) return;
+  const n = Math.max(1, Math.min(420, Math.ceil((Math.abs(span) * (tHi - tLo)) / 1.6)));
+  const invZa = 1 / A[1];
+  const invZb = 1 / B[1];
+  const tw = tex.width;
+  const th = tex.height;
+  const toU = (t) => (t * invZb) / ((1 - t) * invZa + t * invZb);
+  ctx.save();
+  if (alpha !== 1) ctx.globalAlpha *= alpha;
+  for (let i = 0; i < n; i++) {
+    const ta = tLo + ((tHi - tLo) * i) / n;
+    const tb = tLo + ((tHi - tLo) * (i + 1)) / n;
+    const ua = toU(ta);
+    const ub = toU(tb);
+    const um = (ua + ub) / 2;
+    const X = A[0] + (B[0] - A[0]) * um;
+    const Z = A[1] + (B[1] - A[1]) * um;
+    const yT = cam.p(X, yTop, Z)[1];
+    const yB = cam.p(X, yBot, Z)[1];
+    const sxa = ax + span * ta;
+    const sxb = ax + span * tb;
+    const srcX = Math.min(Math.min(ua, ub) * tw, tw - 0.4);
+    const srcW = Math.min(Math.max(0.35, Math.abs(ub - ua) * tw), tw - srcX);
+    if (srcW <= 0 || yB - yT <= 0) continue;
+    ctx.drawImage(tex, srcX, 0, srcW, th, Math.min(sxa, sxb) - 0.25, yT, Math.abs(sxb - sxa) + 0.6, yB - yT);
+  }
+  ctx.restore();
+}
+
+function drawTiledFloor3D(ctx, cam, x0, x1, z0, z1, y, tile, colA, colB, grout) {
+  fillPoly3D(ctx, cam, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], grout || colB);
+  const gap = grout ? tile * 0.035 : 0;
+  const ix0 = Math.floor(x0 / tile);
+  const ix1 = Math.ceil(x1 / tile);
+  const iz0 = Math.floor(z0 / tile);
+  const iz1 = Math.ceil(z1 / tile);
+  for (let iz = iz1 - 1; iz >= iz0; iz--) {
+    const za = Math.max(iz * tile, z0) + gap;
+    const zb = Math.min((iz + 1) * tile, z1) - gap;
+    if (zb <= za) continue;
+    for (let ix = ix0; ix < ix1; ix++) {
+      const xa = Math.max(ix * tile, x0) + gap;
+      const xb = Math.min((ix + 1) * tile, x1) - gap;
+      if (xb <= xa) continue;
+      const col = ((ix + iz) & 1) ? colB : colA;
+      if (!grout && col === colB) continue;
+      fillPoly3D(ctx, cam, [[xa, y, za], [xb, y, za], [xb, y, zb], [xa, y, zb]], col);
+    }
+  }
+}
+
+function drawPlankFloor3D(ctx, cam, x0, x1, z0, z1, y, plankW, colA, colB) {
+  fillPoly3D(ctx, cam, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], colA);
+  let i = 0;
+  for (let x = x0; x < x1 - 1e-6; x += plankW, i++) {
+    const xb = Math.min(x1, x + plankW);
+    if (i % 2) fillPoly3D(ctx, cam, [[x, y, z0], [xb, y, z0], [xb, y, z1], [x, y, z1]], colB);
+    line3D(ctx, cam, [x, y, z0], [x, y, z1], 'rgba(0,0,0,0.5)', 1);
+    let zz = z0 + prand(i + 3) * 1.6;
+    while (zz < z1) {
+      line3D(ctx, cam, [x, y, zz], [xb, y, zz], 'rgba(0,0,0,0.55)', 1);
+      zz += 1.7 + prand(i * 7 + zz) * 0.6;
+    }
+  }
+}
+
+function drawSideWallGrid3D(ctx, cam, X, z0, z1, y0, y1, stepZ, stepY, color, lw) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  if (stepZ > 0) {
+    for (let z = Math.ceil(z0 / stepZ) * stepZ; z <= z1 + 1e-6; z += stepZ) {
+      const a = cam.p(X, y0, z);
+      const b = cam.p(X, y1, z);
+      if ((a[0] < -5 && b[0] < -5) || (a[0] > ROOM_W + 5 && b[0] > ROOM_W + 5)) continue;
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+    }
+  }
+  if (stepY > 0) {
+    for (let y = y0 + stepY; y < y1 - 1e-6; y += stepY) {
+      const a = cam.p(X, y, z0);
+      const b = cam.p(X, y, z1);
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+    }
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBackWallGrid3D(ctx, cam, Z, x0, x1, y0, y1, step, color, lw) {
+  const a = cam.p(x0, y1, Z);
+  const b = cam.p(x1, y0, Z);
+  const px = cam.s(step, Z);
+  if (px < 2.5) return;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  for (let x = a[0]; x <= b[0] + 0.1; x += px) {
+    ctx.moveTo(x, a[1]);
+    ctx.lineTo(x, b[1]);
+  }
+  for (let y = b[1]; y >= a[1] - 0.1; y -= px) {
+    ctx.moveTo(a[0], y);
+    ctx.lineTo(b[0], y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCeilingGrid3D(ctx, cam, x0, x1, z0, z1, Y, step, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = Math.ceil(x0 / step) * step; x <= x1 + 1e-6; x += step) {
+    const a = cam.p(x, Y, z0);
+    const b = cam.p(x, Y, z1);
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+  }
+  for (let z = Math.ceil(z0 / step) * step; z <= z1 + 1e-6; z += step) {
+    const a = cam.p(x0, Y, z);
+    const b = cam.p(x1, Y, z);
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Osnovna ljuska sobe: strop, pod, bočni zidovi i stražnji zid s dubinskim sjenčanjem
+function drawRoomShell(ctx, cam, o) {
+  const { L, R, h, c, zn, zb } = o;
+  const yF = -h;
+  const yC = c;
+  ctx.fillStyle = o.voidColor || '#040506';
+  ctx.fillRect(0, 0, ROOM_W, ROOM_H);
+
+  const cn = cam.p(0, yC, zn)[1];
+  const cf = cam.p(0, yC, zb)[1];
+  let g = ctx.createLinearGradient(0, Math.max(-400, cn), 0, cf);
+  g.addColorStop(0, o.ceilNear);
+  g.addColorStop(1, o.ceilFar);
+  fillPoly3D(ctx, cam, [[-L, yC, zn], [R, yC, zn], [R, yC, zb], [-L, yC, zb]], g);
+
+  const fn = Math.min(ROOM_H + 200, cam.p(0, yF, zn)[1]);
+  const ff = cam.p(0, yF, zb)[1];
+  g = ctx.createLinearGradient(0, ff, 0, fn);
+  g.addColorStop(0, o.floorFar);
+  g.addColorStop(1, o.floorNear);
+  fillPoly3D(ctx, cam, [[-L, yF, zn], [R, yF, zn], [R, yF, zb], [-L, yF, zb]], g);
+
+  const lxN = Math.max(-300, cam.p(-L, 0, zn)[0]);
+  const lxF = cam.p(-L, 0, zb)[0];
+  g = ctx.createLinearGradient(lxN, 0, lxF, 0);
+  g.addColorStop(0, o.wallNear);
+  g.addColorStop(1, o.wallFar);
+  fillPoly3D(ctx, cam, [[-L, yF, zn], [-L, yF, zb], [-L, yC, zb], [-L, yC, zn]], g);
+
+  const rxN = Math.min(ROOM_W + 300, cam.p(R, 0, zn)[0]);
+  const rxF = cam.p(R, 0, zb)[0];
+  g = ctx.createLinearGradient(rxN, 0, rxF, 0);
+  g.addColorStop(0, o.wallNear);
+  g.addColorStop(1, o.wallFar);
+  fillPoly3D(ctx, cam, [[R, yF, zn], [R, yF, zb], [R, yC, zb], [R, yC, zn]], g);
+
+  fillPoly3D(ctx, cam, [[-L, yF, zb], [R, yF, zb], [R, yC, zb], [-L, yC, zb]], o.back || o.wallFar);
+}
+
+function drawWainscot3D(ctx, cam, X, z0, z1, yF, hgt, fill, railColor, panelStep, panelLine) {
+  fillPoly3D(ctx, cam, [[X, yF, z0], [X, yF, z1], [X, yF + hgt, z1], [X, yF + hgt, z0]], fill);
+  if (panelStep) drawSideWallGrid3D(ctx, cam, X, z0, z1, yF, yF + hgt, panelStep, 0, panelLine, 1.5);
+  if (railColor) {
+    fillPoly3D(ctx, cam, [[X, yF + hgt - 0.03, z0], [X, yF + hgt - 0.03, z1], [X, yF + hgt + 0.045, z1], [X, yF + hgt + 0.045, z0]], railColor);
+  }
+  fillPoly3D(ctx, cam, [[X, yF, z0], [X, yF, z1], [X, yF + 0.09, z1], [X, yF + 0.09, z0]], 'rgba(0,0,0,0.45)');
+}
+
+function drawLightPool(ctx, x, y, rx, ry, rgb, a) {
+  if (!(rx > 0) || !(ry > 0)) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, `rgba(${rgb}, ${a})`);
+  g.addColorStop(0.55, `rgba(${rgb}, ${a * 0.4})`);
+  g.addColorStop(1, `rgba(${rgb}, 0)`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawLightCone(ctx, x, yTop, wTop, yBot, wBot, rgb, a) {
+  if (yBot <= yTop) return;
+  const g = ctx.createLinearGradient(0, yTop, 0, yBot);
+  g.addColorStop(0, `rgba(${rgb}, ${a})`);
+  g.addColorStop(1, `rgba(${rgb}, 0)`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(x - wTop / 2, yTop);
+  ctx.lineTo(x + wTop / 2, yTop);
+  ctx.lineTo(x + wBot / 2, yBot);
+  ctx.lineTo(x - wBot / 2, yBot);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawRoomVignette(ctx, strength = 0.6) {
+  const g = ctx.createRadialGradient(450, 340, 140, 450, 340, 640);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, `rgba(0,0,0,${strength})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, ROOM_W, ROOM_H);
+}
+
+function drawCamCaption(ctx, text, color = '#33ff55', y = ROOM_H - 44) {
+  ctx.save();
+  let px = 18;
+  ctx.font = `bold ${px}px Courier New`;
+  const maxW = 820;
+  let w = ctx.measureText(text).width;
+  if (w > maxW) {
+    px = Math.max(10, Math.floor((px * maxW) / w));
+    ctx.font = `bold ${px}px Courier New`;
+    w = ctx.measureText(text).width;
+  }
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+  ctx.fillRect(450 - w / 2 - 12, y - px - 3, w + 24, px + 12);
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(text, 450, y);
+  ctx.restore();
+}
+
+function drawCeilingTube3D(ctx, cam, X, Y, Z, len, wid, on, color = '#eaf8ff') {
+  fillPoly3D(ctx, cam, [[X - wid, Y, Z - len], [X + wid, Y, Z - len], [X + wid, Y, Z + len], [X - wid, Y, Z + len]], '#262b33', '#111418', 1);
+  const inset = wid * 0.55;
+  ctx.save();
+  if (on) {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = Math.min(40, cam.s(0.45, Z));
+  }
+  fillPoly3D(ctx, cam, [[X - inset, Y - 0.012, Z - len * 0.92], [X + inset, Y - 0.012, Z - len * 0.92], [X + inset, Y - 0.012, Z + len * 0.92], [X - inset, Y - 0.012, Z + len * 0.92]], on ? color : '#1b2026');
+  ctx.restore();
+}
+
+function drawWallSconce3D(ctx, cam, X, Y, Z, side, rgb) {
+  const out = -side * 0.14;
+  const wallPt = cam.p(X, Y, Z);
+  const lamp = cam.p(X + out, Y + 0.06, Z);
+  const r = cam.s(0.075, Z);
+  const glow = cam.s(0.6, Z);
+  drawLightPool(ctx, wallPt[0], wallPt[1] - r, glow * 0.42, glow, rgb, 0.26);
+  ctx.strokeStyle = '#4a3418';
+  ctx.lineWidth = Math.max(1, cam.s(0.022, Z));
+  ctx.beginPath();
+  ctx.moveTo(wallPt[0], wallPt[1] + r);
+  ctx.quadraticCurveTo(wallPt[0], lamp[1] + r * 1.4, lamp[0], lamp[1] + r * 0.8);
+  ctx.stroke();
+  ctx.save();
+  ctx.shadowColor = `rgb(${rgb})`;
+  ctx.shadowBlur = Math.min(30, r * 2.4);
+  ctx.fillStyle = `rgba(${rgb}, 0.95)`;
+  ctx.beginPath();
+  ctx.arc(lamp[0], lamp[1], r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,235,0.85)';
+  ctx.beginPath();
+  ctx.arc(lamp[0] - r * 0.25, lamp[1] - r * 0.25, r * 0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#6a4c1c';
+  ctx.fillRect(lamp[0] - r * 0.7, lamp[1] + r * 0.85, r * 1.4, r * 0.35);
+}
+
+function drawPendantLamp3D(ctx, cam, X, Z, ceilY, shadeY, coneToY, rgb, shadeCol) {
+  const top = cam.p(X, ceilY, Z);
+  const sh = cam.p(X, shadeY, Z);
+  const r = cam.s(0.22, Z);
+  const hh = cam.s(0.16, Z);
+  drawLightCone(ctx, sh[0], sh[1] + hh, r * 1.8, coneToY, r * 7.5, rgb, 0.09);
+  ctx.strokeStyle = '#0b0b0b';
+  ctx.lineWidth = Math.max(1, cam.s(0.012, Z));
+  ctx.beginPath();
+  ctx.moveTo(top[0], top[1]);
+  ctx.lineTo(sh[0], sh[1]);
+  ctx.stroke();
+  const g = ctx.createLinearGradient(sh[0] - r, 0, sh[0] + r, 0);
+  g.addColorStop(0, '#0b1d10');
+  g.addColorStop(0.4, shadeCol);
+  g.addColorStop(1, '#08150b');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(sh[0] - r * 0.25, sh[1]);
+  ctx.lineTo(sh[0] + r * 0.25, sh[1]);
+  ctx.lineTo(sh[0] + r, sh[1] + hh);
+  ctx.lineTo(sh[0] - r, sh[1] + hh);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = `rgba(${rgb}, 0.95)`;
+  ctx.beginPath();
+  ctx.ellipse(sh[0], sh[1] + hh, r, Math.max(1, r * 0.22), 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.save();
+  ctx.shadowColor = `rgb(${rgb})`;
+  ctx.shadowBlur = Math.min(30, r * 1.6);
+  ctx.fillStyle = '#fff7dd';
+  ctx.beginPath();
+  ctx.arc(sh[0], sh[1] + hh * 0.95, r * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function applyNightVision(ctx) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'color';
+  ctx.fillStyle = 'rgb(70, 255, 120)';
+  ctx.fillRect(0, 0, ROOM_W, ROOM_H);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.fillStyle = 'rgba(8, 48, 20, 0.28)';
+  ctx.fillRect(0, 0, ROOM_W, ROOM_H);
+  ctx.restore();
+  for (let i = 0; i < 260; i++) {
+    ctx.fillStyle = `rgba(180, 255, 190, ${Math.random() * 0.08})`;
+    ctx.fillRect(Math.random() * ROOM_W, Math.random() * ROOM_H, 2, 2);
+  }
+  ctx.fillStyle = 'rgba(0, 20, 6, 0.18)';
+  for (let y = 0; y < ROOM_H; y += 3) ctx.fillRect(0, y, ROOM_W, 1);
+}
+
+function presetTag() {
+  return state.activePreset === 'max471' ? 'MAX471' : 'BALKAN';
+}
+
+// ============================================================================
+// SLIKARI TEKSTURA (POSTERI, NATPISI, TAPETE) - CRTAJU SE JEDNOM I KEŠIRAJU
+// ============================================================================
+function paintAgedPaper(g, w, h, base = '#e8dcc0') {
+  g.fillStyle = base;
+  g.fillRect(0, 0, w, h);
+  const vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.2, w / 2, h / 2, Math.max(w, h) * 0.75);
+  vg.addColorStop(0, 'rgba(255,255,255,0)');
+  vg.addColorStop(1, 'rgba(90,60,20,0.38)');
+  g.fillStyle = vg;
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 7; i++) {
+    g.fillStyle = 'rgba(120, 90, 40, 0.08)';
+    g.beginPath();
+    g.arc(prand(i) * w, prand(i + 9) * h, 5 + prand(i + 4) * 14, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
+function paintTapeStrip(g, x, y, len, ang) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(ang);
+  g.fillStyle = 'rgba(235, 228, 190, 0.75)';
+  g.fillRect(-len / 2, -len * 0.16, len, len * 0.32);
+  g.restore();
+}
+
+function paintPosterGeneric(g, w, h, spec) {
+  if (spec.paper) paintAgedPaper(g, w, h, spec.paper);
+  else {
+    g.fillStyle = spec.bg || '#111';
+    g.fillRect(0, 0, w, h);
+  }
+  if (spec.header) {
+    const hh = h * (spec.header.h || 0.16);
+    g.fillStyle = spec.header.bg;
+    g.fillRect(0, 0, w, hh);
+    g.fillStyle = spec.header.color || '#fff';
+    fillTextFit(g, spec.header.text, w / 2, hh / 2 + 1, w * 0.86, hh * 0.62);
+  }
+  (spec.lines || []).forEach((ln) => {
+    g.fillStyle = ln.c || '#222';
+    fillTextFit(g, ln.t, w / 2, h * ln.y, w * (ln.mw || 0.84), h * (ln.s || 0.07), ln.weight || 'bold');
+  });
+  if (spec.border) {
+    const bw = spec.borderW || Math.max(3, w * 0.03);
+    g.strokeStyle = spec.border;
+    g.lineWidth = bw;
+    g.strokeRect(bw / 2, bw / 2, w - bw, h - bw);
+  }
+  if (spec.tape) {
+    paintTapeStrip(g, w * 0.12, h * 0.03, w * 0.28, -0.5);
+    paintTapeStrip(g, w * 0.88, h * 0.03, w * 0.28, 0.5);
+  }
+}
+
+function paintKafanaWallpaper(g, w, h) {
+  g.fillStyle = '#3a1412';
+  g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 28) {
+    g.fillStyle = (x / 28) % 2 ? 'rgba(0,0,0,0.16)' : 'rgba(255,190,140,0.035)';
+    g.fillRect(x, 0, 14, h);
+  }
+  g.strokeStyle = 'rgba(212, 168, 92, 0.22)';
+  g.lineWidth = 1.3;
+  for (let row = 0, y = 14; y < h; y += 34, row++) {
+    for (let x = 14 + (row % 2) * 14; x < w; x += 28) {
+      g.beginPath();
+      g.moveTo(x, y - 9);
+      g.lineTo(x + 6, y);
+      g.lineTo(x, y + 9);
+      g.lineTo(x - 6, y);
+      g.closePath();
+      g.stroke();
+      g.fillStyle = 'rgba(212,168,92,0.2)';
+      g.beginPath();
+      g.arc(x, y, 1.6, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  const sh = g.createLinearGradient(0, 0, 0, h);
+  sh.addColorStop(0, 'rgba(0,0,0,0.45)');
+  sh.addColorStop(0.25, 'rgba(0,0,0,0)');
+  sh.addColorStop(1, 'rgba(0,0,0,0.25)');
+  g.fillStyle = sh;
+  g.fillRect(0, 0, w, h);
+}
+
+function paintBarShelf(g, w, h) {
+  g.fillStyle = '#1c110b';
+  g.fillRect(0, 0, w, h);
+  const mg = g.createLinearGradient(0, 0, w, h);
+  mg.addColorStop(0, '#2a2622');
+  mg.addColorStop(0.5, '#3c352d');
+  mg.addColorStop(1, '#1f1b18');
+  g.fillStyle = mg;
+  g.fillRect(14, 14, w - 28, h - 28);
+  g.fillStyle = '#d9b45a';
+  fillTextFit(g, 'DOMAĆA RAKIJA • PIVO • VINO', w / 2, h * 0.075, w - 50, 17);
+  const shelves = [h * 0.44, h * 0.71, h * 0.96];
+  const colors = ['#5a2a10', '#2f5d2a', '#9a7b2a', '#d8d2c4', '#6b1420', '#3a6b8a', '#c48a2a'];
+  shelves.forEach((sy, si) => {
+    let x = 22;
+    let k = si * 17;
+    while (x < w - 34) {
+      const bw = 14 + prand(k) * 10;
+      const bh = 48 + prand(k + 7) * 30;
+      const col = colors[Math.floor(prand(k + 3) * colors.length)];
+      g.fillStyle = col;
+      g.beginPath();
+      g.roundRect(x, sy - 6 - bh * 0.72, bw, bh * 0.72, 3);
+      g.fill();
+      g.fillRect(x + bw * 0.32, sy - 6 - bh, bw * 0.36, bh * 0.3);
+      g.fillStyle = 'rgba(255,255,255,0.2)';
+      g.fillRect(x + 2, sy - 6 - bh * 0.68, 2.5, bh * 0.6);
+      g.fillStyle = 'rgba(240,230,200,0.85)';
+      g.fillRect(x + 1, sy - 6 - bh * 0.45, bw - 2, bh * 0.16);
+      x += bw + 6 + prand(k + 11) * 6;
+      k++;
+    }
+    g.fillStyle = '#4a2c18';
+    g.fillRect(8, sy - 6, w - 16, 10);
+    g.fillStyle = '#2a170c';
+    g.fillRect(8, sy + 4, w - 16, 4);
+  });
+}
+
+function paintLegendPhotos(g, w, h) {
+  const frames = [
+    { x: 18, y: 34, w: 112, h: 140, cap: '1987.' },
+    { x: 158, y: 14, w: 124, h: 166, cap: 'GAZDA MILE' },
+    { x: 310, y: 42, w: 112, h: 132, cap: 'KUM I KUMA' }
+  ];
+  frames.forEach((f, i) => {
+    g.fillStyle = 'rgba(0,0,0,0.45)';
+    g.fillRect(f.x + 5, f.y + 6, f.w, f.h);
+    g.fillStyle = '#6b4a22';
+    g.fillRect(f.x, f.y, f.w, f.h);
+    g.fillStyle = '#c9a256';
+    g.fillRect(f.x + 4, f.y + 4, f.w - 8, f.h - 8);
+    g.fillStyle = '#6b4a22';
+    g.fillRect(f.x + 8, f.y + 8, f.w - 16, f.h - 16);
+    const px = f.x + 12;
+    const py = f.y + 12;
+    const pw = f.w - 24;
+    const ph = f.h - 42;
+    const sg = g.createLinearGradient(px, py, px, py + ph);
+    sg.addColorStop(0, '#b89c74');
+    sg.addColorStop(1, '#7a6040');
+    g.fillStyle = sg;
+    g.fillRect(px, py, pw, ph);
+    const people = i === 2 ? 2 : 1;
+    for (let pI = 0; pI < people; pI++) {
+      const cx = px + pw * (people === 1 ? 0.5 : 0.3 + pI * 0.4);
+      g.fillStyle = 'rgba(50,34,18,0.85)';
+      g.beginPath();
+      g.arc(cx, py + ph * 0.4, pw * (people === 1 ? 0.15 : 0.12), 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.ellipse(cx, py + ph, pw * (people === 1 ? 0.3 : 0.2), ph * 0.42, 0, Math.PI, 0);
+      g.fill();
+      if (i === 1) {
+        g.fillStyle = 'rgba(25,15,8,0.9)';
+        g.fillRect(cx - pw * 0.08, py + ph * 0.46, pw * 0.16, ph * 0.035);
+      }
+    }
+    g.fillStyle = '#e0c47a';
+    g.fillRect(f.x + 14, f.y + f.h - 26, f.w - 28, 15);
+    g.fillStyle = '#2a1a08';
+    fillTextFit(g, f.cap, f.x + f.w / 2, f.y + f.h - 18, f.w - 36, 11);
+  });
+}
+
+function paintMenuBoard(g, w, h) {
+  g.fillStyle = '#5a3a1e';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#7a5530';
+  g.fillRect(4, 4, w - 8, 6);
+  const cg = g.createLinearGradient(0, 0, w, h);
+  cg.addColorStop(0, '#1f2723');
+  cg.addColorStop(0.5, '#29332e');
+  cg.addColorStop(1, '#1a211d');
+  g.fillStyle = cg;
+  g.fillRect(16, 16, w - 32, h - 32);
+  g.fillStyle = 'rgba(255,255,255,0.05)';
+  g.beginPath();
+  g.ellipse(w * 0.3, h * 0.6, w * 0.22, h * 0.12, -0.3, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#efe9d6';
+  fillTextFit(g, '~ MENI ~', w / 2, h * 0.16, w * 0.6, h * 0.12);
+  const items = [['ĆEVAPI 10 kom', '8 €'], ['PLJESKAVICA', '7 €'], ['JANJETINA 1kg', '25 €'], ['ŠOPSKA SALATA', '4 €'], ['RAKIJA', '2 €']];
+  items.forEach((it, i) => {
+    const y = h * (0.33 + i * 0.13);
+    g.textAlign = 'left';
+    g.fillStyle = '#e8e2cc';
+    fillTextFit(g, it[0], w * 0.1, y, w * 0.56, h * 0.075);
+    g.textAlign = 'right';
+    g.fillStyle = '#f1c96a';
+    fillTextFit(g, it[1], w * 0.9, y, w * 0.18, h * 0.075);
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(232,226,204,0.4)';
+    for (let d = w * 0.68; d < w * 0.73; d += 6) g.fillRect(d, y + 2, 2, 2);
+  });
+}
+
+function paintLambPainting(g, w, h) {
+  g.fillStyle = 'rgba(0,0,0,0.45)';
+  g.fillRect(8, 9, w - 8, h - 8);
+  g.fillStyle = '#9a7428';
+  g.fillRect(0, 0, w - 8, h - 8);
+  g.fillStyle = '#5c4210';
+  g.fillRect(10, 10, w - 28, h - 28);
+  const iw = w - 40;
+  const ih = h - 70;
+  const bg = g.createRadialGradient(20 + iw / 2, 20 + ih * 0.8, 10, 20 + iw / 2, 20 + ih * 0.6, iw * 0.7);
+  bg.addColorStop(0, '#a8541a');
+  bg.addColorStop(1, '#1e0f08');
+  g.fillStyle = bg;
+  g.fillRect(16, 16, iw, ih);
+  g.fillStyle = '#ffb03a';
+  for (let i = 0; i < 9; i++) {
+    const fx = 30 + (i / 8) * (iw - 30);
+    g.beginPath();
+    g.moveTo(fx - 8, 16 + ih);
+    g.quadraticCurveTo(fx, 16 + ih - 26 - prand(i) * 20, fx + 8, 16 + ih);
+    g.fill();
+  }
+  g.strokeStyle = '#3a2a1a';
+  g.lineWidth = 4;
+  g.beginPath();
+  g.moveTo(14, 16 + ih * 0.5);
+  g.lineTo(16 + iw, 16 + ih * 0.5);
+  g.stroke();
+  g.fillStyle = '#7a4a24';
+  g.beginPath();
+  g.ellipse(16 + iw / 2, 16 + ih * 0.5, iw * 0.3, ih * 0.16, 0, 0, Math.PI * 2);
+  g.fill();
+  g.beginPath();
+  g.ellipse(16 + iw * 0.82, 16 + ih * 0.46, iw * 0.08, ih * 0.08, 0.3, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = 'rgba(255,220,160,0.25)';
+  g.beginPath();
+  g.ellipse(16 + iw * 0.45, 16 + ih * 0.44, iw * 0.18, ih * 0.05, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#e0c47a';
+  g.fillRect(w * 0.18, h - 46, w * 0.6, 20);
+  g.fillStyle = '#2a1a08';
+  fillTextFit(g, 'JANJETINA S RAŽNJA', w * 0.48, h - 36, w * 0.56, 13);
+}
+
+function paintFoamPanel(g, w, h) {
+  g.fillStyle = '#141119';
+  g.fillRect(0, 0, w, h);
+  const s = 25;
+  for (let y = 0, j = 0; y < h; y += s, j++) {
+    for (let x = 0, i = 0; x < w; x += s, i++) {
+      const vert = (i + j) % 2 === 0;
+      const gr = vert ? g.createLinearGradient(x, y, x + s, y) : g.createLinearGradient(x, y, x, y + s);
+      gr.addColorStop(0, '#2c2536');
+      gr.addColorStop(0.5, '#1a1622');
+      gr.addColorStop(1, '#0c0a10');
+      g.fillStyle = gr;
+      g.fillRect(x + 1, y + 1, s - 2, s - 2);
+    }
+  }
+}
+
+function paintOnAir(on) {
+  return (g, w, h) => {
+    g.fillStyle = '#0c0c0e';
+    g.beginPath();
+    g.roundRect(2, 2, w - 4, h - 4, 10);
+    g.fill();
+    g.strokeStyle = '#3a3a40';
+    g.lineWidth = 3;
+    g.stroke();
+    g.fillStyle = on ? '#ff3030' : '#4a0d0d';
+    if (on) {
+      g.shadowColor = '#ff2020';
+      g.shadowBlur = 18;
+    }
+    fillTextFit(g, 'ON AIR', w / 2, h / 2 + 2, w * 0.8, h * 0.6);
+    g.shadowBlur = 0;
+  };
+}
+
+function paintStudioPoster(preset) {
+  return (g, w, h) => {
+    paintPosterGeneric(g, w, h, {
+      bg: '#101a14',
+      header: { text: 'GREEN SCREEN', bg: '#1a8a3c', color: '#eaffea' },
+      lines: [
+        { t: 'STUDIO', c: '#9dffb5', y: 0.27, s: 0.09 },
+        { t: `★ ${preset} ★`, c: '#ffd36b', y: 0.4, s: 0.08 },
+        { t: 'LIVE SVAKU NOĆ', c: '#ffffff', y: 0.82, s: 0.06 },
+        { t: 'NE DIRAJ OPREMU!', c: '#ff6b6b', y: 0.91, s: 0.055 }
+      ],
+      border: '#2bd36a'
+    });
+    g.fillStyle = '#1fbf52';
+    g.fillRect(w * 0.22, h * 0.48, w * 0.56, h * 0.26);
+    g.fillStyle = '#0d0d0d';
+    g.beginPath();
+    g.arc(w * 0.5, h * 0.56, w * 0.07, 0, Math.PI * 2);
+    g.fill();
+    g.fillRect(w * 0.42, h * 0.62, w * 0.16, h * 0.1);
+  };
+}
+
+function paintStreamSchedule(g, w, h) {
+  paintPosterGeneric(g, w, h, {
+    paper: '#e9e2d0',
+    header: { text: 'RASPORED STREAMA', bg: '#5a1f7a', color: '#fff' },
+    lines: [
+      { t: 'PON - PET  20:00', c: '#2a1a3a', y: 0.3, s: 0.07 },
+      { t: 'SUBOTA  18:00', c: '#2a1a3a', y: 0.42, s: 0.07 },
+      { t: 'NEDJELJA  ???', c: '#aa1a1a', y: 0.54, s: 0.07 },
+      { t: 'NE OSTAJ SAM', c: '#444', y: 0.75, s: 0.055 },
+      { t: 'NAKON PONOĆI!', c: '#aa1a1a', y: 0.84, s: 0.06 }
+    ],
+    tape: true
+  });
+}
+
+function paintCoveSign(name) {
+  return (g, w, h) => {
+    paintAgedPaper(g, w, h, '#efe3c4');
+    g.strokeStyle = '#b3121e';
+    g.lineWidth = 8;
+    g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = '#b3121e';
+    fillTextFit(g, 'NE OMETAJ', w / 2, h * 0.27, w * 0.8, h * 0.2);
+    fillTextFit(g, 'SNIMANJE!', w / 2, h * 0.5, w * 0.8, h * 0.2);
+    g.strokeStyle = 'rgba(60,40,20,0.5)';
+    g.setLineDash([6, 5]);
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(w * 0.12, h * 0.66);
+    g.lineTo(w * 0.88, h * 0.66);
+    g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#3a2a1a';
+    fillTextFit(g, `[ ${String(name).toUpperCase()} SPAVA ]`, w / 2, h * 0.8, w * 0.8, h * 0.11);
+  };
+}
+
+function paintCelebratePoster(preset) {
+  return (g, w, h) => {
+    paintPosterGeneric(g, w, h, {
+      paper: '#e7dcc2',
+      header: { text: 'CELEBRATE!', bg: '#b30f12', color: '#fff' },
+      lines: [
+        { t: `★ ${preset} ★`, c: '#2a2a2a', y: 0.27, s: 0.08 },
+        { t: 'STREAMERS', c: '#2a2a2a', y: 0.36, s: 0.07 }
+      ],
+      tape: true
+    });
+    const cols = ['#c87d32', '#8844cc', '#e6b800'];
+    cols.forEach((c, i) => {
+      const cx = w * (0.25 + i * 0.25);
+      const cy = h * 0.58;
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(cx, cy, w * 0.09, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#111';
+      g.beginPath();
+      g.arc(cx - w * 0.03, cy - w * 0.01, w * 0.015, 0, Math.PI * 2);
+      g.arc(cx + w * 0.03, cy - w * 0.01, w * 0.015, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#111';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(cx, cy + w * 0.015, w * 0.04, 0.2, Math.PI - 0.2);
+      g.stroke();
+    });
+    g.fillStyle = '#ff8800';
+    g.fillRect(w * 0.1, h * 0.76, w * 0.8, h * 0.11);
+    g.fillStyle = '#fff';
+    fillTextFit(g, 'LIVE SVAKU NOĆ!', w / 2, h * 0.815, w * 0.74, h * 0.07);
+  };
+}
+
+function paintKidsDrawing(variant) {
+  return (g, w, h) => {
+    paintAgedPaper(g, w, h, '#fbf6e6');
+    g.lineCap = 'round';
+    if (variant === 0) {
+      g.fillStyle = '#d01f1f';
+      fillTextFit(g, 'NEMA STRUJE', w / 2, h * 0.2, w * 0.86, h * 0.17, 'bold', 'Comic Sans MS, Courier New');
+      g.strokeStyle = '#222';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(w * 0.5, h * 0.48, h * 0.1, 0, Math.PI * 2);
+      g.moveTo(w * 0.5, h * 0.58);
+      g.lineTo(w * 0.5, h * 0.78);
+      g.moveTo(w * 0.38, h * 0.66);
+      g.lineTo(w * 0.62, h * 0.66);
+      g.stroke();
+      g.fillStyle = '#ff0000';
+      g.beginPath();
+      g.arc(w * 0.47, h * 0.46, 2.5, 0, Math.PI * 2);
+      g.arc(w * 0.53, h * 0.46, 2.5, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#1a1a1a';
+      fillTextFit(g, 'POMOZI!', w / 2, h * 0.9, w * 0.7, h * 0.14, 'bold', 'Comic Sans MS, Courier New');
+    } else {
+      g.fillStyle = '#ffcc22';
+      g.beginPath();
+      g.arc(w * 0.84, h * 0.17, h * 0.1, 0, Math.PI * 2);
+      g.fill();
+      const cols = ['#c87d32', '#8844cc', '#e6b800', '#cc3333'];
+      cols.forEach((c, i) => {
+        const x = w * (0.16 + i * 0.22);
+        g.strokeStyle = c;
+        g.lineWidth = 3;
+        g.beginPath();
+        g.arc(x, h * 0.48, h * 0.08, 0, Math.PI * 2);
+        g.moveTo(x, h * 0.56);
+        g.lineTo(x, h * 0.74);
+        g.moveTo(x - 8, h * 0.64);
+        g.lineTo(x + 8, h * 0.64);
+        g.stroke();
+      });
+      g.fillStyle = '#2244aa';
+      fillTextFit(g, 'MOJI PRIJATELJI', w / 2, h * 0.9, w * 0.86, h * 0.13, 'bold', 'Comic Sans MS, Courier New');
+    }
+  };
+}
+
+function paintPlate(text, bg = '#d9d2bf', fg = '#1a1a1a') {
+  return (g, w, h) => {
+    g.fillStyle = bg;
+    g.beginPath();
+    g.roundRect(1, 1, w - 2, h - 2, 6);
+    g.fill();
+    g.strokeStyle = 'rgba(0,0,0,0.5)';
+    g.lineWidth = 2;
+    g.stroke();
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    [[7, 7], [w - 7, 7], [7, h - 7], [w - 7, h - 7]].forEach(([x, y]) => {
+      g.beginPath();
+      g.arc(x, y, 2.2, 0, Math.PI * 2);
+      g.fill();
+    });
+    g.fillStyle = fg;
+    fillTextFit(g, text, w / 2, h / 2 + 1, w * 0.8, h * 0.58);
+  };
+}
+
+function paintHazardBand(g, w, h) {
+  g.fillStyle = '#f2c200';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#141414';
+  for (let x = -h; x < w + h; x += h * 1.4) {
+    g.beginPath();
+    g.moveTo(x, h);
+    g.lineTo(x + h * 0.7, h);
+    g.lineTo(x + h * 1.4, 0);
+    g.lineTo(x + h * 0.7, 0);
+    g.closePath();
+    g.fill();
+  }
+  g.fillStyle = 'rgba(0,0,0,0.25)';
+  g.fillRect(0, h - 3, w, 3);
+}
+
+function paintHazardVertical(g, w, h) {
+  g.fillStyle = '#f2c200';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#141414';
+  for (let y = -w; y < h + w; y += w * 1.4) {
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(0, y + w * 0.7);
+    g.lineTo(w, y + w * 1.4);
+    g.lineTo(w, y + w * 0.7);
+    g.closePath();
+    g.fill();
+  }
+}
+
+function paintPaziPoster(g, w, h) {
+  paintPosterGeneric(g, w, h, {
+    paper: '#eedcb8',
+    lines: [
+      { t: 'PAZI!', c: '#b0121a', y: 0.16, s: 0.15 },
+      { t: 'LIJEVA VRATA', c: '#1a1a1a', y: 0.42, s: 0.075 },
+      { t: 'UREDA SU', c: '#1a1a1a', y: 0.52, s: 0.075 },
+      { t: 'ODMAH TU!', c: '#1a1a1a', y: 0.62, s: 0.075 }
+    ],
+    tape: true
+  });
+  g.fillStyle = '#b0121a';
+  g.beginPath();
+  g.moveTo(w * 0.25, h * 0.78);
+  g.lineTo(w * 0.62, h * 0.78);
+  g.lineTo(w * 0.62, h * 0.72);
+  g.lineTo(w * 0.78, h * 0.82);
+  g.lineTo(w * 0.62, h * 0.92);
+  g.lineTo(w * 0.62, h * 0.86);
+  g.lineTo(w * 0.25, h * 0.86);
+  g.closePath();
+  g.fill();
+}
+
+function paintGoldenPoster(g, w, h) {
+  g.fillStyle = '#0a0800';
+  g.fillRect(0, 0, w, h);
+  const gf = getCharById('golden') || { id: 'golden', color: '#d4af37', hatColor: '#111' };
+  drawCharacterPortrait(g, gf, w / 2, h * 0.42, w * 0.3, true);
+  g.strokeStyle = '#d4af37';
+  g.lineWidth = 7;
+  g.strokeRect(4, 4, w - 8, h - 8);
+  g.fillStyle = '#ff2222';
+  fillTextFit(g, "IT'S ME", w / 2, h * 0.87, w * 0.8, h * 0.11);
+}
+
+function paint380V(g, w, h) {
+  const mg = g.createLinearGradient(0, 0, w, 0);
+  mg.addColorStop(0, '#3a4350');
+  mg.addColorStop(0.5, '#4b5563');
+  mg.addColorStop(1, '#333b47');
+  g.fillStyle = mg;
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#f2c200';
+  g.lineWidth = 6;
+  g.strokeRect(5, 5, w - 10, h - 10);
+  g.fillStyle = '#f2c200';
+  fillTextFit(g, '⚡ 380V ⚡', w / 2, h * 0.16, w * 0.8, h * 0.11);
+  g.beginPath();
+  g.moveTo(w / 2, h * 0.3);
+  g.lineTo(w * 0.78, h * 0.68);
+  g.lineTo(w * 0.22, h * 0.68);
+  g.closePath();
+  g.fill();
+  g.fillStyle = '#111';
+  fillTextFit(g, '!', w / 2, h * 0.55, w * 0.2, h * 0.24);
+  g.fillStyle = '#ffd84a';
+  fillTextFit(g, 'OPASNO PO ŽIVOT', w / 2, h * 0.8, w * 0.84, h * 0.08);
+  g.fillStyle = '#1a1e24';
+  g.beginPath();
+  g.arc(w * 0.82, h * 0.92, 4, 0, Math.PI * 2);
+  g.fill();
+}
+
+function paintPlayButton(gold) {
+  return (g, w, h) => {
+    g.fillStyle = 'rgba(0,0,0,0.45)';
+    g.fillRect(6, 7, w - 6, h - 6);
+    const fg = g.createLinearGradient(0, 0, w, h);
+    if (gold) {
+      fg.addColorStop(0, '#f6dc7a');
+      fg.addColorStop(0.5, '#b8902a');
+      fg.addColorStop(1, '#f0d06a');
+    } else {
+      fg.addColorStop(0, '#f4f4f4');
+      fg.addColorStop(0.5, '#9a9ea6');
+      fg.addColorStop(1, '#e6e6e6');
+    }
+    g.fillStyle = fg;
+    g.fillRect(0, 0, w - 6, h - 6);
+    g.fillStyle = '#060606';
+    g.fillRect(12, 12, w - 30, h - 30);
+    const bw = (w - 30) * 0.66;
+    const bh = bw * 0.7;
+    const bx = 12 + (w - 30 - bw) / 2;
+    const by = 12 + (h - 30) * 0.32 - bh / 2;
+    g.fillStyle = fg;
+    g.beginPath();
+    g.roundRect(bx, by, bw, bh, bh * 0.25);
+    g.fill();
+    g.fillStyle = '#060606';
+    g.beginPath();
+    g.moveTo(bx + bw * 0.4, by + bh * 0.28);
+    g.lineTo(bx + bw * 0.66, by + bh * 0.5);
+    g.lineTo(bx + bw * 0.4, by + bh * 0.72);
+    g.closePath();
+    g.fill();
+    g.fillStyle = gold ? '#f0d06a' : '#e6e6e6';
+    fillTextFit(g, gold ? '1 000 000' : '100 000', w / 2 - 3, h * 0.66, w * 0.7, h * 0.09);
+    fillTextFit(g, 'PRETPLATNIKA', w / 2 - 3, h * 0.77, w * 0.7, h * 0.06);
+  };
+}
+
+function paintCorkboard(g, w, h) {
+  g.fillStyle = '#6b4a2a';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#b0844f';
+  g.fillRect(10, 10, w - 20, h - 20);
+  for (let i = 0; i < 400; i++) {
+    g.fillStyle = prand(i) > 0.5 ? 'rgba(80,50,20,0.25)' : 'rgba(230,190,130,0.2)';
+    g.fillRect(10 + prand(i + 1) * (w - 20), 10 + prand(i + 2) * (h - 20), 2, 2);
+  }
+  const notes = [
+    { x: 0.2, y: 0.3, c: '#f6ef8a', r: -0.08, t: ['SMJENA', '00 - 06'] },
+    { x: 0.5, y: 0.28, c: '#f7f7f7', r: 0.05, t: ['NE OTVARAJ', 'KUHINJU!'] },
+    { x: 0.8, y: 0.34, c: '#9fe0f2', r: 0.1, t: ['PLAĆA', 'U PETAK'] },
+    { x: 0.32, y: 0.72, c: '#f2a8c8', r: 0.06, t: ['GDJE JE', 'TRAKA?'] },
+    { x: 0.68, y: 0.72, c: '#f6ef8a', r: -0.07, t: ['ZOVI', 'GAZDU'] }
+  ];
+  notes.forEach((n, i) => {
+    g.save();
+    g.translate(w * n.x, h * n.y);
+    g.rotate(n.r);
+    const nw = w * 0.24;
+    const nh = h * 0.3;
+    g.fillStyle = 'rgba(0,0,0,0.3)';
+    g.fillRect(-nw / 2 + 3, -nh / 2 + 4, nw, nh);
+    g.fillStyle = n.c;
+    g.fillRect(-nw / 2, -nh / 2, nw, nh);
+    g.fillStyle = '#222';
+    fillTextFit(g, n.t[0], 0, -nh * 0.12, nw * 0.86, nh * 0.22);
+    g.fillStyle = i === 1 ? '#b0121a' : '#222';
+    fillTextFit(g, n.t[1], 0, nh * 0.18, nw * 0.86, nh * 0.22);
+    g.fillStyle = '#d02020';
+    g.beginPath();
+    g.arc(0, -nh / 2 + 5, 4, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  });
+}
+
+function paintKitchenSign(g, w, h) {
+  g.fillStyle = 'rgba(0,0,0,0.4)';
+  g.fillRect(6, 7, w - 6, h - 6);
+  const wg = g.createLinearGradient(0, 0, 0, h);
+  wg.addColorStop(0, '#7a4a22');
+  wg.addColorStop(1, '#4a2a12');
+  g.fillStyle = wg;
+  g.fillRect(0, 0, w - 6, h - 6);
+  g.strokeStyle = '#2a170a';
+  g.lineWidth = 4;
+  g.strokeRect(4, 4, w - 14, h - 14);
+  g.fillStyle = '#ffe9b0';
+  fillTextFit(g, 'ĆEVABDŽINICA', (w - 6) / 2, h * 0.38, w * 0.86, h * 0.36);
+  g.fillStyle = '#ffcf6a';
+  fillTextFit(g, '"KOD MILETA"', (w - 6) / 2, h * 0.72, w * 0.6, h * 0.22);
+}
+
+function paintKnifeStrip(g, w, h) {
+  g.fillStyle = '#1a1a1a';
+  g.fillRect(0, 0, w, h * 0.22);
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const x = w * (0.08 + (i / (n - 1)) * 0.84);
+    const len = h * (0.6 + prand(i) * 0.3);
+    g.fillStyle = '#3a2a1a';
+    g.fillRect(x - 4, h * 0.02, 8, h * 0.26);
+    const bg = g.createLinearGradient(x - 6, 0, x + 6, 0);
+    bg.addColorStop(0, '#9aa0a8');
+    bg.addColorStop(0.5, '#e8ecf0');
+    bg.addColorStop(1, '#7a8088');
+    g.fillStyle = bg;
+    g.beginPath();
+    g.moveTo(x - 5, h * 0.28);
+    g.lineTo(x + 6, h * 0.28);
+    g.lineTo(x + 6, h * 0.28 + len * 0.85);
+    g.lineTo(x - 5, h * 0.28 + len);
+    g.closePath();
+    g.fill();
+  }
+}
+
+function paintSpeakerFront(g, w, h) {
+  g.fillStyle = '#0d0d0f';
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#2a2a30';
+  g.lineWidth = 4;
+  g.strokeRect(2, 2, w - 4, h - 4);
+  const cone = (cx, cy, r) => {
+    const cg = g.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+    cg.addColorStop(0, '#3a3a40');
+    cg.addColorStop(0.35, '#151518');
+    cg.addColorStop(0.85, '#232328');
+    cg.addColorStop(1, '#0a0a0b');
+    g.fillStyle = cg;
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#3c3c44';
+    g.lineWidth = 3;
+    g.stroke();
+  };
+  cone(w / 2, h * 0.16, w * 0.18);
+  cone(w / 2, h * 0.45, w * 0.36);
+  cone(w / 2, h * 0.78, w * 0.36);
+  g.fillStyle = '#c9a43a';
+  fillTextFit(g, 'BALKAN AUDIO', w / 2, h * 0.96, w * 0.8, h * 0.035);
+}
+
+function paintBackstagePoster(g, w, h) {
+  paintPosterGeneric(g, w, h, {
+    bg: '#141414',
+    header: { text: 'BACKSTAGE', bg: '#f2c200', color: '#111' },
+    lines: [
+      { t: '⚠', c: '#f2c200', y: 0.42, s: 0.22 },
+      { t: 'SAMO OSOBLJE', c: '#ffffff', y: 0.68, s: 0.08 },
+      { t: 'ULAZ ZABRANJEN', c: '#ff5555', y: 0.8, s: 0.07 }
+    ],
+    border: '#f2c200'
+  });
+}
+
+function paintStallGraffiti(text, seed) {
+  return (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const cols = ['rgba(255,255,255,0.65)', 'rgba(255,60,60,0.7)', 'rgba(90,200,255,0.65)'];
+    g.save();
+    g.translate(w / 2, h * 0.45);
+    g.rotate((prand(seed) - 0.5) * 0.35);
+    g.fillStyle = cols[seed % cols.length];
+    fillTextFit(g, text, 0, 0, w * 0.86, h * 0.5, 'bold', 'Comic Sans MS, Courier New');
+    g.restore();
+    g.strokeStyle = 'rgba(255,255,255,0.4)';
+    g.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      const x = w * 0.15 + i * 9;
+      g.beginPath();
+      g.moveTo(x, h * 0.78);
+      g.lineTo(x, h * 0.95);
+      g.stroke();
+    }
+    g.beginPath();
+    g.moveTo(w * 0.12, h * 0.95);
+    g.lineTo(w * 0.15 + 30, h * 0.78);
+    g.stroke();
+    g.strokeStyle = 'rgba(255,90,140,0.55)';
+    g.beginPath();
+    const hx = w * 0.8;
+    const hy = h * 0.85;
+    g.moveTo(hx, hy + 8);
+    g.bezierCurveTo(hx - 14, hy - 2, hx - 6, hy - 12, hx, hy - 3);
+    g.bezierCurveTo(hx + 6, hy - 12, hx + 14, hy - 2, hx, hy + 8);
+    g.stroke();
+  };
+}
+
+function paintWcMirror(g, w, h) {
+  g.fillStyle = '#8c9a94';
+  g.fillRect(0, 0, w, h);
+  const mg = g.createLinearGradient(0, 0, w, h);
+  mg.addColorStop(0, '#3f5a50');
+  mg.addColorStop(0.45, '#2a3d36');
+  mg.addColorStop(1, '#1a2622');
+  g.fillStyle = mg;
+  g.fillRect(8, 8, w - 16, h - 16);
+  g.fillStyle = 'rgba(220,255,240,0.08)';
+  for (let i = 0; i < 3; i++) {
+    g.beginPath();
+    g.moveTo(w * (0.1 + i * 0.3), 8);
+    g.lineTo(w * (0.18 + i * 0.3), 8);
+    g.lineTo(w * (0.05 + i * 0.3), h - 8);
+    g.lineTo(w * (-0.03 + i * 0.3), h - 8);
+    g.closePath();
+    g.fill();
+  }
+  const crack = (cx, cy, n, len) => {
+    g.strokeStyle = 'rgba(210, 255, 240, 0.7)';
+    g.lineWidth = 1.6;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + prand(i + cx) * 0.4;
+      let x = cx;
+      let y = cy;
+      g.beginPath();
+      g.moveTo(x, y);
+      for (let s = 0; s < 4; s++) {
+        x += Math.cos(a + (prand(i * 4 + s) - 0.5) * 0.6) * len * 0.28;
+        y += Math.sin(a + (prand(i * 4 + s + 2) - 0.5) * 0.6) * len * 0.28;
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    g.lineWidth = 1;
+    g.beginPath();
+    g.arc(cx, cy, len * 0.18, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.arc(cx, cy, len * 0.36, 0.4, 2.6);
+    g.stroke();
+  };
+  crack(w * 0.3, h * 0.42, 9, h * 0.75);
+  crack(w * 0.78, h * 0.6, 5, h * 0.35);
+  g.save();
+  g.translate(w * 0.62, h * 0.24);
+  g.rotate(0.06);
+  g.fillStyle = '#f6ef8a';
+  g.fillRect(-28, -18, 56, 36);
+  g.fillStyle = '#222';
+  fillTextFit(g, 'OPERI', 0, -6, 50, 11);
+  fillTextFit(g, 'RUKE!', 0, 8, 50, 11);
+  g.restore();
+}
+
+// ============================================================================
+// NAMJEŠTAJ I REKVIZITI U 3D
+// ============================================================================
+let ginghamTexCanvas = null;
+function ginghamPattern(ctx, sx, sy, ox, oy) {
+  if (!ginghamTexCanvas) {
+    ginghamTexCanvas = getRoomTex('gingham', 32, 32, (g) => {
+      g.fillStyle = '#f3ece2';
+      g.fillRect(0, 0, 32, 32);
+      g.fillStyle = 'rgba(176, 22, 34, 0.55)';
+      g.fillRect(0, 0, 16, 32);
+      g.fillRect(0, 0, 32, 16);
+    });
+  }
+  const pat = ctx.createPattern(ginghamTexCanvas, 'repeat');
+  if (pat && pat.setTransform && typeof DOMMatrix !== 'undefined') {
+    pat.setTransform(new DOMMatrix([sx, 0, 0, sy, ox, oy]));
+  }
+  return pat || '#e8d8d0';
+}
+
+function drawBentwoodChair3D(ctx, cam, X, Z, yF) {
+  const seatY = yF + 0.46;
+  const lw = Math.max(1.2, cam.s(0.032, Z));
+  const wood = '#3b2416';
+  ctx.save();
+  ctx.lineCap = 'round';
+  [[-0.17, -0.15], [0.17, -0.15], [-0.17, 0.15], [0.17, 0.15]].forEach(([dx, dz]) => {
+    line3D(ctx, cam, [X + dx, seatY, Z + dz], [X + dx * 1.15, yF, Z + dz * 1.15], wood, lw);
+  });
+  const seat = projDisc(cam, X, seatY, Z, 0.2);
+  ctx.fillStyle = '#4a2c1a';
+  ctx.beginPath();
+  ctx.ellipse(seat.cx, seat.cy, seat.rx, seat.ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#1e120a';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  const bz = Z + 0.17;
+  const pL0 = cam.p(X - 0.15, seatY, bz);
+  const pL1 = cam.p(X - 0.15, seatY + 0.5, bz);
+  const pR0 = cam.p(X + 0.15, seatY, bz);
+  const pR1 = cam.p(X + 0.15, seatY + 0.5, bz);
+  const arcTop = cam.p(X, seatY + 0.64, bz);
+  ctx.strokeStyle = wood;
+  ctx.lineWidth = lw * 1.15;
+  ctx.beginPath();
+  ctx.moveTo(pL0[0], pL0[1]);
+  ctx.lineTo(pL1[0], pL1[1]);
+  ctx.quadraticCurveTo(pL1[0], arcTop[1], arcTop[0], arcTop[1]);
+  ctx.quadraticCurveTo(pR1[0], arcTop[1], pR1[0], pR1[1]);
+  ctx.lineTo(pR0[0], pR0[1]);
+  ctx.stroke();
+  const midY = cam.p(X, seatY + 0.26, bz)[1];
+  const innerTop = cam.p(X, seatY + 0.44, bz)[1];
+  ctx.lineWidth = lw * 0.7;
+  ctx.beginPath();
+  ctx.moveTo(pL1[0] + (pR1[0] - pL1[0]) * 0.15, midY);
+  ctx.quadraticCurveTo(arcTop[0], innerTop, pR1[0] - (pR1[0] - pL1[0]) * 0.15, midY);
+  ctx.stroke();
+  ctx.strokeStyle = '#7a4c2c';
+  ctx.lineWidth = Math.max(0.6, lw * 0.3);
+  ctx.beginPath();
+  ctx.moveTo(pL1[0], pL1[1]);
+  ctx.quadraticCurveTo(pL1[0], arcTop[1], arcTop[0], arcTop[1]);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTableItem3D(ctx, cam, X, Y, Z, type, seed) {
+  const k = cam.s(1, Z);
+  const b = cam.p(X, Y, Z);
+  const bx = b[0];
+  const by = b[1];
+  ctx.save();
+  if (type === 'bottle') {
+    const w = 0.07 * k;
+    const hB = 0.19 * k;
+    const hN = 0.1 * k;
+    const g = ctx.createLinearGradient(bx - w / 2, 0, bx + w / 2, 0);
+    g.addColorStop(0, '#0b2410');
+    g.addColorStop(0.35, '#4a9a52');
+    g.addColorStop(1, '#09190c');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(bx - w / 2, by);
+    ctx.lineTo(bx - w / 2, by - hB);
+    ctx.quadraticCurveTo(bx - w / 2, by - hB - w * 0.6, bx - w * 0.18, by - hB - w * 0.9);
+    ctx.lineTo(bx - w * 0.18, by - hB - hN);
+    ctx.lineTo(bx + w * 0.18, by - hB - hN);
+    ctx.lineTo(bx + w * 0.18, by - hB - w * 0.9);
+    ctx.quadraticCurveTo(bx + w / 2, by - hB - w * 0.6, bx + w / 2, by - hB);
+    ctx.lineTo(bx + w / 2, by);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = '#e9dcb6';
+    ctx.fillRect(bx - w / 2, by - hB * 0.74, w, hB * 0.4);
+    ctx.fillStyle = '#b3121e';
+    ctx.fillRect(bx - w / 2, by - hB * 0.62, w, hB * 0.13);
+    ctx.fillStyle = '#c9a43a';
+    ctx.fillRect(bx - w * 0.2, by - hB - hN - w * 0.15, w * 0.4, w * 0.18);
+  } else if (type === 'candle') {
+    const w = 0.08 * k;
+    const hh = 0.09 * k;
+    const flick = 0.85 + 0.15 * Math.sin(Date.now() * 0.02 + seed * 3);
+    drawLightPool(ctx, bx, by - hh, 0.32 * k, 0.22 * k, '255,170,60', 0.32 * flick);
+    ctx.fillStyle = 'rgba(160, 24, 24, 0.82)';
+    ctx.beginPath();
+    ctx.roundRect(bx - w / 2, by - hh, w, hh, Math.max(1, w * 0.2));
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.fillRect(bx - w * 0.35, by - hh * 0.9, Math.max(1, w * 0.15), hh * 0.75);
+    ctx.save();
+    ctx.shadowColor = '#ffb030';
+    ctx.shadowBlur = Math.min(18, w * 1.5);
+    ctx.fillStyle = '#ffd860';
+    ctx.beginPath();
+    ctx.ellipse(bx, by - hh - w * 0.32 * flick, w * 0.16, w * 0.34 * flick, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else if (type === 'plate') {
+    const pd = projDisc(cam, X, Y + 0.005, Z, 0.12);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath();
+    ctx.ellipse(pd.cx + 1, pd.cy + 1.5, pd.rx, pd.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f4f1ea';
+    ctx.beginPath();
+    ctx.ellipse(pd.cx, pd.cy, pd.rx, pd.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#c9c4b8';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(pd.cx, pd.cy, pd.rx * 0.72, pd.ry * 0.72, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    if (pd.rx > 8) {
+      ctx.strokeStyle = '#5a2d12';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(1.5, pd.ry * 0.28);
+      for (let i = 0; i < 5; i++) {
+        const ox = (i - 2) * pd.rx * 0.18;
+        ctx.beginPath();
+        ctx.moveTo(pd.cx + ox - pd.rx * 0.05, pd.cy - pd.ry * 0.35);
+        ctx.lineTo(pd.cx + ox + pd.rx * 0.05, pd.cy + pd.ry * 0.3);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#f8f4e0';
+      for (let i = 0; i < 4; i++) ctx.fillRect(pd.cx + pd.rx * (0.35 + prand(i + seed) * 0.15), pd.cy - pd.ry * 0.3 + i * pd.ry * 0.15, 2, 1.5);
+    }
+  } else if (type === 'glass') {
+    const w = 0.065 * k;
+    const hh = 0.13 * k;
+    const g = ctx.createLinearGradient(0, by - hh, 0, by);
+    g.addColorStop(0, '#f6f0d8');
+    g.addColorStop(0.18, '#f6f0d8');
+    g.addColorStop(0.2, '#e8a838');
+    g.addColorStop(1, '#a8651a');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(bx - w / 2, by - hh);
+    ctx.lineTo(bx + w / 2, by - hh);
+    ctx.lineTo(bx + w * 0.38, by);
+    ctx.lineTo(bx - w * 0.38, by);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.fillRect(bx - w * 0.32, by - hh * 0.8, Math.max(1, w * 0.12), hh * 0.7);
+  }
+  ctx.restore();
+}
+
+function drawKafanaTable3D(ctx, cam, X, Z, yF, seed) {
+  const r = 0.5;
+  const yTop = yF + 0.78;
+  const yHem = yF + 0.3;
+  const k = cam.s(1, Z);
+
+  const sh = projDisc(cam, X, yF, Z, r * 1.3);
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(sh.cx, sh.cy, sh.rx, sh.ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawBentwoodChair3D(ctx, cam, X - 0.36, Z + 0.56, yF);
+  drawBentwoodChair3D(ctx, cam, X + 0.36, Z + 0.56, yF);
+
+  const foot = projDisc(cam, X, yF + 0.01, Z, 0.26);
+  ctx.fillStyle = '#100e0e';
+  ctx.beginPath();
+  ctx.ellipse(foot.cx, foot.cy, foot.rx, foot.ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  drawCylinder3D(ctx, cam, X, Z, 0.045, yF, yHem + 0.05, ['#0b0909', '#3a3330'], null);
+
+  const top = projDisc(cam, X, yTop, Z, r * 1.02);
+  const hem = projDisc(cam, X, yHem, Z, r * 1.07);
+  const t = Date.now() * 0.0012;
+  const sScale = cam.s(0.11, Z) / 16;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(top.cx - top.rx, top.cy);
+  const N = 30;
+  for (let i = 0; i <= N; i++) {
+    const a = Math.PI - (i / N) * Math.PI;
+    const wave = Math.sin(i * 1.9 + seed * 3) * hem.ry * 0.14 + Math.sin(i * 0.7 + t + seed) * hem.ry * 0.04;
+    ctx.lineTo(hem.cx + Math.cos(a) * hem.rx, hem.cy + Math.sin(a) * hem.ry + wave);
+  }
+  ctx.lineTo(top.cx + top.rx, top.cy);
+  ctx.ellipse(top.cx, top.cy, top.rx, top.ry, 0, 0, Math.PI, false);
+  ctx.closePath();
+  ctx.fillStyle = ginghamPattern(ctx, sScale, sScale, top.cx, top.cy);
+  ctx.fill();
+  const shade = ctx.createLinearGradient(hem.cx - hem.rx, 0, hem.cx + hem.rx, 0);
+  shade.addColorStop(0, 'rgba(0,0,0,0.66)');
+  shade.addColorStop(0.3, 'rgba(0,0,0,0.1)');
+  shade.addColorStop(0.55, 'rgba(255,236,210,0.06)');
+  shade.addColorStop(1, 'rgba(0,0,0,0.72)');
+  ctx.fillStyle = shade;
+  ctx.fill();
+  const vshade = ctx.createLinearGradient(0, top.cy, 0, hem.cy + hem.ry);
+  vshade.addColorStop(0, 'rgba(0,0,0,0.45)');
+  vshade.addColorStop(0.25, 'rgba(0,0,0,0)');
+  vshade.addColorStop(1, 'rgba(0,0,0,0.3)');
+  ctx.fillStyle = vshade;
+  ctx.fill();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = Math.max(1, k * 0.02);
+  for (let i = 1; i < 10; i++) {
+    const a = Math.PI - (i / 10) * Math.PI;
+    const xs = top.cx + Math.cos(a) * top.rx;
+    const xb = hem.cx + Math.cos(a) * hem.rx * 1.02;
+    ctx.beginPath();
+    ctx.moveTo(xs, top.cy + Math.sin(a) * top.ry);
+    ctx.quadraticCurveTo((xs + xb) / 2, (top.cy + hem.cy) / 2 + top.ry * 0.6, xb, hem.cy + Math.sin(a) * hem.ry);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(top.cx, top.cy, top.rx, top.ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = ginghamPattern(ctx, sScale, sScale * (top.ry / top.rx), top.cx, top.cy);
+  ctx.fill();
+  const hl = ctx.createRadialGradient(top.cx - top.rx * 0.2, top.cy - top.ry * 0.3, 2, top.cx, top.cy, top.rx);
+  hl.addColorStop(0, 'rgba(255, 236, 200, 0.24)');
+  hl.addColorStop(1, 'rgba(0,0,0,0.28)');
+  ctx.fillStyle = hl;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(60, 10, 14, 0.6)';
+  ctx.lineWidth = Math.max(1, k * 0.012);
+  ctx.stroke();
+  ctx.restore();
+
+  const items = [
+    { dx: 0.17, dz: 0.13, type: 'bottle' },
+    { dx: -0.1, dz: 0.1, type: 'candle' },
+    { dx: -0.28, dz: -0.04, type: 'glass' },
+    { dx: 0.04, dz: -0.17, type: 'plate' }
+  ].sort((a, b) => b.dz - a.dz);
+  items.forEach((it, i) => drawTableItem3D(ctx, cam, X + it.dx, yTop, Z + it.dz, it.type, seed + i));
+}
+
+// ============================================================================
+// 2. CAM 1B: SALA KAFANE SA STOLOVIMA (PRAVA 3D PERSPEKTIVA)
+// ============================================================================
+function drawDiningHallCAM1B(ctx) {
+  const cam = makeRoomCam(450, 235, 520);
+  const L = 4.2;
+  const R = 4.2;
+  const h = 2.3;
+  const c = 0.9;
+  const zn = 1.0;
+  const zb = 11;
+  const yF = -h;
+  const now = Date.now();
+
+  ctx.save();
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#1a110d', ceilFar: '#0b0706',
+    floorNear: '#1c1011', floorFar: '#0d0809',
+    wallNear: '#2c1815', wallFar: '#110a09',
+    back: '#170e0c'
   });
 
+  drawTiledFloor3D(ctx, cam, -L, R, zn, zb, yF, 0.7, '#5c1b21', '#171011', null);
+
+  const wallpaper = getRoomTex('kafana_wallpaper', 1000, 230, paintKafanaWallpaper);
+  drawWallDecal(ctx, cam, wallpaper, [-L, zn], [-L, zb], yF + 1.05, c);
+  drawWallDecal(ctx, cam, wallpaper, [R, zb], [R, zn], yF + 1.05, c);
+  drawWallDecal(ctx, cam, wallpaper, [-L, zb], [R, zb], yF + 1.05, c);
+  drawWainscot3D(ctx, cam, -L, zn, zb, yF, 1.05, '#2e190e', '#6a4422', 0.85, 'rgba(0,0,0,0.5)');
+  drawWainscot3D(ctx, cam, R, zn, zb, yF, 1.05, '#2e190e', '#6a4422', 0.85, 'rgba(0,0,0,0.5)');
+  fillPoly3D(ctx, cam, [[-L, yF, zb], [R, yF, zb], [R, yF + 1.05, zb], [-L, yF + 1.05, zb]], '#2a170d');
+  fillPoly3D(ctx, cam, [[-L, yF + 1.02, zb], [R, yF + 1.02, zb], [R, yF + 1.1, zb], [-L, yF + 1.1, zb]], '#6a4422');
+
+  // Lučni prolaz prema bini (CAM 1A) sa zastorima
+  const archL = cam.p(-0.95, yF, zb);
+  const archR = cam.p(0.95, yF + 1.55, zb);
+  const ax0 = archL[0];
+  const ax1 = archR[0];
+  const ayB = archL[1];
+  const aySpring = archR[1];
+  const ar = (ax1 - ax0) / 2;
+  const acx = (ax0 + ax1) / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(ax0, ayB);
+  ctx.lineTo(ax0, aySpring);
+  ctx.arc(acx, aySpring, ar, Math.PI, 0);
+  ctx.lineTo(ax1, ayB);
+  ctx.closePath();
+  const ag = ctx.createLinearGradient(0, aySpring - ar, 0, ayB);
+  ag.addColorStop(0, '#120406');
+  ag.addColorStop(0.6, '#3a0c10');
+  ag.addColorStop(1, '#5a1a12');
+  ctx.fillStyle = ag;
+  ctx.fill();
+  ctx.clip();
+  for (let i = 0; i < 6; i++) {
+    const fx = ax0 + (ax1 - ax0) * (i / 5);
+    ctx.fillStyle = i % 2 ? 'rgba(120,10,20,0.45)' : 'rgba(60,4,10,0.45)';
+    ctx.fillRect(fx - ar * 0.15, aySpring - ar, ar * 0.3, ayB - aySpring + ar);
+  }
+  drawLightPool(ctx, acx, ayB - 4, ar * 1.2, ar * 0.25, '255,160,60', 0.35);
+  ctx.restore();
+  ctx.strokeStyle = '#b8902a';
+  ctx.lineWidth = Math.max(2, ar * 0.06);
+  ctx.beginPath();
+  ctx.moveTo(ax0, ayB);
+  ctx.lineTo(ax0, aySpring);
+  ctx.arc(acx, aySpring, ar, Math.PI, 0);
+  ctx.lineTo(ax1, ayB);
+  ctx.stroke();
+
+  // Neonski natpis iznad luka
+  const neon = frontRect(cam, -1.5, 0.22, 1.5, 0.78, zb);
+  const neonOn = Math.sin(now * 0.004) > -0.92;
+  ctx.save();
+  ctx.fillStyle = '#0b0606';
+  ctx.fillRect(neon.x, neon.y, neon.w, neon.h);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = neonOn ? '#ff4d6a' : '#4a1520';
+  if (neonOn) {
+    ctx.shadowColor = '#ff2a50';
+    ctx.shadowBlur = 14;
+  }
+  fillTextFit(ctx, `★ KAFANA ${presetTag()} ★`, neon.x + neon.w / 2, neon.y + neon.h / 2 + 1, neon.w * 0.9, neon.h * 0.7);
+  ctx.restore();
+
+  // Šank s policom pića (lijevo) i uokvirene fotografije (desno) na stražnjem zidu
+  drawWallDecal(ctx, cam, getRoomTex('kafana_bar_shelf', 440, 300, paintBarShelf), [-3.95, zb], [-1.35, zb], yF + 1.15, yF + 2.85);
+  drawWallDecal(ctx, cam, getRoomTex('kafana_photos', 440, 200, paintLegendPhotos), [1.35, zb], [3.95, zb], yF + 1.35, yF + 2.5);
+  drawBox3D(ctx, cam, -4.1, -1.6, yF, yF + 1.08, 10.25, zb, { front: '#3a2212', top: '#5a3a1e', side: '#2a180c', edge: 'rgba(0,0,0,0.6)' });
+  fillPoly3D(ctx, cam, [[-4.1, yF + 0.9, 10.24], [-1.6, yF + 0.9, 10.24], [-1.6, yF + 0.94, 10.24], [-4.1, yF + 0.94, 10.24]], '#c9a43a');
+  [-3.4, -2.9, -2.4].forEach((tx) => {
+    line3D(ctx, cam, [tx, yF + 1.08, 10.6], [tx, yF + 1.36, 10.6], '#c9c9c9', 2);
+    line3D(ctx, cam, [tx, yF + 1.36, 10.6], [tx + 0.08, yF + 1.36, 10.6], '#c9c9c9', 2);
+  });
+
+  // Meni ploča (lijevi zid) i slika janjetine (desni zid) - u pravoj perspektivi
+  drawWallDecal(ctx, cam, getRoomTex('kafana_menu', 360, 260, paintMenuBoard), [-L, 3.4], [-L, 4.9], yF + 1.3, yF + 2.35);
+  drawWallDecal(ctx, cam, getRoomTex('kafana_lamb', 300, 230, paintLambPainting), [R, 5.1], [R, 3.6], yF + 1.35, yF + 2.25);
+
+  // Stropne drvene grede
+  [9.6, 7.8, 6.0, 4.2, 2.4].forEach((z) => {
+    drawBox3D(ctx, cam, -L, R, c - 0.2, c, z - 0.13, z + 0.13, { front: '#2a170c', bottom: '#1d1008', edge: 'rgba(0,0,0,0.5)' });
+  });
+
+  // Zidne lampe
+  [9.4, 6.0, 2.6].forEach((z) => {
+    drawWallSconce3D(ctx, cam, -L, -0.35, z, -1, '255,170,80');
+    drawWallSconce3D(ctx, cam, R, -0.35, z, 1, '255,170,80');
+  });
+
+  // Stolovi (posloženi od dalekih prema bližim) + svjetlo s visećih lampi
+  const tables = [
+    { X: -3.3, Z: 8.6 }, { X: 3.3, Z: 8.6 }, { X: -1.3, Z: 8.8 }, { X: 1.3, Z: 8.8 },
+    { X: -2.6, Z: 5.5 }, { X: 2.6, Z: 5.5 }, { X: -1.95, Z: 2.75 }, { X: 1.95, Z: 2.75 }
+  ];
+  tables.forEach((t) => {
+    const d = projDisc(cam, t.X, yF, t.Z, 1.05);
+    drawLightPool(ctx, d.cx, d.cy, d.rx, d.ry, '255,200,120', 0.2);
+  });
+  tables
+    .map((t, i) => ({ ...t, seed: i + 1 }))
+    .sort((a, b) => b.Z - a.Z)
+    .forEach((t) => drawKafanaTable3D(ctx, cam, t.X, t.Z, yF, t.seed));
+  tables
+    .slice()
+    .sort((a, b) => b.Z - a.Z)
+    .forEach((t) => {
+      const coneY = cam.p(t.X, yF + 0.78, t.Z)[1];
+      drawPendantLamp3D(ctx, cam, t.X, t.Z, c, 0.12, coneY, '255,214,140', '#1e4a2a');
+    });
+
+  ctx.fillStyle = 'rgba(255, 120, 40, 0.035)';
+  ctx.fillRect(0, 0, ROOM_W, ROOM_H);
+  drawRoomVignette(ctx, 0.6);
   ctx.restore();
 }
 
-// 3. CAM 2B: LIJEVI KUT PRED UREDOM (WEST CORNER)
-function drawWestCornerCAM2B(ctx) {
-  const W = 900, H = 720;
-  const vx = 660, vy = 270;
-
+// ============================================================================
+// 1C: GREEN SCREEN KUTAK (FOXY TIP) - STUDIO S PODIJEM I ZAVJESAMA
+// ============================================================================
+function drawCurtainHalf3D(ctx, cam, x0, x1, Z, yB, yT, isLeft, st, wind) {
+  const a = cam.p(x0, yT, Z);
+  const b = cam.p(x1, yB, Z);
+  const sx0 = a[0];
+  const sx1 = b[0];
+  const sTop = a[1];
+  const sBot = b[1];
+  const w = sx1 - sx0;
+  if (w < 2) return;
+  const gathered = st >= 2;
+  const folds = gathered ? 10 : 7;
+  const innerX = isLeft ? sx1 : sx0;
+  const outerX = isLeft ? sx0 : sx1;
+  const dir = isLeft ? -1 : 1;
+  const tieY = sTop + (sBot - sTop) * 0.58;
   ctx.save();
-  ctx.fillStyle = '#060709';
-  ctx.fillRect(0, 0, W, H);
-
-  // Lijevi zid (glavni armirani beton pred uredom)
-  const wallGrad = ctx.createLinearGradient(0, 0, vx, 0);
-  wallGrad.addColorStop(0, '#1a1f26');
-  wallGrad.addColorStop(1, '#0e1115');
-  ctx.fillStyle = wallGrad;
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(vx, 150);
-  ctx.lineTo(vx, 390);
-  ctx.lineTo(0, H);
+  ctx.moveTo(outerX, sTop);
+  ctx.lineTo(innerX, sTop);
+  if (gathered) {
+    const pinch = Math.abs(w) * 0.42;
+    ctx.quadraticCurveTo(innerX, tieY - (sBot - sTop) * 0.25, innerX + dir * pinch + wind * 22 * -dir, tieY);
+    ctx.quadraticCurveTo(innerX + dir * pinch * 0.2, tieY + (sBot - sTop) * 0.25, innerX + wind * 34, sBot);
+  } else {
+    ctx.quadraticCurveTo(innerX + wind * 10, (sTop + sBot) / 2, innerX + wind * 26, sBot);
+  }
+  const N = 16;
+  for (let i = 1; i <= N; i++) {
+    const tx = innerX + (outerX - innerX) * (i / N);
+    ctx.lineTo(tx, sBot + Math.sin(i * 1.7) * 3);
+  }
+  ctx.lineTo(outerX, sTop);
   ctx.closePath();
+  const g = ctx.createLinearGradient(sx0, 0, sx1, 0);
+  for (let i = 0; i <= folds * 2; i++) {
+    g.addColorStop(i / (folds * 2), i % 2 === 0 ? '#360c4a' : '#7a2a9a');
+  }
+  ctx.fillStyle = g;
   ctx.fill();
-
-  // Sigurnosne žuto-crne dijagonalne pruge upozorenja
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(0, 360);
-  ctx.lineTo(vx, 310);
-  ctx.lineTo(vx, 360);
-  ctx.lineTo(0, 420);
-  ctx.closePath();
-  ctx.clip();
-  for (let x = -50; x < vx + 50; x += 32) {
-    ctx.fillStyle = (x / 32) % 2 === 0 ? '#ffcc00' : '#111';
+  const vg = ctx.createLinearGradient(0, sTop, 0, sBot);
+  vg.addColorStop(0, 'rgba(0,0,0,0.42)');
+  vg.addColorStop(0.3, 'rgba(255,200,255,0.05)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = vg;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(20,0,30,0.75)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+  if (gathered) {
+    const pinch = Math.abs(w) * 0.42;
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = Math.max(2, Math.abs(w) * 0.03);
     ctx.beginPath();
-    ctx.moveTo(x, 280);
-    ctx.lineTo(x + 28, 280);
-    ctx.lineTo(x - 20, 450);
-    ctx.lineTo(x - 48, 450);
-    ctx.closePath();
+    ctx.moveTo(outerX, tieY);
+    ctx.quadraticCurveTo((outerX + innerX + dir * pinch) / 2, tieY + 8, innerX + dir * pinch, tieY);
+    ctx.stroke();
+  }
+}
+
+function drawStudioEasel3D(ctx, cam, X, Z, yF, st, name) {
+  if (st <= 2) {
+    const lw = Math.max(1.5, cam.s(0.03, Z));
+    line3D(ctx, cam, [X - 0.32, yF, Z - 0.1], [X - 0.12, yF + 1.25, Z], '#5a3a1e', lw);
+    line3D(ctx, cam, [X + 0.32, yF, Z - 0.1], [X + 0.12, yF + 1.25, Z], '#5a3a1e', lw);
+    line3D(ctx, cam, [X, yF, Z + 0.35], [X, yF + 1.2, Z + 0.02], '#3a2412', lw);
+    const tex = getRoomTex(`cove_sign_${name}`, 300, 210, paintCoveSign(name));
+    const r = frontRect(cam, X - 0.36, yF + 0.62, X + 0.36, yF + 1.12, Z - 0.03);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.fillRect(r.x + 3, r.y + 4, r.w, r.h);
+    ctx.drawImage(tex, r.x, r.y, r.w, r.h);
+    line3D(ctx, cam, [X - 0.38, yF + 0.6, Z - 0.03], [X + 0.38, yF + 0.6, Z - 0.03], '#5a3a1e', lw * 1.4);
+  } else {
+    fillPoly3D(ctx, cam, [[X - 0.45, yF + 0.01, Z - 0.3], [X + 0.3, yF + 0.01, Z - 0.5], [X + 0.42, yF + 0.01, Z + 0.05], [X - 0.33, yF + 0.01, Z + 0.25]], '#e8dcc0', '#b3121e', 3);
+    const lw = Math.max(1.5, cam.s(0.03, Z));
+    line3D(ctx, cam, [X - 0.6, yF + 0.02, Z + 0.4], [X + 0.5, yF + 0.02, Z + 0.7], '#5a3a1e', lw);
+    line3D(ctx, cam, [X + 0.5, yF + 0.02, Z + 0.1], [X + 0.9, yF + 0.02, Z + 0.9], '#5a3a1e', lw);
+  }
+}
+
+function drawRingLight3D(ctx, cam, X, Z, yF) {
+  const lw = Math.max(1.2, cam.s(0.025, Z));
+  [[-0.25, -0.15], [0.25, -0.15], [0, 0.28]].forEach(([dx, dz]) => {
+    line3D(ctx, cam, [X, yF + 0.45, Z], [X + dx, yF, Z + dz], '#1a1a1e', lw);
+  });
+  line3D(ctx, cam, [X, yF + 0.45, Z], [X, yF + 1.45, Z], '#2a2a30', lw * 1.2);
+  const c = cam.p(X, yF + 1.65, Z);
+  const r = cam.s(0.27, Z);
+  ctx.save();
+  ctx.shadowColor = '#f4f7ff';
+  ctx.shadowBlur = Math.min(30, r);
+  ctx.strokeStyle = '#f4f7ff';
+  ctx.lineWidth = Math.max(2, cam.s(0.05, Z));
+  ctx.beginPath();
+  ctx.ellipse(c[0], c[1], r * 0.6, r, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+  const d = projDisc(cam, X + 0.4, yF, Z + 0.8, 1.0);
+  drawLightPool(ctx, d.cx, d.cy, d.rx, d.ry, '235,240,255', 0.18);
+}
+
+function drawCameraTripod3D(ctx, cam, X, Z, yF, now) {
+  const lw = Math.max(1.2, cam.s(0.025, Z));
+  [[-0.25, -0.18], [0.25, -0.18], [0, 0.3]].forEach(([dx, dz]) => {
+    line3D(ctx, cam, [X, yF + 1.25, Z], [X + dx, yF, Z + dz], '#151518', lw);
+  });
+  drawBox3D(ctx, cam, X - 0.13, X + 0.13, yF + 1.27, yF + 1.45, Z - 0.05, Z + 0.22, { front: '#1c1c20', top: '#2c2c32', side: '#111114', edge: '#050506' });
+  const lens = cam.p(X, yF + 1.36, Z - 0.05);
+  ctx.fillStyle = '#0a0a0c';
+  ctx.beginPath();
+  ctx.arc(lens[0], lens[1], cam.s(0.065, Z), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(120,160,255,0.35)';
+  ctx.beginPath();
+  ctx.arc(lens[0] - 1, lens[1] - 1, cam.s(0.03, Z), 0, Math.PI * 2);
+  ctx.fill();
+  if (Math.floor(now / 600) % 2 === 0) {
+    const led = cam.p(X + 0.09, yF + 1.42, Z - 0.051);
+    ctx.fillStyle = '#ff2222';
+    ctx.beginPath();
+    ctx.arc(led[0], led[1], Math.max(1.5, cam.s(0.015, Z)), 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.restore();
+}
 
-  // Desni hodnik koji bježi iza ugla
-  ctx.fillStyle = '#090b0e';
-  ctx.beginPath();
-  ctx.moveTo(vx, 150);
-  ctx.lineTo(W, 80);
-  ctx.lineTo(W, 490);
-  ctx.lineTo(vx, 390);
-  ctx.closePath();
-  ctx.fill();
-
-  // Karirani pod s mrljama i kablovima
-  const floorPoly = new Path2D();
-  floorPoly.moveTo(0, H);
-  floorPoly.lineTo(0, 420);
-  floorPoly.lineTo(vx, 390);
-  floorPoly.lineTo(W, 490);
-  floorPoly.lineTo(W, H);
-  floorPoly.closePath();
-
+function drawSoftbox3D(ctx, cam, X, Z, yBase, side) {
+  const lw = Math.max(1.2, cam.s(0.022, Z));
+  line3D(ctx, cam, [X, yBase, Z], [X, yBase + 1.55, Z], '#1c1c20', lw);
+  line3D(ctx, cam, [X - 0.2, yBase, Z - 0.15], [X, yBase + 0.3, Z], '#1c1c20', lw);
+  line3D(ctx, cam, [X + 0.2, yBase, Z - 0.15], [X, yBase + 0.3, Z], '#1c1c20', lw);
+  const tilt = side * 0.18;
+  const pts = [[X - 0.28, yBase + 1.4, Z + tilt], [X + 0.28, yBase + 1.4, Z - tilt], [X + 0.28, yBase + 1.9, Z - tilt], [X - 0.28, yBase + 1.9, Z + tilt]];
+  fillPoly3D(ctx, cam, pts, '#111114', '#2a2a30', 1);
+  const inner = pts.map((p) => [X + (p[0] - X) * 0.85, yBase + 1.65 + (p[1] - yBase - 1.65) * 0.82, p[2] - 0.01]);
   ctx.save();
-  ctx.clip(floorPoly);
-  ctx.fillStyle = '#111418';
-  ctx.fillRect(0, 390, W, H - 390);
-  // Rešetka pločica
-  ctx.strokeStyle = '#1d232c';
-  ctx.lineWidth = 2;
-  for (let x = 0; x < W; x += 70) {
-    ctx.beginPath();
-    ctx.moveTo(x, 390); ctx.lineTo(x * 1.6 - 150, H); ctx.stroke();
-  }
-  for (let y = 390; y < H; y += 45) {
-    ctx.beginPath();
-    ctx.moveTo(0, y); ctx.lineTo(W, y * 0.95 + 30); ctx.stroke();
-  }
-  ctx.restore();
-
-  // Prednji lijevi otvor vrata ureda (okvir se vidi na kameri)
-  ctx.fillStyle = '#2d333d';
-  ctx.fillRect(0, 80, 85, H - 80);
-  ctx.strokeStyle = '#12151a';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(0, 80, 85, H - 80);
-
-  // Plakat na zidu CAM 2B (FNaF 1 Golden Freddy trigger)
-  if (state.goldenFreddy && state.goldenFreddy.posterActive) {
-    ctx.save();
-    ctx.fillStyle = '#0a0800';
-    ctx.fillRect(175, 185, 105, 135);
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(175, 185, 105, 135);
-
-    const gfChar = getCharById('golden') || { color: '#d4af37', hatColor: '#111' };
-    drawCharacterPortrait(ctx, gfChar, 227, 245, 36, true);
-
-    ctx.fillStyle = '#ff2222';
-    ctx.font = 'bold 12px Courier New';
-    ctx.textAlign = 'center';
-    ctx.fillText("IT'S ME", 227, 305);
-    ctx.restore();
-  } else {
-    // Normalni plakat upozorenja
-    ctx.fillStyle = '#eeddbb';
-    ctx.fillRect(180, 190, 95, 125);
-    ctx.fillStyle = '#990000';
-    ctx.font = 'bold 11px Courier New';
-    ctx.textAlign = 'center';
-    ctx.fillText('PAZI!', 227, 215);
-    ctx.fillStyle = '#111';
-    ctx.font = '8px Courier New';
-    ctx.fillText('LIJEVA VRATA', 227, 238);
-    ctx.fillText('UREDA SU', 227, 252);
-    ctx.fillText('ODMAH TU!', 227, 266);
-  }
-
-  // Viseća žarulja u kavezu koja treperi
-  const bulbFlicker = Math.sin(Date.now() * 0.015) > -0.2;
-  ctx.strokeStyle = '#000';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(420, 0); ctx.lineTo(420, 130);
-  ctx.stroke();
-
-  ctx.fillStyle = bulbFlicker ? '#ffaa33' : '#443322';
-  ctx.shadowColor = bulbFlicker ? '#ff9900' : 'transparent';
-  ctx.shadowBlur = bulbFlicker ? 24 : 0;
-  ctx.beginPath();
-  ctx.arc(420, 135, 11, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-
+  ctx.shadowColor = '#fff6e6';
+  ctx.shadowBlur = 20;
+  fillPoly3D(ctx, cam, inner, '#f6f1e6');
   ctx.restore();
 }
 
-// 4. CAM 3: ŠPAJZA S GAJBAMA PIVA (SUPPLY CLOSET)
-function drawSupplyClosetCAM3(ctx) {
-  const W = 900, H = 720;
-  const vx = 450, vy = 310;
+function drawGreenScreenCAM1C(ctx, omcoChar, omcoEnt) {
+  const cam = makeRoomCam(450, 250, 520);
+  const L = 3.2;
+  const R = 3.2;
+  const h = 2.3;
+  const c = 0.6;
+  const zn = 1.0;
+  const zb = 7.6;
+  const yF = -h;
+  const st = omcoEnt.stage || 0;
+  const now = Date.now();
+  const name = (omcoChar && omcoChar.name) || 'OMCO';
+  const pY = yF + 0.35;
 
   ctx.save();
-  ctx.fillStyle = '#050708';
-  ctx.fillRect(0, 0, W, H);
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#0f0c14', ceilFar: '#07060a',
+    floorNear: '#1f140f', floorFar: '#0d0907',
+    wallNear: '#1d1726', wallFar: '#0d0a12',
+    back: '#110d17'
+  });
+  drawCeilingGrid3D(ctx, cam, -L, R, zn, zb, c, 0.8, 'rgba(0,0,0,0.45)');
+  drawPlankFloor3D(ctx, cam, -L, R, zn, zb, yF, 0.24, '#2b1b12', '#22150e');
 
-  // Stražnji zid uske špajze
-  ctx.fillStyle = '#0e1216';
-  ctx.fillRect(340, 160, 220, 240);
+  // Akustične spužve na zidovima uz podij
+  const foam = getRoomTex('foam_panel', 600, 220, paintFoamPanel);
+  drawWallDecal(ctx, cam, foam, [-L, 4.4], [-L, zb], yF + 0.6, c - 0.1);
+  drawWallDecal(ctx, cam, foam, [R, zb], [R, 4.4], yF + 0.6, c - 0.1);
+  drawWainscot3D(ctx, cam, -L, zn, zb, yF, 0.6, '#16111c', '#3a2c48', 0.9, 'rgba(0,0,0,0.4)');
+  drawWainscot3D(ctx, cam, R, zn, zb, yF, 0.6, '#16111c', '#3a2c48', 0.9, 'rgba(0,0,0,0.4)');
 
-  // Cijev sa stropa i kapljica vode
-  ctx.strokeStyle = '#4a3319';
-  ctx.lineWidth = 7;
-  ctx.beginPath();
-  ctx.moveTo(340, 200); ctx.lineTo(560, 200);
-  ctx.stroke();
-
-  const dropTime = (Date.now() * 0.4) % 220;
-  ctx.fillStyle = '#77ccee';
-  ctx.beginPath();
-  ctx.arc(450, 205 + dropTime, 3.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Betonski pod s rešetkom odvoda
-  const floorPoly = new Path2D();
-  floorPoly.moveTo(340, 400);
-  floorPoly.lineTo(560, 400);
-  floorPoly.lineTo(W, H);
-  floorPoly.lineTo(0, H);
-  floorPoly.closePath();
-
-  ctx.save();
-  ctx.clip(floorPoly);
-  ctx.fillStyle = '#181d22';
-  ctx.fillRect(0, 400, W, H - 400);
-  // Rešetka odvoda
-  ctx.fillStyle = '#080a0c';
-  ctx.beginPath();
-  ctx.ellipse(450, 560, 48, 20, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#333';
-  ctx.lineWidth = 2;
-  for (let l = 415; l <= 485; l += 8) {
-    ctx.beginPath();
-    ctx.moveTo(l, 545); ctx.lineTo(l, 575); ctx.stroke();
+  // Posteri i ON AIR znak u perspektivi
+  drawWallDecal(ctx, cam, getRoomTex('stream_schedule', 220, 300, paintStreamSchedule), [-L, 2.0], [-L, 2.85], yF + 1.15, yF + 2.25);
+  const onAir = Math.floor(now / 700) % 2 === 0;
+  drawWallDecal(ctx, cam, getRoomTex(onAir ? 'onair_on' : 'onair_off', 260, 90, paintOnAir(onAir)), [-L, 3.85], [-L, 4.6], yF + 2.18, yF + 2.48);
+  if (onAir) {
+    const oc = cam.p(-L, yF + 2.33, 4.22);
+    drawLightPool(ctx, oc[0], oc[1], cam.s(0.5, 4.22) * 0.5, cam.s(0.5, 4.22), '255,40,40', 0.25);
   }
-  ctx.restore();
+  drawWallDecal(ctx, cam, getRoomTex(`studio_poster_${presetTag()}`, 240, 320, paintStudioPoster(presetTag())), [R, 3.1], [R, 2.2], yF + 1.1, yF + 2.25);
 
-  // Čelične police s gajbama piva i teglama ajvara s obje strane
-  const drawShelvingUnit = (isLeft) => {
-    const rx = isLeft ? 0 : 620;
-    const rw = 280;
-
-    // Stupovi police
-    ctx.fillStyle = '#222830';
-    ctx.fillRect(isLeft ? 260 : 620, 60, 16, H);
-    ctx.fillRect(isLeft ? 50 : 850, 30, 20, H);
-
-    // Vodoravne police
-    [240, 360, 480, 600].forEach((sy, idx) => {
-      ctx.fillStyle = '#2d3540';
-      ctx.fillRect(rx, sy, rw, 14);
-
-      // Gajbe piva na polici
-      const crateColors = ['#e6b800', '#228833', '#cc2222', '#e6b800'];
-      const crateNames  = ['OŽUJSKO', 'KARLOV', 'JELEN', 'OŽUJSKO'];
-      for (let c = 0; c < 2; c++) {
-        const cx = isLeft ? (60 + c * 95) : (640 + c * 95);
-        ctx.fillStyle = crateColors[(idx + c) % 4];
-        ctx.fillRect(cx, sy - 52, 85, 52);
-        ctx.strokeStyle = '#111';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(cx, sy - 52, 85, 52);
-
-        // Grlići boca
-        ctx.fillStyle = '#3a2211';
-        for (let b = 0; b < 4; b++) {
-          ctx.fillRect(cx + 8 + b * 19, sy - 64, 9, 14);
-        }
-
-        // Natpis na gajbi
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 9px Courier New';
-        ctx.textAlign = 'center';
-        ctx.fillText(crateNames[(idx + c) % 4], cx + 42, sy - 24);
-      }
-
-      // Tegle ajvara i kiselih krastavaca na gornjoj polici
-      if (idx === 0) {
-        for (let j = 0; j < 3; j++) {
-          const jx = isLeft ? (80 + j * 50) : (660 + j * 50);
-          ctx.fillStyle = j % 2 === 0 ? '#b32400' : '#2b5e28'; // Ajvar ili krastavci
-          ctx.fillRect(jx, sy - 34, 28, 34);
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(jx + 4, sy - 24, 20, 14); // Bijela naljepnica
-          ctx.fillStyle = '#eee';
-          ctx.fillRect(jx + 2, sy - 40, 24, 7);  // Poklopac
-        }
-      }
-    });
-  };
-  drawShelvingUnit(true);
-  drawShelvingUnit(false);
-
-  // Viseća žarulja koja se lagano njiše u prostoru
-  const swingX = Math.sin(Date.now() * 0.002) * 12;
-  ctx.strokeStyle = '#000';
+  // Podij
+  drawBox3D(ctx, cam, -2.5, 2.5, yF, pY, 4.5, zb, { front: '#1a1420', top: '#2a2130', edge: '#0a070d' });
+  const ledA = cam.p(-2.5, pY, 4.5);
+  const ledB = cam.p(2.5, pY, 4.5);
+  ctx.save();
+  ctx.strokeStyle = '#c05cff';
+  ctx.shadowColor = '#b040ff';
+  ctx.shadowBlur = 12;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(450, 0);
-  ctx.lineTo(450 + swingX, 220);
+  ctx.moveTo(ledA[0], ledA[1]);
+  ctx.lineTo(ledB[0], ledB[1]);
+  ctx.stroke();
+  ctx.restore();
+
+  // Zeleno platno na okviru
+  const gs = frontRect(cam, -2.15, pY, 2.15, 0.3, 7.35);
+  const gg = ctx.createLinearGradient(gs.x, 0, gs.x + gs.w, 0);
+  gg.addColorStop(0, '#0f5c26');
+  gg.addColorStop(0.5, '#1e9a44');
+  gg.addColorStop(1, '#0f5c26');
+  ctx.fillStyle = gg;
+  ctx.fillRect(gs.x, gs.y, gs.w, gs.h);
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 7; i++) {
+    const wx = gs.x + gs.w * (0.1 + i * 0.13);
+    ctx.beginPath();
+    ctx.moveTo(wx, gs.y);
+    ctx.quadraticCurveTo(wx + 10, gs.y + gs.h * 0.5, wx - 4, gs.y + gs.h);
+    ctx.stroke();
+  }
+  drawLightPool(ctx, gs.x + gs.w * 0.3, gs.y + gs.h * 0.4, gs.w * 0.3, gs.h * 0.4, '220,255,220', 0.12);
+  drawLightPool(ctx, gs.x + gs.w * 0.72, gs.y + gs.h * 0.45, gs.w * 0.28, gs.h * 0.4, '220,255,220', 0.1);
+  [-2.2, 2.2].forEach((sx) => line3D(ctx, cam, [sx, pY, 7.32], [sx, 0.38, 7.32], '#2a2a30', 3));
+  line3D(ctx, cam, [-2.25, 0.36, 7.32], [2.25, 0.36, 7.32], '#2a2a30', 3);
+
+  drawSoftbox3D(ctx, cam, -2.05, 6.7, pY, 1);
+  drawSoftbox3D(ctx, cam, 2.05, 6.7, pY, -1);
+
+  // Gaming stolica na podiju
+  drawBox3D(ctx, cam, -1.85, -1.3, pY + 0.42, pY + 0.52, 6.0, 6.5, { front: '#1a1a1e', top: '#26262c', edge: '#0a0a0c' });
+  const chairBack = frontRect(cam, -1.82, pY + 0.5, -1.33, pY + 1.35, 6.5);
+  ctx.fillStyle = '#18181c';
+  ctx.beginPath();
+  ctx.roundRect(chairBack.x, chairBack.y, chairBack.w, chairBack.h, chairBack.w * 0.25);
+  ctx.fill();
+  ctx.fillStyle = '#c03030';
+  ctx.fillRect(chairBack.x + chairBack.w * 0.42, chairBack.y + chairBack.h * 0.08, chairBack.w * 0.16, chairBack.h * 0.84);
+  line3D(ctx, cam, [-1.57, pY, 6.25], [-1.57, pY + 0.42, 6.25], '#0d0d0f', 3);
+
+  // Omčo iza zavjese (faza 1 viri, faza 2 izlazi)
+  if (st === 1) {
+    const gp = cam.p(0.15, pY, 5.5);
+    drawFullBodyAnimatronic(ctx, omcoChar, gp[0], gp[1], cam.s(1.85, 5.5), 'stage', 0.85);
+  } else if (st === 2) {
+    const gp = cam.p(0, pY, 4.95);
+    drawFullBodyAnimatronic(ctx, omcoChar, gp[0], gp[1], cam.s(1.9, 4.95), 'stage', 1.0);
+  }
+
+  // Zavjese (ljubičasti baršun)
+  const gaps = [0, 0.6, 2.7, 3.3];
+  const gap = gaps[Math.min(3, Math.max(0, st))];
+  const wind = st === 3 ? Math.sin(now / 65) : 0;
+  const halfW = 2.55 - gap / 2;
+  drawCurtainHalf3D(ctx, cam, -2.55, -2.55 + halfW, 4.62, pY, 0.45, true, st, wind);
+  drawCurtainHalf3D(ctx, cam, 2.55 - halfW, 2.55, 4.62, pY, 0.45, false, st, wind);
+  line3D(ctx, cam, [-2.75, 0.47, 4.62], [2.75, 0.47, 4.62], '#8a7a5a', 4);
+
+  // Natpis na stalku, ring light i kamera
+  drawStudioEasel3D(ctx, cam, 1.25, 3.7, yF, st, name);
+  drawRingLight3D(ctx, cam, -2.25, 3.4, yF);
+  drawCameraTripod3D(ctx, cam, 2.15, 3.0, yF, now);
+
+  // Kablovi po podu
+  ctx.strokeStyle = '#08080a';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  const k0 = cam.p(-2.25, yF, 3.4);
+  const k1 = cam.p(-1.0, yF, 4.4);
+  ctx.moveTo(k0[0], k0[1]);
+  ctx.bezierCurveTo(k0[0] + 60, k0[1] + 30, k1[0] - 40, k1[1] + 20, k1[0], k1[1]);
+  ctx.stroke();
+  const k2 = cam.p(2.15, yF, 3.0);
+  const k3 = cam.p(1.0, yF, 4.4);
+  ctx.beginPath();
+  ctx.moveTo(k2[0], k2[1]);
+  ctx.bezierCurveTo(k2[0] - 50, k2[1] + 40, k3[0] + 50, k3[1] + 10, k3[0], k3[1]);
   ctx.stroke();
 
-  // Svjetleća žarulja
-  ctx.fillStyle = '#ffcc44';
-  ctx.shadowColor = '#ffaa00';
-  ctx.shadowBlur = 35;
-  ctx.beginPath();
-  ctx.arc(450 + swingX, 225, 12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
+  if (st === 3) {
+    const flash = 0.08 + 0.1 * Math.abs(Math.sin(now / 90));
+    ctx.fillStyle = `rgba(255, 20, 20, ${flash})`;
+    ctx.fillRect(0, 0, ROOM_W, ROOM_H);
+  }
+  drawRoomVignette(ctx, 0.62);
 
-  // Stožac svjetla po podu
-  const lightCone = ctx.createRadialGradient(450 + swingX, 560, 20, 450 + swingX, 560, 220);
-  lightCone.addColorStop(0, 'rgba(255, 210, 100, 0.35)');
-  lightCone.addColorStop(1, 'transparent');
-  ctx.fillStyle = lightCone;
-  ctx.beginPath();
-  ctx.ellipse(450 + swingX, 560, 220, 75, 0, 0, Math.PI * 2);
-  ctx.fill();
-
+  const NAME = String(name).toUpperCase();
+  if (st === 0) drawCamCaption(ctx, '● CAM 1C // GREEN SCREEN KUTAK - ZAVJESA ZATVORENA', '#33ff55');
+  else if (st === 1) drawCamCaption(ctx, `⚠️ ZAVJESA RAZMAKNUTA - ${NAME} VIRI!`, '#ffaa00');
+  else if (st === 2) drawCamCaption(ctx, '🚨 SPREMAN ZA SPRINT! PAZI NA CAM 2A! 🚨', '#ff2222');
+  else drawCamCaption(ctx, `🏃💨 ${NAME} JE POBJEGAO! ZATVORI LIJEVA VRATA!`, '#ff2222');
   ctx.restore();
 }
 
-// 5. CAM 4A: DESNI HODNIK (EAST HALLWAY)
-function drawEastHallwayCAM4A(ctx) {
-  const W = 900, H = 720;
-  const vx = 450, vy = 270;
-
-  ctx.save();
-  ctx.fillStyle = '#060709';
-  ctx.fillRect(0, 0, W, H);
-
-  // Stražnji zid s dvokrilnim vratima za kuhinju
-  ctx.fillStyle = '#0f1318';
-  ctx.fillRect(360, 180, 180, 180);
-
-  ctx.fillStyle = '#1c242e';
-  ctx.fillRect(380, 215, 65, 145);
-  ctx.fillRect(455, 215, 65, 145);
-  ctx.strokeStyle = '#333f4d';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(380, 215, 65, 145);
-  ctx.strokeRect(455, 215, 65, 145);
-  // Prozorčići na vratima
-  ctx.fillStyle = '#ffaa33';
-  ctx.fillRect(400, 240, 25, 38);
-  ctx.fillRect(475, 240, 25, 38);
-
-  // Lijevi zid (ventilacija i instalacije)
-  const leftGrad = ctx.createLinearGradient(0, 0, 360, 0);
-  leftGrad.addColorStop(0, '#151921');
-  leftGrad.addColorStop(1, '#0c0f14');
-  ctx.fillStyle = leftGrad;
+// ============================================================================
+// ZAJEDNIČKI ELEMENTI HODNIKA (VRATA, PROLAZ U URED, CIJEVI)
+// ============================================================================
+function drawSideDoor3D(ctx, cam, X, z0, z1, yF, hgt, side, opts = {}) {
+  const Xd = X + side * 0.07;
+  fillPoly3D(ctx, cam, [[X, yF, z0 - 0.07], [X, yF, z1 + 0.07], [X, yF + hgt + 0.08, z1 + 0.07], [X, yF + hgt + 0.08, z0 - 0.07]], opts.frame || '#2b333d', 'rgba(0,0,0,0.5)', 1);
+  fillPoly3D(ctx, cam, [[Xd, yF, z0], [Xd, yF, z1], [Xd, yF + hgt, z1], [Xd, yF + hgt, z0]], opts.color || '#1d232b', 'rgba(0,0,0,0.6)', 1);
+  const pad = (z1 - z0) * 0.16;
+  fillPoly3D(ctx, cam, [[Xd, yF + hgt * 0.55, z0 + pad], [Xd, yF + hgt * 0.55, z1 - pad], [Xd, yF + hgt * 0.92, z1 - pad], [Xd, yF + hgt * 0.92, z0 + pad]], 'rgba(255,255,255,0.04)', 'rgba(0,0,0,0.45)', 1);
+  fillPoly3D(ctx, cam, [[Xd, yF + hgt * 0.08, z0 + pad], [Xd, yF + hgt * 0.08, z1 - pad], [Xd, yF + hgt * 0.45, z1 - pad], [Xd, yF + hgt * 0.45, z0 + pad]], 'rgba(255,255,255,0.03)', 'rgba(0,0,0,0.45)', 1);
+  fillPoly3D(ctx, cam, [[X, yF, z1], [Xd, yF, z1], [Xd, yF + hgt, z1], [X, yF + hgt, z1]], opts.jamb || '#0c0f13');
+  const kz = z1 - (z1 - z0) * 0.12;
+  const kp = cam.p(Xd - side * 0.03, yF + 1.0, kz);
+  ctx.fillStyle = '#b9c0c8';
   ctx.beginPath();
-  ctx.moveTo(0, 0); ctx.lineTo(360, 180);
-  ctx.lineTo(360, 360); ctx.lineTo(0, H);
-  ctx.closePath();
+  ctx.arc(kp[0], kp[1], Math.max(1.5, cam.s(0.035, kz)), 0, Math.PI * 2);
   ctx.fill();
-
-  // Velika ventilacijska cijev uzduž lijevog stropa
-  ctx.fillStyle = '#2c333d';
-  ctx.beginPath();
-  ctx.moveTo(0, 45); ctx.lineTo(360, 195);
-  ctx.lineTo(360, 225); ctx.lineTo(0, 95);
-  ctx.closePath();
-  ctx.fill();
-
-  // Desni zid: Zid slave (YouTube Play Buttons i dječji crteži)
-  const rightGrad = ctx.createLinearGradient(W, 0, 540, 0);
-  rightGrad.addColorStop(0, '#1a1f26');
-  rightGrad.addColorStop(1, '#0e1115');
-  ctx.fillStyle = rightGrad;
-  ctx.beginPath();
-  ctx.moveTo(W, 0); ctx.lineTo(540, 180);
-  ctx.lineTo(540, 360); ctx.lineTo(W, H);
-  ctx.closePath();
-  ctx.fill();
-
-  // Silver & Gold Play Button okviri
-  const drawPlayButton = (x, y, w, h, isGold) => {
-    ctx.fillStyle = isGold ? '#d4af37' : '#c0c0c0';
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#050505';
-    ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
-    ctx.fillStyle = isGold ? '#ffd700' : '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(x + w * 0.42, y + h * 0.35);
-    ctx.lineTo(x + w * 0.65, y + h * 0.5);
-    ctx.lineTo(x + w * 0.42, y + h * 0.65);
-    ctx.closePath();
-    ctx.fill();
-  };
-  drawPlayButton(630, 240, 55, 68, true);   // Gold
-  drawPlayButton(740, 260, 75, 95, false);  // Silver
-
-  // Dječji crteži s jezivim porukama zalijepljeni na zidu
-  ctx.fillStyle = '#fffdf0';
-  ctx.fillRect(660, 360, 70, 55);
-  ctx.fillStyle = '#cc2222';
-  ctx.font = 'bold 9px Courier New';
-  ctx.fillText('NEMA STRUJE', 695, 385);
-  ctx.fillStyle = '#222';
-  ctx.fillText('POMOZI!', 695, 402);
-
-  // Polirani karirani pod u perspektivi
-  const floorTopY = 360;
-  const floorPoly = new Path2D();
-  floorPoly.moveTo(360, floorTopY);
-  floorPoly.lineTo(540, floorTopY);
-  floorPoly.lineTo(W, H);
-  floorPoly.lineTo(0, H);
-  floorPoly.closePath();
-
-  ctx.save();
-  ctx.clip(floorPoly);
-  ctx.fillStyle = '#0e1114';
-  ctx.fillRect(0, floorTopY, W, H - floorTopY);
-
-  const numRows = 12;
-  const numCols = 8;
-  for (let r = 0; r < numRows; r++) {
-    const t0 = Math.pow(r / numRows, 2.1);
-    const t1 = Math.pow((r + 1) / numRows, 2.1);
-    const y0 = floorTopY + (H - floorTopY) * t0;
-    const y1 = floorTopY + (H - floorTopY) * t1;
-
-    const rowLX0 = 360 * (1 - t0);
-    const rowRX0 = 540 + (W - 540) * t0;
-    const rowLX1 = 360 * (1 - t1);
-    const rowRX1 = 540 + (W - 540) * t1;
-
-    for (let c = 0; c < numCols; c++) {
-      if ((r + c) % 2 === 0) {
-        ctx.fillStyle = '#1c2229';
-        ctx.beginPath();
-        ctx.moveTo(rowLX0 + (rowRX0 - rowLX0) * (c / numCols), y0);
-        ctx.lineTo(rowLX0 + (rowRX0 - rowLX0) * ((c + 1) / numCols), y0);
-        ctx.lineTo(rowLX1 + (rowRX1 - rowLX1) * ((c + 1) / numCols), y1);
-        ctx.lineTo(rowLX1 + (rowRX1 - rowLX1) * (c / numCols), y1);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
+  if (opts.signTex) {
+    const za = z0 + (z1 - z0) * 0.2;
+    const zz = z1 - (z1 - z0) * 0.2;
+    if (side < 0) drawWallDecal(ctx, cam, opts.signTex, [Xd, za], [Xd, zz], yF + hgt * 0.72, yF + hgt * 0.84);
+    else drawWallDecal(ctx, cam, opts.signTex, [Xd, zz], [Xd, za], yF + hgt * 0.72, yF + hgt * 0.84);
   }
-  ctx.restore();
+  if (opts.underGlow) {
+    fillPoly3D(ctx, cam, [[Xd, yF + 0.002, z0 + 0.05], [Xd, yF + 0.002, z1 - 0.05], [Xd - side * 0.35, yF + 0.002, z1 - 0.15], [Xd - side * 0.35, yF + 0.002, z0 + 0.15]], opts.underGlow);
+  }
+}
 
-  // Neonska rasvjeta duž stropa (jedna treperi)
-  [0.25, 0.55, 0.85].forEach((t, idx) => {
-    const lw = 25 + t * 65;
-    const ly = 35 + t * (floorTopY - 180 - 35);
-    const flicker = idx === 1 ? Math.sin(Date.now() * 0.02) > 0 : true;
-    ctx.fillStyle = flicker ? '#f2fcff' : '#222830';
-    ctx.fillRect(vx - lw / 2, ly, lw, 8 + t * 4);
+function drawOfficeDoorway3D(ctx, cam, X, z0, z1, yF, hgt, side) {
+  const Xin = X + side * 0.28;
+  fillPoly3D(ctx, cam, [[X, yF, z0 - 0.09], [X, yF, z1 + 0.09], [X, yF + hgt + 0.11, z1 + 0.09], [X, yF + hgt + 0.11, z0 - 0.09]], '#3a414b', '#14171c', 1);
+  fillPoly3D(ctx, cam, [[X, yF, z0], [X, yF, z1], [X, yF + hgt, z1], [X, yF + hgt, z0]], '#030405');
+  const zm = (z0 + z1) / 2;
+  const mid = cam.p(X, yF + 0.9, zm);
+  drawLightPool(ctx, mid[0], mid[1], cam.s(0.32, zm), cam.s(0.95, zm), '255,190,90', 0.12);
+  fillPoly3D(ctx, cam, [[X, yF, z1], [Xin, yF, z1], [Xin, yF + hgt, z1], [X, yF + hgt, z1]], '#2e343c');
+  const hz = getRoomTex('hazard_vertical', 40, 400, paintHazardVertical);
+  const xa = Math.min(X, Xin) + Math.abs(Xin - X) * 0.35;
+  const xb = Math.max(X, Xin) - Math.abs(Xin - X) * 0.35;
+  drawWallDecal(ctx, cam, hz, [xa, z1 - 0.001], [xb, z1 - 0.001], yF, yF + hgt);
+  const lintA = side > 0 ? [X, z1 + 0.09] : [X, z0 - 0.09];
+  const lintB = side > 0 ? [X, z0 - 0.09] : [X, z1 + 0.09];
+  drawWallDecal(ctx, cam, getRoomTex('hazard_band', 1200, 40, paintHazardBand), lintA, lintB, yF + hgt + 0.02, yF + hgt + 0.11);
+  drawWallDecal(ctx, cam, getRoomTex('plate_ured', 220, 60, paintPlate('URED // OFFICE', '#c9cdd2', '#16191d')), lintA, lintB, yF + hgt + 0.16, yF + hgt + 0.32);
+}
+
+function drawWallPipes3D(ctx, cam, X, yTop, z0, z1, side) {
+  [[yTop - 0.1, 0.045, '#3a3f46'], [yTop - 0.24, 0.035, '#4a3a2a']].forEach(([Yc, r, col]) => {
+    const Xp = X - side * 0.12;
+    fillPoly3D(ctx, cam, [[Xp, Yc - r, z0], [Xp, Yc - r, z1], [Xp, Yc + r, z1], [Xp, Yc + r, z0]], col);
+    line3D(ctx, cam, [Xp, Yc + r * 0.45, z0], [Xp, Yc + r * 0.45, z1], 'rgba(255,255,255,0.18)', 1);
+    for (let z = Math.ceil(z0 / 1.6) * 1.6; z < z1; z += 1.6) {
+      line3D(ctx, cam, [X, Yc, z], [Xp, Yc, z], '#20242a', 2);
+    }
+  });
+}
+
+// ============================================================================
+// 2A: LIJEVI HODNIK (SPRINT FOXY TIPA)
+// ============================================================================
+function drawWestHallwayCAM2A(ctx, omcoChar, omcoEnt) {
+  const W = ROOM_W;
+  const H = ROOM_H;
+  const vx = 450;
+  const vy = 298;
+  const isSprint = !!omcoEnt.sprinting;
+  const sprintLimit = 2.25;
+  const sprintT = omcoEnt.sprintTimer || 0;
+  const p = isSprint ? Math.min(1.0, sprintT / sprintLimit) : 0;
+  const now = Date.now();
+  const cam = makeRoomCam(450, 255, 520);
+  const L = 1.35;
+  const R = 1.35;
+  const h = 2.3;
+  const c = 0.55;
+  const zn = 0.9;
+  const zb = 10;
+  const yF = -h;
+  const flick = isSprint && Math.sin(sprintT * 26) > 0;
+
+  ctx.save();
+  if (isSprint) {
+    const shakeAmp = 2.5 + p * 18;
+    ctx.translate((Math.random() - 0.5) * shakeAmp, (Math.random() - 0.5) * shakeAmp);
+  }
+
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#13161a', ceilFar: '#07090b',
+    floorNear: '#12161b', floorFar: '#080a0d',
+    wallNear: '#1d222b', wallFar: '#0a0c10',
+    back: '#0d1015'
+  });
+  drawCeilingGrid3D(ctx, cam, -L, R, zn, zb, c, 0.6, 'rgba(0,0,0,0.45)');
+  drawTiledFloor3D(ctx, cam, -L, R, zn, zb, yF, 0.45, '#232b34', '#0f1317', null);
+  [2.4, 4.9, 7.4].forEach((z) => {
+    const d = projDisc(cam, 0, yF, z, 0.95);
+    drawLightPool(ctx, d.cx, d.cy, d.rx, d.ry, flick ? '255,60,60' : '210,255,235', 0.15);
   });
 
+  [-L, R].forEach((X) => {
+    fillPoly3D(ctx, cam, [[X, yF, zn], [X, yF, zb], [X, yF + 1.15, zb], [X, yF + 1.15, zn]], '#17262b');
+    drawSideWallGrid3D(ctx, cam, X, zn, zb, yF, yF + 1.15, 0.15, 0.15, 'rgba(0,0,0,0.32)', 1);
+    fillPoly3D(ctx, cam, [[X, yF + 1.12, zn], [X, yF + 1.12, zb], [X, yF + 1.2, zb], [X, yF + 1.2, zn]], '#2e434b');
+    fillPoly3D(ctx, cam, [[X, yF, zn], [X, yF, zb], [X, yF + 0.1, zb], [X, yF + 0.1, zn]], '#0b1013');
+  });
+
+  // Stražnji zid: izlazna vrata + EXIT
+  fillPoly3D(ctx, cam, [[-L, yF, zb], [R, yF, zb], [R, yF + 1.15, zb], [-L, yF + 1.15, zb]], '#17262b');
+  const door = frontRect(cam, -0.48, yF, 0.48, yF + 2.05, zb);
+  ctx.fillStyle = '#0a0d11';
+  ctx.fillRect(door.x, door.y, door.w, door.h);
+  ctx.strokeStyle = '#2a333e';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(door.x, door.y, door.w, door.h);
+  ctx.fillStyle = '#5a6470';
+  ctx.fillRect(door.x + door.w * 0.12, door.y + door.h * 0.5, door.w * 0.76, Math.max(2, door.h * 0.03));
+  ctx.fillStyle = 'rgba(120,200,180,0.12)';
+  ctx.fillRect(door.x + door.w * 0.3, door.y + door.h * 0.12, door.w * 0.4, door.h * 0.18);
+  const exitGlow = isSprint && Math.sin(sprintT * 22) > 0;
+  const ex = frontRect(cam, -0.3, yF + 2.12, 0.3, yF + 2.3, zb);
+  ctx.save();
+  ctx.fillStyle = exitGlow ? '#ff2222' : '#a01010';
+  if (exitGlow) {
+    ctx.shadowColor = '#ff2222';
+    ctx.shadowBlur = 14;
+  }
+  ctx.fillRect(ex.x, ex.y, ex.w, ex.h);
+  ctx.restore();
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  fillTextFit(ctx, 'EXIT ➔', ex.x + ex.w / 2, ex.y + ex.h / 2 + 0.5, ex.w * 0.82, ex.h * 0.72);
+
+  // Lijevi zid: vrata studija (CAM 1C) i špajze (CAM 3) + cijevi
+  drawSideDoor3D(ctx, cam, -L, 6.1, 6.9, yF, 2.05, -1, { color: '#1c242c', signTex: getRoomTex('plate_spajza', 200, 60, paintPlate('ŠPAJZA')) });
+  drawSideDoor3D(ctx, cam, -L, 2.5, 3.4, yF, 2.1, -1, { color: '#241a2c', signTex: getRoomTex('plate_studio', 200, 60, paintPlate('STUDIO', '#2a1a3a', '#e0b0ff')), underGlow: 'rgba(170,60,255,0.18)' });
+  drawWallPipes3D(ctx, cam, -L, c, zn, zb, -1);
+
+  // Desni zid: poster, dječji crteži, protupožarni alarm, ormar struje, kabel
+  drawWallDecal(ctx, cam, getRoomTex(`poster_celebrate_${presetTag()}`, 220, 300, paintCelebratePoster(presetTag())), [R, 4.1], [R, 3.45], yF + 1.3, yF + 2.12);
+  drawWallDecal(ctx, cam, getRoomTex('kids_drawing_1', 160, 130, paintKidsDrawing(1)), [R, 5.4], [R, 5.02], yF + 1.38, yF + 1.68);
+  drawWallDecal(ctx, cam, getRoomTex('kids_drawing_0', 160, 130, paintKidsDrawing(0)), [R, 5.95], [R, 5.58], yF + 1.5, yF + 1.8);
+  drawBox3D(ctx, cam, R - 0.06, R, yF + 1.45, yF + 1.62, 6.35, 6.5, { side: '#b01818', front: '#901010', top: '#d02020' });
+  drawBox3D(ctx, cam, R - 0.12, R, yF + 1.15, yF + 1.8, 7.05, 7.5, { side: '#2a313b', front: '#222830', top: '#3a4350', edge: '#11151a' });
+  const ledP = cam.p(R - 0.125, yF + 1.7, 7.15);
+  ctx.save();
+  ctx.fillStyle = isSprint ? '#ff2222' : '#33ff55';
+  ctx.shadowColor = ctx.fillStyle;
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.arc(ledP[0], ledP[1], 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  line3D(ctx, cam, [R - 0.02, c - 0.14, zn], [R - 0.02, c - 0.14, zb], '#07080a', 2.5);
+  line3D(ctx, cam, [R - 0.02, c - 0.14, 7.25], [R - 0.02, yF + 1.8, 7.27], '#07080a', 2.5);
+
+  // Stropna fluorescentna svjetla (crvena treperenja tijekom sprinta)
+  [7.4, 4.9, 2.4].forEach((z, idx) => {
+    const on = isSprint ? true : (idx !== 1 || Math.sin(now * 0.013) > -0.85);
+    drawCeilingTube3D(ctx, cam, 0, c, z, 0.55, 0.16, on, flick ? '#ff4444' : '#e6fff0');
+  });
+
+  // EFEKTI SPRINTA
+  if (isSprint) {
+    const sirenX = 120;
+    const sirenY = 140;
+    const sirenFlash = Math.sin(sprintT * 24);
+    const sirenGrad = ctx.createRadialGradient(sirenX, sirenY, 5, sirenX, sirenY, 160);
+    sirenGrad.addColorStop(0, 'rgba(255, 30, 30, 0.7)');
+    sirenGrad.addColorStop(1, 'rgba(255, 0, 0, 0)');
+    ctx.fillStyle = sirenGrad;
+    ctx.beginPath();
+    ctx.arc(sirenX, sirenY, 160, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(255, 0, 0, ${0.12 + 0.16 * Math.abs(sirenFlash)})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 2;
+    for (let sl = 0; sl < 10; sl++) {
+      const angle = (sl / 10) * Math.PI * 2;
+      const speedOffset = (sprintT * 850 + sl * 90) % 450;
+      const lineLen = 60 + p * 120;
+      ctx.beginPath();
+      ctx.moveTo(vx + Math.cos(angle) * speedOffset, vy + Math.sin(angle) * (speedOffset * 0.75));
+      ctx.lineTo(vx + Math.cos(angle) * (speedOffset + lineLen), vy + Math.sin(angle) * ((speedOffset + lineLen) * 0.75));
+      ctx.stroke();
+    }
+    drawFoxySprinter(ctx, omcoChar, omcoEnt, p, vx, vy, W, H);
+    for (let gI = 0; gI < 14; gI++) {
+      ctx.fillStyle = `rgba(255, 50, 50, ${0.15 + Math.random() * 0.25})`;
+      ctx.fillRect(0, Math.random() * H, W, 2 + Math.random() * 8);
+    }
+    drawRoomVignette(ctx, 0.5);
+    drawCamCaption(ctx, '🚨 UZBUNA: SPRINT KROZ LIJEVI HODNIK! ZATVORI LIJEVA VRATA! 🚨', '#ff2222');
+  } else {
+    drawRoomVignette(ctx, 0.6);
+    drawCamCaption(ctx, '● CAM 2A // LIJEVI HODNIK - MIRNO', '#33ff55');
+  }
   ctx.restore();
 }
 
-// 6. CAM 4B: DESNI KUT PRED UREDOM (EAST CORNER)
-function drawEastCornerCAM4B(ctx) {
-  const W = 900, H = 720;
-  const vx = 240, vy = 270;
+// ============================================================================
+// 2B: LIJEVI KUT PRED UREDOM
+// ============================================================================
+function drawWestCornerCAM2B(ctx) {
+  const cam = makeRoomCam(560, 210, 520);
+  const L = 1.6;
+  const R = 1.6;
+  const h = 2.3;
+  const c = 0.7;
+  const zn = 0.9;
+  const zb = 8;
+  const yF = -h;
+  const now = Date.now();
+  const bulbOn = Math.sin(now * 0.015) > -0.2;
 
   ctx.save();
-  ctx.fillStyle = '#050709';
-  ctx.fillRect(0, 0, W, H);
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#111418', ceilFar: '#06080a',
+    floorNear: '#15191e', floorFar: '#090b0e',
+    wallNear: '#1e242c', wallFar: '#0c0f13',
+    back: '#0e1116'
+  });
+  drawCeilingGrid3D(ctx, cam, -L, R, zn, zb, c, 0.6, 'rgba(0,0,0,0.4)');
+  drawTiledFloor3D(ctx, cam, -L, R, zn, zb, yF, 0.5, '#1c2229', '#14181d', '#0a0c0f');
 
-  // Desni zid koji vodi ravno pred desna vrata ureda
-  const wallGrad = ctx.createLinearGradient(W, 0, vx, 0);
-  wallGrad.addColorStop(0, '#1c2129');
-  wallGrad.addColorStop(1, '#0e1115');
-  ctx.fillStyle = wallGrad;
+  const op = frontRect(cam, -0.75, yF, 0.75, yF + 2.1, zb);
+  const og = ctx.createLinearGradient(0, op.y, 0, op.y + op.h);
+  og.addColorStop(0, '#020304');
+  og.addColorStop(1, '#0a0e12');
+  ctx.fillStyle = og;
+  ctx.fillRect(op.x, op.y, op.w, op.h);
+  drawLightPool(ctx, op.x + op.w / 2, op.y + op.h * 0.85, op.w * 0.45, op.h * 0.07, '160,220,200', 0.2);
+  ctx.strokeStyle = '#2a323c';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(op.x, op.y, op.w, op.h);
+
+  const hazard = getRoomTex('hazard_band', 1200, 40, paintHazardBand);
+  fillPoly3D(ctx, cam, [[-L, yF, zn], [-L, yF, zb], [-L, yF + 1.2, zb], [-L, yF + 1.2, zn]], '#151a20');
+  fillPoly3D(ctx, cam, [[R, yF, zn], [R, yF, zb], [R, yF + 1.2, zb], [R, yF + 1.2, zn]], '#151a20');
+  drawSideWallGrid3D(ctx, cam, -L, zn, zb, yF, yF + 1.2, 0.6, 0, 'rgba(0,0,0,0.35)', 1.5);
+  drawSideWallGrid3D(ctx, cam, R, zn, zb, yF, yF + 1.2, 0.6, 0, 'rgba(0,0,0,0.35)', 1.5);
+  drawWallDecal(ctx, cam, hazard, [-L, zn], [-L, zb], yF + 1.2, yF + 1.34);
+  drawWallDecal(ctx, cam, hazard, [R, zb], [R, zn], yF + 1.2, yF + 1.34);
+  drawWallDecal(ctx, cam, hazard, [-L, zb], [-0.75, zb], yF + 1.2, yF + 1.34);
+  drawWallDecal(ctx, cam, hazard, [0.75, zb], [R, zb], yF + 1.2, yF + 1.34);
+
+  drawOfficeDoorway3D(ctx, cam, R, 2.7, 3.75, yF, 2.15, 1);
+
+  // Plakat (normalni PAZI ili Golden Freddy) - u perspektivi zida, isti klikabilni položaj
+  const gfActive = state.goldenFreddy && state.goldenFreddy.posterActive;
+  const gfCfg = getCharById('golden');
+  const gfImgReady = gfCfg && gfCfg.customImg && gfCfg.customImg.complete && gfCfg.customImg.naturalWidth > 0 ? 1 : 0;
+  const posterTex = gfActive
+    ? getRoomTex(`poster_golden_${state.activePreset}_${gfImgReady}`, 200, 260, paintGoldenPoster)
+    : getRoomTex('poster_pazi', 200, 260, paintPaziPoster);
+  if (gfActive) {
+    const pc = cam.p(-L, -0.18, 2.55);
+    drawLightPool(ctx, pc[0], pc[1], 60, 90, '255,200,40', 0.18);
+  }
+  drawWallDecal(ctx, cam, posterTex, [-L, 2.25], [-L, 2.85], -0.45, 0.1);
+
+  // Ventilacijska rešetka nisko na lijevom zidu
+  fillPoly3D(ctx, cam, [[-L, yF + 0.15, 4.4], [-L, yF + 0.15, 5.0], [-L, yF + 0.42, 5.0], [-L, yF + 0.42, 4.4]], '#0b0d10', '#2a313b', 2);
+  for (let i = 1; i < 6; i++) {
+    const yy = yF + 0.15 + i * 0.045;
+    line3D(ctx, cam, [-L, yy, 4.42], [-L, yy, 4.98], '#2a313b', 1.2);
+  }
+
+  // Viseća žarulja u kavezu
+  const bz = 3.4;
+  const bTop = cam.p(-0.1, c, bz);
+  const bulb = cam.p(-0.1, 0.12, bz);
+  ctx.strokeStyle = '#050505';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(W, 0);
-  ctx.lineTo(vx, 150);
-  ctx.lineTo(vx, 390);
-  ctx.lineTo(W, H);
-  ctx.closePath();
+  ctx.moveTo(bTop[0], bTop[1]);
+  ctx.lineTo(bulb[0], bulb[1]);
+  ctx.stroke();
+  const br = cam.s(0.065, bz);
+  if (bulbOn) {
+    const d = projDisc(cam, -0.1, yF, bz, 1.5);
+    drawLightPool(ctx, d.cx, d.cy, d.rx, d.ry, '255,170,60', 0.2);
+    const wl = cam.p(-L, -0.2, bz);
+    drawLightPool(ctx, wl[0], wl[1], 70, 140, '255,170,60', 0.12);
+  }
+  ctx.save();
+  ctx.fillStyle = bulbOn ? '#ffb040' : '#3a2a18';
+  if (bulbOn) {
+    ctx.shadowColor = '#ff9900';
+    ctx.shadowBlur = 24;
+  }
+  ctx.beginPath();
+  ctx.arc(bulb[0], bulb[1] + br, br, 0, Math.PI * 2);
   ctx.fill();
-
-  // Sigurnosna žuto-crna traka
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(W, 360);
-  ctx.lineTo(vx, 310);
-  ctx.lineTo(vx, 360);
-  ctx.lineTo(W, 420);
-  ctx.closePath();
-  ctx.clip();
-  for (let x = vx - 50; x < W + 50; x += 32) {
-    ctx.fillStyle = (x / 32) % 2 === 0 ? '#ffcc00' : '#111';
+  ctx.restore();
+  ctx.strokeStyle = '#2a2a2a';
+  ctx.lineWidth = 1.2;
+  for (let i = -1; i <= 1; i++) {
     ctx.beginPath();
-    ctx.moveTo(x, 280);
-    ctx.lineTo(x + 28, 280);
-    ctx.lineTo(x + 48, 450);
-    ctx.lineTo(x + 20, 450);
-    ctx.closePath();
+    ctx.ellipse(bulb[0], bulb[1] + br, br * (1.25 - Math.abs(i) * 0.4), br * 1.3, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  drawBox3D(ctx, cam, -1.6, -1.2, yF, c, 0.9, 1.25, { side: '#2a313b', front: '#2d333d', edge: '#12151a' });
+  drawRoomVignette(ctx, 0.62);
+  ctx.restore();
+}
+
+// ============================================================================
+// 4A: DESNI HODNIK (VRATA KUHINJE NA KRAJU)
+// ============================================================================
+function drawEastHallwayCAM4A(ctx) {
+  const cam = makeRoomCam(450, 245, 520);
+  const L = 1.4;
+  const R = 1.4;
+  const h = 2.3;
+  const c = 0.6;
+  const zn = 0.9;
+  const zb = 10;
+  const yF = -h;
+  const now = Date.now();
+
+  ctx.save();
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#121519', ceilFar: '#07090b',
+    floorNear: '#12161a', floorFar: '#080a0c',
+    wallNear: '#1e232b', wallFar: '#0b0d11',
+    back: '#0e1115'
+  });
+  drawCeilingGrid3D(ctx, cam, -L, R, zn, zb, c, 0.6, 'rgba(0,0,0,0.42)');
+  drawTiledFloor3D(ctx, cam, -L, R, zn, zb, yF, 0.45, '#20262d', '#0e1114', null);
+  [2.5, 5.0, 7.5].forEach((z) => {
+    const d = projDisc(cam, 0, yF, z, 0.95);
+    drawLightPool(ctx, d.cx, d.cy, d.rx, d.ry, '220,240,255', 0.14);
+  });
+  drawWainscot3D(ctx, cam, -L, zn, zb, yF, 1.1, '#1a2226', '#34424a', 0.75, 'rgba(0,0,0,0.35)');
+  drawWainscot3D(ctx, cam, R, zn, zb, yF, 1.1, '#1a2226', '#34424a', 0.75, 'rgba(0,0,0,0.35)');
+
+  // Dvokrilna vrata kuhinje s okruglim prozorima
+  fillPoly3D(ctx, cam, [[-L, yF, zb], [R, yF, zb], [R, yF + 1.1, zb], [-L, yF + 1.1, zb]], '#1a2226');
+  const glowK = 0.75 + 0.25 * Math.sin(now * 0.006);
+  [[-0.64, -0.02], [0.02, 0.64]].forEach(([x0, x1]) => {
+    const d = frontRect(cam, x0, yF, x1, yF + 2.0, zb);
+    const dg = ctx.createLinearGradient(d.x, 0, d.x + d.w, 0);
+    dg.addColorStop(0, '#2b333c');
+    dg.addColorStop(0.5, '#3c4652');
+    dg.addColorStop(1, '#262d35');
+    ctx.fillStyle = dg;
+    ctx.fillRect(d.x, d.y, d.w, d.h);
+    ctx.strokeStyle = '#151a20';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(d.x, d.y, d.w, d.h);
+    const pr = d.w * 0.22;
+    const pcx = d.x + d.w / 2;
+    const pcy = d.y + d.h * 0.25;
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 170, 60, ${glowK})`;
+    ctx.shadowColor = '#ff9a30';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(pcx, pcy, pr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#8a929c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(pcx, pcy, pr, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#5c6670';
+    ctx.fillRect(d.x + d.w * 0.08, d.y + d.h * 0.82, d.w * 0.84, d.h * 0.14);
+    ctx.fillStyle = '#7a848e';
+    ctx.fillRect(d.x + (x0 < 0 ? d.w * 0.78 : d.w * 0.08), d.y + d.h * 0.45, d.w * 0.14, d.h * 0.12);
+  });
+  const ks = frontRect(cam, -0.5, yF + 2.08, 0.5, yF + 2.3, zb);
+  ctx.drawImage(getRoomTex('plate_kuhinja', 220, 60, paintPlate('KUHINJA', '#d9d2bf', '#8a1010')), ks.x, ks.y, ks.w, ks.h);
+
+  // Ventilacijski kanal uz lijevi strop
+  drawBox3D(ctx, cam, -L, -L + 0.42, c - 0.48, c - 0.06, zn, zb, { side: '#2c333d', bottom: '#232931', edge: '#171b21' });
+  for (let z = 1.8; z < zb; z += 1.2) {
+    line3D(ctx, cam, [-L + 0.42, c - 0.48, z], [-L + 0.42, c - 0.06, z], '#171b21', 1.5);
+    line3D(ctx, cam, [-L, c - 0.48, z], [-L + 0.42, c - 0.48, z], '#171b21', 1.5);
+  }
+  const ventGrille = cam.p(-L + 0.42, c - 0.27, 4.2);
+  ctx.fillStyle = '#0b0d10';
+  ctx.fillRect(ventGrille[0] - 3, ventGrille[1] - cam.s(0.12, 4.2), 6, cam.s(0.24, 4.2));
+
+  // Lijevi zid: oglasna ploča i ormarić s vatrogasnim crijevom
+  drawWallDecal(ctx, cam, getRoomTex('corkboard', 320, 220, paintCorkboard), [-L, 3.3], [-L, 4.6], yF + 1.25, yF + 2.1);
+  drawBox3D(ctx, cam, -L, -L + 0.14, yF + 1.0, yF + 1.75, 6.1, 6.75, { side: '#8a1414', front: '#6a0f0f', top: '#a01818', edge: '#2a0505' });
+  const hoseC = cam.p(-L + 0.141, yF + 1.38, 6.42);
+  ctx.strokeStyle = '#d8c070';
+  ctx.lineWidth = Math.max(2, cam.s(0.03, 6.42));
+  ctx.beginPath();
+  ctx.ellipse(hoseC[0], hoseC[1], cam.s(0.08, 6.42), cam.s(0.2, 6.42), 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Desni zid: zid slave (play buttoni) i dječji crtež
+  drawWallDecal(ctx, cam, getRoomTex('play_gold', 180, 220, paintPlayButton(true)), [R, 3.45], [R, 3.0], yF + 1.35, yF + 1.95);
+  drawWallDecal(ctx, cam, getRoomTex('play_silver', 180, 220, paintPlayButton(false)), [R, 4.45], [R, 3.85], yF + 1.3, yF + 2.05);
+  drawWallDecal(ctx, cam, getRoomTex('kids_drawing_0', 160, 130, paintKidsDrawing(0)), [R, 5.35], [R, 4.95], yF + 1.15, yF + 1.48);
+
+  [7.5, 5.0, 2.5].forEach((z, idx) => {
+    const on = idx !== 1 || Math.sin(now * 0.02) > 0;
+    drawCeilingTube3D(ctx, cam, 0, c, z, 0.55, 0.16, on, '#f2fcff');
+  });
+
+  drawRoomVignette(ctx, 0.6);
+  ctx.restore();
+}
+
+// ============================================================================
+// 4B: DESNI KUT PRED UREDOM
+// ============================================================================
+function drawEastCornerCAM4B(ctx) {
+  const cam = makeRoomCam(340, 210, 520);
+  const L = 1.6;
+  const R = 1.6;
+  const h = 2.3;
+  const c = 0.7;
+  const zn = 0.9;
+  const zb = 8;
+  const yF = -h;
+  const now = Date.now();
+
+  ctx.save();
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#111418', ceilFar: '#06080a',
+    floorNear: '#15191e', floorFar: '#090b0e',
+    wallNear: '#1e242c', wallFar: '#0c0f13',
+    back: '#0e1116'
+  });
+  drawCeilingGrid3D(ctx, cam, -L, R, zn, zb, c, 0.6, 'rgba(0,0,0,0.4)');
+  drawTiledFloor3D(ctx, cam, -L, R, zn, zb, yF, 0.5, '#1c2229', '#14181d', '#0a0c0f');
+
+  const op = frontRect(cam, -0.75, yF, 0.75, yF + 2.1, zb);
+  const og = ctx.createLinearGradient(0, op.y, 0, op.y + op.h);
+  og.addColorStop(0, '#020304');
+  og.addColorStop(1, '#0a0e12');
+  ctx.fillStyle = og;
+  ctx.fillRect(op.x, op.y, op.w, op.h);
+  drawLightPool(ctx, op.x + op.w / 2, op.y + op.h * 0.85, op.w * 0.45, op.h * 0.07, '255,190,110', 0.18);
+  ctx.strokeStyle = '#2a323c';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(op.x, op.y, op.w, op.h);
+
+  const hazard = getRoomTex('hazard_band', 1200, 40, paintHazardBand);
+  fillPoly3D(ctx, cam, [[-L, yF, zn], [-L, yF, zb], [-L, yF + 1.2, zb], [-L, yF + 1.2, zn]], '#151a20');
+  fillPoly3D(ctx, cam, [[R, yF, zn], [R, yF, zb], [R, yF + 1.2, zb], [R, yF + 1.2, zn]], '#151a20');
+  drawSideWallGrid3D(ctx, cam, -L, zn, zb, yF, yF + 1.2, 0.6, 0, 'rgba(0,0,0,0.35)', 1.5);
+  drawSideWallGrid3D(ctx, cam, R, zn, zb, yF, yF + 1.2, 0.6, 0, 'rgba(0,0,0,0.35)', 1.5);
+  drawWallDecal(ctx, cam, hazard, [-L, zn], [-L, zb], yF + 1.2, yF + 1.34);
+  drawWallDecal(ctx, cam, hazard, [R, zb], [R, zn], yF + 1.2, yF + 1.34);
+  drawWallDecal(ctx, cam, hazard, [-L, zb], [-0.75, zb], yF + 1.2, yF + 1.34);
+  drawWallDecal(ctx, cam, hazard, [0.75, zb], [R, zb], yF + 1.2, yF + 1.34);
+
+  drawOfficeDoorway3D(ctx, cam, -L, 2.7, 3.75, yF, 2.15, -1);
+
+  // Aparat za gašenje požara (dalje na zidu - crta se prije 380V ormarića radi ispravne dubine)
+  drawWallDecal(ctx, cam, getRoomTex('plate_aparat', 260, 60, paintPlate('VATROGASNI APARAT', '#b01818', '#ffffff')), [R, 4.05], [R, 3.35], yF + 1.68, yF + 1.84);
+  const ext = drawCylinder3D(ctx, cam, R - 0.12, 3.7, 0.09, yF + 1.0, yF + 1.55, ['#6a0a0a', '#e02020'], '#a01010', '#3a0505');
+  const nozzle = cam.p(R - 0.12, yF + 1.62, 3.7);
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fillRect(nozzle[0] - ext.top.rx * 0.3, nozzle[1], ext.top.rx * 0.6, ext.top.cy - nozzle[1]);
+  const lblTop = cam.p(R - 0.12, yF + 1.38, 3.7)[1];
+  const lblBot = cam.p(R - 0.12, yF + 1.18, 3.7)[1];
+  const lblW = ext.top.rx * 1.3;
+  ctx.fillStyle = '#f2f2f2';
+  ctx.fillRect(ext.top.cx - lblW / 2, lblTop, lblW, lblBot - lblTop);
+  ctx.fillStyle = '#111';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  fillTextFit(ctx, 'POŽAR', ext.top.cx, (lblTop + lblBot) / 2, lblW * 0.86, (lblBot - lblTop) * 0.55);
+
+  // Visokonaponski ormarić (380V) koji strši iz desnog zida (bliže kameri od aparata)
+  drawBox3D(ctx, cam, R - 0.14, R, -1.1, -0.3, 2.5, 3.05, { side: '#333b47', front: '#2a313b', top: '#3b4452', edge: '#151a20' });
+  drawWallDecal(ctx, cam, getRoomTex('box_380v', 160, 220, paint380V), [R - 0.141, 3.05], [R - 0.141, 2.5], -1.1, -0.3);
+  if (Math.sin(now * 0.006) > 0.2) {
+    const led = cam.p(R - 0.145, -0.42, 2.62);
+    ctx.save();
+    ctx.fillStyle = '#ff2222';
+    ctx.shadowColor = '#ff2222';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(led[0], led[1], 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  drawBox3D(ctx, cam, 1.2, 1.6, yF, c, 0.9, 1.25, { side: '#2a313b', front: '#2d333d', edge: '#12151a' });
+  drawRoomVignette(ctx, 0.62);
+  ctx.restore();
+}
+
+// ============================================================================
+// 5: BACKSTAGE & KAZETOFON (PUPPET)
+// ============================================================================
+function drawBackstageCAM5(ctx) {
+  const cam = makeRoomCam(450, 250, 520);
+  const L = 3.0;
+  const R = 3.0;
+  const h = 1.65;
+  const c = 1.1;
+  const zn = 0.9;
+  const zb = 6.5;
+  const yF = -h;
+  const vx = 450;
+  const now = Date.now();
+
+  ctx.save();
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#0d0f12', ceilFar: '#060709',
+    floorNear: '#16181c', floorFar: '#0b0c0e',
+    wallNear: '#191c22', wallFar: '#0b0d10',
+    back: '#101318'
+  });
+  [[-1.2, 3.2, 0.3], [0.9, 4.6, 0.4], [1.8, 2.6, 0.25]].forEach(([x, z, r]) => {
+    const d = projDisc(cam, x, yF, z, r);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(d.cx, d.cy, d.rx, d.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  drawWallDecal(ctx, cam, getRoomTex('foam_panel', 600, 220, paintFoamPanel), [-2.9, zb], [2.9, zb], yF + 0.45, c - 0.12);
+  drawWallDecal(ctx, cam, getRoomTex('backstage_poster', 200, 260, paintBackstagePoster), [-L, 2.6], [-L, 3.4], yF + 0.85, yF + 1.9);
+
+  // Polica s rezervnim dijelovima animatronika
+  drawBox3D(ctx, cam, -2.3, 2.3, -0.5, -0.44, 6.15, zb, { front: '#3a2012', top: '#4a2a18', edge: '#1a0e06' });
+  [-1.9, 0, 1.9].forEach((bxp) => line3D(ctx, cam, [bxp, -0.5, 6.45], [bxp, -0.78, 6.45], '#1a0e06', 3));
+  const headP = cam.p(-1.6, -0.24, 6.3);
+  const hr = cam.s(0.2, 6.3);
+  const hg = ctx.createRadialGradient(headP[0] - hr * 0.3, headP[1] - hr * 0.3, 2, headP[0], headP[1], hr);
+  hg.addColorStop(0, '#9a9a9a');
+  hg.addColorStop(1, '#3a3a3a');
+  ctx.fillStyle = hg;
+  ctx.beginPath();
+  ctx.arc(headP[0], headP[1], hr, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(headP[0] - hr * 0.35, headP[1] - hr * 0.1, hr * 0.22, 0, Math.PI * 2);
+  ctx.arc(headP[0] + hr * 0.35, headP[1] - hr * 0.1, hr * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+  if (Math.sin(now * 0.002) > 0.96) {
+    ctx.fillStyle = '#ff2222';
+    ctx.beginPath();
+    ctx.arc(headP[0] - hr * 0.35, headP[1] - hr * 0.1, hr * 0.07, 0, Math.PI * 2);
+    ctx.arc(headP[0] + hr * 0.35, headP[1] - hr * 0.1, hr * 0.07, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.restore();
-
-  // Lijevi hodnik koji bježi iza ugla
-  ctx.fillStyle = '#080a0c';
-  ctx.beginPath();
-  ctx.moveTo(vx, 150);
-  ctx.lineTo(0, 80);
-  ctx.lineTo(0, 490);
-  ctx.lineTo(vx, 390);
-  ctx.closePath();
-  ctx.fill();
-
-  // Karirani pod s perspektivom prema desnim vratima
-  const floorPoly = new Path2D();
-  floorPoly.moveTo(W, H);
-  floorPoly.lineTo(W, 420);
-  floorPoly.lineTo(vx, 390);
-  floorPoly.lineTo(0, 490);
-  floorPoly.lineTo(0, H);
-  floorPoly.closePath();
-
-  ctx.save();
-  ctx.clip(floorPoly);
-  ctx.fillStyle = '#111418';
-  ctx.fillRect(0, 390, W, H - 390);
-  ctx.strokeStyle = '#1d232c';
-  ctx.lineWidth = 2;
-  for (let x = 0; x < W; x += 70) {
-    ctx.beginPath();
-    ctx.moveTo(x, 390); ctx.lineTo(x * 1.5 - 200, H); ctx.stroke();
-  }
-  ctx.restore();
-
-  // Prednji desni okvir desnih vrata ureda (vide se na kameri)
-  ctx.fillStyle = '#2d333d';
-  ctx.fillRect(W - 90, 80, 90, H - 80);
-  ctx.strokeStyle = '#12151a';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(W - 90, 80, 90, H - 80);
-
-  // Vatrogasni aparat na zidu
-  ctx.fillStyle = '#cc1111';
-  ctx.beginPath();
-  ctx.roundRect(580, 220, 34, 90, 10);
-  ctx.fill();
-  ctx.fillStyle = '#222';
-  ctx.fillRect(592, 205, 10, 16);
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(585, 255, 24, 28);
-  ctx.fillStyle = '#000';
-  ctx.font = 'bold 7px Courier New';
-  ctx.fillText('POŽAR', 597, 272);
-
-  // Visokonaponski ormarić
-  ctx.fillStyle = '#333b47';
-  ctx.fillRect(440, 190, 68, 85);
-  ctx.strokeStyle = '#ffcc00';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(440, 190, 68, 85);
-  ctx.fillStyle = '#ffcc00';
-  ctx.font = 'bold 8px Courier New';
+  drawBox3D(ctx, cam, -0.5, 0.4, -0.44, -0.1, 6.2, 6.45, { front: '#6a5232', top: '#7a6040', edge: '#2a1a0a' });
+  const boxLbl = frontRect(cam, -0.42, -0.38, 0.32, -0.16, 6.199);
+  ctx.fillStyle = '#1a1a1a';
   ctx.textAlign = 'center';
-  ctx.fillText('⚡ 380V ⚡', 474, 215);
+  ctx.textBaseline = 'middle';
+  fillTextFit(ctx, 'REZERVNI DIJELOVI', boxLbl.x + boxLbl.w / 2, boxLbl.y + boxLbl.h / 2, boxLbl.w * 0.9, boxLbl.h * 0.5);
+  const armA = cam.p(1.0, -0.44, 6.3);
+  const armB = cam.p(1.7, -0.3, 6.3);
+  ctx.strokeStyle = '#7a8088';
+  ctx.lineWidth = Math.max(2, cam.s(0.04, 6.3));
+  ctx.beginPath();
+  ctx.moveTo(armA[0], armA[1]);
+  ctx.lineTo((armA[0] + armB[0]) / 2, armB[1] - 6);
+  ctx.lineTo(armB[0], armB[1]);
+  ctx.stroke();
 
-  ctx.restore();
-}
+  // Koncertni zvučnici
+  const spk = getRoomTex('speaker_front', 180, 400, paintSpeakerFront);
+  drawBox3D(ctx, cam, -2.85, -2.05, yF, yF + 1.75, 3.2, 3.9, { front: '#111', side: '#0b0b0c', top: '#1a1a1c', edge: '#050505' });
+  drawWallDecal(ctx, cam, spk, [-2.85, 3.199], [-2.05, 3.199], yF, yF + 1.75);
+  drawBox3D(ctx, cam, 2.05, 2.85, yF, yF + 1.75, 3.2, 3.9, { front: '#111', side: '#0b0b0c', top: '#1a1a1c', edge: '#050505' });
+  drawWallDecal(ctx, cam, spk, [2.05, 3.199], [2.85, 3.199], yF, yF + 1.75);
 
-// 7. CAM 5: BACKSTAGE & KAZETOFON (PUPPET TAPE MEHANIKA)
-function drawBackstageCAM5(ctx) {
-  const W = 900, H = 720;
-  const vx = 450, vy = 250;
-
+  // Viseća žarulja
+  const bz = 4.2;
+  const bulbT = cam.p(0.6, c, bz);
+  const bulbP = cam.p(0.6, 0.35, bz);
+  ctx.strokeStyle = '#050505';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(bulbT[0], bulbT[1]);
+  ctx.lineTo(bulbP[0], bulbP[1]);
+  ctx.stroke();
   ctx.save();
-  ctx.fillStyle = '#08090c';
-  ctx.fillRect(0, 0, W, H);
-
-  // Zidovi s piramidalnom zvučnom pjenom
-  ctx.fillStyle = '#14181f';
-  ctx.fillRect(180, 90, 540, 240);
-  // Rešetka zvučne izolacije
-  ctx.strokeStyle = '#0e1115';
-  ctx.lineWidth = 2;
-  for (let x = 180; x < 720; x += 25) {
-    ctx.beginPath(); ctx.moveTo(x, 90); ctx.lineTo(x, 330); ctx.stroke();
-  }
-  for (let y = 90; y < 330; y += 25) {
-    ctx.beginPath(); ctx.moveTo(180, y); ctx.lineTo(720, y); ctx.stroke();
-  }
-
-  // Veliki koncertni zvučnički stupovi na bokovima
-  ctx.fillStyle = '#111';
-  ctx.fillRect(40, 180, 110, 290);
-  ctx.fillRect(750, 180, 110, 290);
-  ctx.fillStyle = '#222';
-  for (let s = 0; s < 3; s++) {
-    ctx.beginPath(); ctx.arc(95, 230 + s * 85, 34, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(805, 230 + s * 85, 34, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // Rezervni dijelovi animatronika na polici u sjeni
-  ctx.fillStyle = '#3a2012';
-  ctx.fillRect(210, 240, 480, 12);
-  ctx.fillStyle = '#666';
-  // Prazna glava robota s crnim očnim dupljama
+  ctx.fillStyle = '#ffcc66';
+  ctx.shadowColor = '#ffaa33';
+  ctx.shadowBlur = 20;
   ctx.beginPath();
-  ctx.arc(280, 215, 22, 0, Math.PI * 2);
+  ctx.arc(bulbP[0], bulbP[1] + 6, cam.s(0.05, bz), 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#000';
-  ctx.beginPath();
-  ctx.arc(274, 212, 5, 0, Math.PI * 2);
-  ctx.arc(286, 212, 5, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.restore();
+  const fl = projDisc(cam, 0.6, yF, bz, 1.4);
+  drawLightPool(ctx, fl.cx, fl.cy, fl.rx, fl.ry, '255,200,110', 0.16);
 
-  // Bonnie / Foxara u Backstageu (CAM 5 je dio njegove putanje)
+  // Bonnie tip u Backstageu (stoji u otvorenom prostoru desno od kazetofona)
   if ((!state.cleanView || state.devShowChars) && state.entities.baka.loc === '5') {
-    drawFullBodyAnimatronic(ctx, getCharById('baka'), 655, 445, 200, 'room', 0.85);
+    const bp = cam.p(1.65, yF, 4.9);
+    drawFullBodyAnimatronic(ctx, getCharById('baka'), bp[0], bp[1], cam.s(1.85, 4.9), 'room', 0.85);
   }
 
-  // 3D STOL S KAZETOFONOM U PRVOM PLANU
-  const tableTopY = 440;
-  ctx.fillStyle = '#222832';
-  ctx.beginPath();
-  ctx.moveTo(160, tableTopY);
-  ctx.lineTo(740, tableTopY);
-  ctx.lineTo(820, 620);
-  ctx.lineTo(80, 620);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#445163';
-  ctx.lineWidth = 4;
-  ctx.stroke();
-
-  // Prednja fronta stola
-  ctx.fillStyle = '#14181f';
-  ctx.fillRect(80, 620, 740, 100);
-
-  // RETRO KAZETOFON (BOOMBOX) NA STOLU
-  const boxX = 310;
-  const boxY = 415;
-  const boxW = 280;
-  const boxH = 145;
-
-  ctx.fillStyle = '#484f59';
-  ctx.beginPath();
-  ctx.roundRect(boxX, boxY, boxW, boxH, 10);
-  ctx.fill();
-  ctx.strokeStyle = '#222';
-  ctx.lineWidth = 4;
-  ctx.stroke();
-
-  // Zvučnici kazetofona
-  ctx.fillStyle = '#1a1d22';
-  ctx.beginPath();
-  ctx.arc(boxX + 50, boxY + 75, 38, 0, Math.PI * 2);
-  ctx.arc(boxX + boxW - 50, boxY + 75, 38, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Prozor kazete sa zupčanicima koji se okreću!
-  ctx.fillStyle = '#0a0c0e';
-  ctx.fillRect(boxX + 105, boxY + 38, 70, 72);
-  ctx.strokeStyle = '#888';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(boxX + 105, boxY + 38, 70, 72);
-
-  const tapeSpin = state.windingTape ? (Date.now() * 0.035) : (Date.now() * 0.005);
-  const drawReel = (rx, ry) => {
-    ctx.save();
-    ctx.translate(rx, ry);
-    ctx.rotate(tapeSpin);
-    ctx.fillStyle = '#f0f0f0';
-    ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#222';
-    for (let sp = 0; sp < 3; sp++) {
-      ctx.beginPath();
-      ctx.arc(Math.cos(sp * 2.1) * 7, Math.sin(sp * 2.1) * 7, 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  };
-  drawReel(boxX + 124, boxY + 74);
-  drawReel(boxX + 156, boxY + 74);
-
-  // Crveni statusni indikator na kazetofonu
-  const tapeWarn = state.tapeCharge < 30;
-  ctx.fillStyle = tapeWarn && (Math.sin(Date.now() * 0.015) > 0) ? '#ff2222' : '#33ff55';
-  ctx.beginPath();
-  ctx.arc(boxX + 140, boxY + 22, 5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // PUPPET / TAJNI DONATOR POJAVLJIVANJE IZA STOLA
-  if (state.tapeCharge < 55 && !state.entities.puppet.released) {
-    const riseProg = Math.min(1.0, (55 - state.tapeCharge) / 45); // 0 do 1
+  // PUPPET / TAJNI DONATOR izranja iza kazetofona
+  if ((!state.cleanView || state.devShowChars) && state.tapeCharge < 55 && !state.entities.puppet.released) {
+    const riseProg = Math.min(1.0, (55 - state.tapeCharge) / 45);
     const pupY = 410 - riseProg * 110;
     const pupR = 52 + riseProg * 35;
     const pupCfg = getCharById('puppet');
-
+    ctx.fillStyle = '#060606';
+    ctx.fillRect(vx - pupR * 0.5, pupY + pupR * 0.7, pupR, 260);
+    ctx.strokeStyle = '#060606';
+    ctx.lineWidth = pupR * 0.16;
+    ctx.beginPath();
+    ctx.moveTo(vx - pupR * 0.45, pupY + pupR * 1.0);
+    ctx.lineTo(vx - pupR * 1.3, pupY + pupR * 1.9);
+    ctx.moveTo(vx + pupR * 0.45, pupY + pupR * 1.0);
+    ctx.lineTo(vx + pupR * 1.3, pupY + pupR * 1.9);
+    ctx.stroke();
+    ctx.strokeStyle = '#eeeeee';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(vx - pupR * 0.5, pupY + pupR * 1.2);
+    ctx.lineTo(vx + pupR * 0.5, pupY + pupR * 1.2);
+    ctx.stroke();
     if (pupCfg && pupCfg.customImg && drawCircularCoverImage(ctx, pupCfg.customImg, vx, pupY, pupR * 0.85, '#14081c')) {
       ctx.save();
       ctx.strokeStyle = state.tapeCharge < 20 ? '#ff2222' : '#9c27b0';
@@ -6870,10 +10168,8 @@ function drawBackstageCAM5(ctx) {
       ctx.beginPath();
       ctx.arc(vx, pupY, pupR * 0.85, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.shadowBlur = 0;
       ctx.restore();
     } else {
-      // Bijela maska s ljubičastim suzama
       ctx.save();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
@@ -6882,27 +10178,19 @@ function drawBackstageCAM5(ctx) {
       ctx.strokeStyle = '#111';
       ctx.lineWidth = 3;
       ctx.stroke();
-
-      // Crne prazne oči i suze
       ctx.fillStyle = '#050505';
       ctx.beginPath();
       ctx.ellipse(vx - pupR * 0.32, pupY - pupR * 0.15, pupR * 0.18, pupR * 0.28, 0, 0, Math.PI * 2);
       ctx.ellipse(vx + pupR * 0.32, pupY - pupR * 0.15, pupR * 0.18, pupR * 0.28, 0, 0, Math.PI * 2);
       ctx.fill();
-
-      // Ljubičaste pruge suza
       ctx.fillStyle = '#6b1b8a';
       ctx.fillRect(vx - pupR * 0.36, pupY, pupR * 0.1, pupR * 0.7);
       ctx.fillRect(vx + pupR * 0.26, pupY, pupR * 0.1, pupR * 0.7);
-
-      // Crveni ruž / obrazi
       ctx.fillStyle = '#cc1122';
       ctx.beginPath();
       ctx.arc(vx - pupR * 0.48, pupY + pupR * 0.28, pupR * 0.16, 0, Math.PI * 2);
       ctx.arc(vx + pupR * 0.48, pupY + pupR * 0.28, pupR * 0.16, 0, Math.PI * 2);
       ctx.fill();
-
-      // Užarene bijele točke u očima kad je kritično (< 20%)
       if (state.tapeCharge < 20) {
         ctx.fillStyle = '#ffffff';
         ctx.shadowColor = '#ffffff';
@@ -6911,364 +10199,816 @@ function drawBackstageCAM5(ctx) {
         ctx.arc(vx - pupR * 0.32, pupY - pupR * 0.15, 3, 0, Math.PI * 2);
         ctx.arc(vx + pupR * 0.32, pupY - pupR * 0.15, 3, 0, Math.PI * 2);
         ctx.fill();
-        ctx.shadowBlur = 0;
       }
       ctx.restore();
     }
   }
 
+  // Radni stol u prvom planu (prava perspektiva) s alatom i kazetama
+  drawBox3D(ctx, cam, -2.1, 2.1, -1.0, -0.9, 1.1, 2.2, { front: '#2a2f38', top: '#323946', edge: '#4a5566' });
+  [[-1.7, 1.75], [1.4, 1.9], [-0.9, 2.05]].forEach(([tx, tz], i) => {
+    drawBox3D(ctx, cam, tx, tx + 0.11, -0.9, -0.88, tz, tz + 0.07, { top: i % 2 ? '#c03030' : '#20242a', front: '#111', edge: '#000' });
+  });
+  line3D(ctx, cam, [1.0, -0.895, 1.6], [1.35, -0.895, 1.7], '#c9a43a', 4);
+  line3D(ctx, cam, [1.35, -0.895, 1.7], [1.5, -0.895, 1.74], '#b0b8c0', 2);
+
+  // Retro kazetofon (zadržan položaj i veličina zbog igre) sa 3D gornjom plohom
+  const boxX = 310;
+  const boxY = 415;
+  const boxW = 280;
+  const boxH = 145;
+  const fz = 0.86;
+  const backTL = [cam.vpX + (boxX - cam.vpX) * fz, cam.vpY + (boxY - cam.vpY) * fz];
+  const backTR = [cam.vpX + (boxX + boxW - cam.vpX) * fz, cam.vpY + (boxY - cam.vpY) * fz];
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(boxX + boxW / 2, boxY + boxH + 4, boxW * 0.55, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#5a626d';
+  ctx.beginPath();
+  ctx.moveTo(boxX + 10, boxY);
+  ctx.lineTo(boxX + boxW - 10, boxY);
+  ctx.lineTo(backTR[0] - 8, backTR[1]);
+  ctx.lineTo(backTL[0] + 8, backTL[1]);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#2a2f36';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(boxX + 60, boxY + 2);
+  ctx.quadraticCurveTo(boxX + 60, boxY - 34, boxX + boxW / 2, boxY - 36);
+  ctx.quadraticCurveTo(boxX + boxW - 60, boxY - 34, boxX + boxW - 60, boxY + 2);
+  ctx.stroke();
+  const bg = ctx.createLinearGradient(0, boxY, 0, boxY + boxH);
+  bg.addColorStop(0, '#565e69');
+  bg.addColorStop(1, '#3a4049');
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  [boxX + 50, boxX + boxW - 50].forEach((sx) => {
+    const sg = ctx.createRadialGradient(sx, boxY + 75, 4, sx, boxY + 75, 38);
+    sg.addColorStop(0, '#30343a');
+    sg.addColorStop(0.6, '#15171b');
+    sg.addColorStop(1, '#2a2e34');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(sx, boxY + 75, 38, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#6a727c';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+  ctx.fillStyle = '#0a0c0e';
+  ctx.fillRect(boxX + 105, boxY + 38, 70, 72);
+  ctx.strokeStyle = '#888';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(boxX + 105, boxY + 38, 70, 72);
+  const tapeSpin = state.windingTape ? now * 0.035 : now * 0.005;
+  const drawReel = (rx, ry) => {
+    ctx.save();
+    ctx.translate(rx, ry);
+    ctx.rotate(tapeSpin);
+    ctx.fillStyle = '#f0f0f0';
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#222';
+    for (let sp = 0; sp < 3; sp++) {
+      ctx.beginPath();
+      ctx.arc(Math.cos(sp * 2.1) * 7, Math.sin(sp * 2.1) * 7, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+  drawReel(boxX + 124, boxY + 74);
+  drawReel(boxX + 156, boxY + 74);
+  for (let b = 0; b < 5; b++) {
+    ctx.fillStyle = b === 1 && state.windingTape ? '#ffaa00' : '#22262c';
+    ctx.fillRect(boxX + 108 + b * 13, boxY + 116, 10, 12);
+  }
+  const tapeWarn = state.tapeCharge < 30;
+  ctx.fillStyle = tapeWarn && Math.sin(now * 0.015) > 0 ? '#ff2222' : '#33ff55';
+  ctx.beginPath();
+  ctx.arc(boxX + 140, boxY + 22, 5, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawRoomVignette(ctx, 0.6);
   ctx.restore();
 }
 
-// 8. CAM 6: KUHINJA & ROŠTILJ (INFRARED NIGHT-VISION 3D KITCHEN)
+// ============================================================================
+// 6: KUHINJA & ROŠTILJ (NIGHT-VISION, PRAVI ANIMATRONICI IZA ROŠTILJA)
+// ============================================================================
 function drawKitchenCAM6(ctx, someoneInKitchen) {
-  const W = 900, H = 720;
-  const vx = 450, vy = 270;
+  const cam = makeRoomCam(450, 240, 520);
+  const L = 3.0;
+  const R = 3.0;
+  const h = 2.3;
+  const c = 0.6;
+  const zn = 0.9;
+  const zb = 7.5;
+  const yF = -h;
+  const now = Date.now();
+  const top = yF + 0.92;
 
   ctx.save();
-
-  // Infracrveni Night-Vision tamnozeleni filter
-  ctx.fillStyle = '#030d06';
-  ctx.fillRect(0, 0, W, H);
-
-  // Stražnji zid sa zidanim ćevabdžijskim roštiljem
-  ctx.fillStyle = '#08170d';
-  ctx.fillRect(280, 140, 340, 210);
-
-  // Inox kuhinjski pultovi na lijevoj i desnoj strani u perspektivi
-  const drawCounter = (isLeft) => {
-    const cx0 = isLeft ? 0 : W;
-    const cx1 = isLeft ? 280 : 620;
-    ctx.fillStyle = isLeft ? '#0d2b16' : '#0a2412';
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#2c2c2a', ceilFar: '#161615',
+    floorNear: '#3a2e29', floorFar: '#1d1714',
+    wallNear: '#4a4a46', wallFar: '#252523',
+    back: '#30302d'
+  });
+  drawSideWallGrid3D(ctx, cam, -L, zn, zb, top, c, 0.15, 0.15, 'rgba(0,0,0,0.28)', 1);
+  drawSideWallGrid3D(ctx, cam, R, zn, zb, top, c, 0.15, 0.15, 'rgba(0,0,0,0.28)', 1);
+  drawBackWallGrid3D(ctx, cam, zb, -L, R, top, c, 0.15, 'rgba(0,0,0,0.28)', 1);
+  drawTiledFloor3D(ctx, cam, -L, R, zn, zb, yF, 0.4, '#4e3d35', '#3a2d27', '#241b17');
+  [[-0.6, 3.0, 0.35], [1.1, 2.4, 0.25]].forEach(([x, z, r]) => {
+    const d = projDisc(cam, x, yF, z, r);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath();
-    ctx.moveTo(cx0, 480);
-    ctx.lineTo(cx1, 350);
-    ctx.lineTo(cx1, 470);
-    ctx.lineTo(cx0, H);
-    ctx.closePath();
-    ctx.fill();
-
-    // Gornja radna ploha od nehrđajućeg čelika
-    ctx.fillStyle = '#154022';
-    ctx.beginPath();
-    ctx.moveTo(cx0, 430);
-    ctx.lineTo(cx1, 320);
-    ctx.lineTo(cx1, 350);
-    ctx.lineTo(cx0, 480);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#227038';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  };
-  drawCounter(true);
-  drawCounter(false);
-
-  // Viseće tave i lonci s metalne rešetke na stropu
-  ctx.strokeStyle = '#1b4a27';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(180, 90); ctx.lineTo(720, 90);
-  ctx.stroke();
-
-  [240, 340, 560, 660].forEach((px, idx) => {
-    ctx.beginPath();
-    ctx.moveTo(px, 90); ctx.lineTo(px, 140);
-    ctx.stroke();
-    ctx.fillStyle = '#0d2b16';
-    ctx.beginPath();
-    ctx.arc(px, 160, 18 + (idx % 2) * 8, 0, Math.PI * 2);
+    ctx.ellipse(d.cx, d.cy, d.rx, d.ry, 0, 0, Math.PI * 2);
     ctx.fill();
   });
 
-  // ĆEVABDŽIJSKI ROŠTILJ U SREDINI (UŽARENI UGLJEN I ĆEVAPI)
-  const grillX = 330;
-  const grillY = 320;
-  const grillW = 240;
-  const grillH = 110;
-
-  ctx.fillStyle = '#110705';
-  ctx.fillRect(grillX, grillY, grillW, grillH);
-  ctx.strokeStyle = '#441808';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(grillX, grillY, grillW, grillH);
-
-  // Užareni ugljen (Orange/Red embers)
-  const emberPulse = 0.7 + 0.3 * Math.sin(Date.now() * 0.005);
-  ctx.fillStyle = `rgba(255, 60, 10, ${emberPulse * 0.85})`;
-  ctx.fillRect(grillX + 10, grillY + 25, grillW - 20, grillH - 35);
-
-  // Rešetka roštilja
-  ctx.strokeStyle = '#333';
-  ctx.lineWidth = 2.5;
-  for (let gx = grillX + 16; gx < grillX + grillW - 10; gx += 14) {
+  // Stražnji zid: natpis ćevabdžinice, polica s tanjurima, sat, pult s loncima
+  const sign = frontRect(cam, -1.6, 0.0, 1.6, 0.48, zb);
+  ctx.drawImage(getRoomTex('kitchen_sign', 520, 110, paintKitchenSign), sign.x, sign.y, sign.w, sign.h);
+  drawBox3D(ctx, cam, -2.8, -1.8, -0.62, -0.58, 7.2, zb, { front: '#5a5a58', top: '#6a6a68' });
+  for (let i = 0; i < 5; i++) {
+    const pc = cam.p(-2.7 + i * 0.2, -0.45, 7.35);
+    ctx.fillStyle = '#d8d8d4';
     ctx.beginPath();
-    ctx.moveTo(gx, grillY + 15); ctx.lineTo(gx, grillY + grillH - 8); ctx.stroke();
-  }
-
-  // Ćevapi koji cvrče na roštilju!
-  ctx.fillStyle = '#4a2512';
-  for (let c = 0; c < 10; c++) {
-    const cx = grillX + 22 + (c % 5) * 42;
-    const cy = grillY + 35 + Math.floor(c / 5) * 32;
-    ctx.beginPath();
-    ctx.roundRect(cx, cy, 28, 10, 4);
+    ctx.ellipse(pc[0], pc[1], cam.s(0.06, 7.35), cam.s(0.11, 7.35), 0, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  // Dim i iskre koje se dižu s roštilja
-  for (let s = 0; s < 6; s++) {
-    const smokeOffset = ((Date.now() * 0.05 + s * 45) % 160);
-    ctx.fillStyle = 'rgba(255, 120, 40, 0.25)';
-    ctx.beginPath();
-    ctx.arc(grillX + 40 + s * 32, grillY - smokeOffset, 6 + smokeOffset * 0.1, 0, Math.PI * 2);
-    ctx.fill();
+  const clk = cam.p(2.2, -0.2, zb);
+  const cr = cam.s(0.2, zb);
+  ctx.fillStyle = '#e6e6e0';
+  ctx.beginPath();
+  ctx.arc(clk[0], clk[1], cr, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(clk[0], clk[1]);
+  ctx.lineTo(clk[0], clk[1] - cr * 0.7);
+  ctx.moveTo(clk[0], clk[1]);
+  ctx.lineTo(clk[0] + cr * 0.5, clk[1] + cr * 0.15);
+  ctx.stroke();
+  drawBox3D(ctx, cam, -2.95, 2.95, yF, top, 6.9, zb, { front: '#3a3a3a', top: '#6b6b68', edge: '#1c1c1c' });
+  for (let x = -2.95; x < 2.9; x += 0.6) {
+    line3D(ctx, cam, [x, yF + 0.08, 6.9], [x, top - 0.04, 6.9], '#1c1c1c', 1.5);
+    const hp = cam.p(x + 0.5, top - 0.15, 6.9);
+    ctx.fillStyle = '#9a9a96';
+    ctx.fillRect(hp[0] - 1, hp[1], 2, 6);
   }
+  [[-2.2, 0.17], [-1.6, 0.14], [1.9, 0.16]].forEach(([px, pr]) => {
+    drawCylinder3D(ctx, cam, px, 7.2, pr, top, top + pr * 1.6, ['#3a3a3a', '#9a9a96'], '#4a4a48', '#1a1a1a');
+  });
 
-  // SILUETA LIKA PREKO ROŠTILJA AKO JE U KUHINJI (CHODA ILI MUĐA)
+  // Lijevi pult, gornji elementi, letva s noževima
+  drawBox3D(ctx, cam, -L, -2.62, -0.55, 0.35, 1.8, 6.5, { side: '#3c3c3a', edge: '#1a1a1a' });
+  for (let z = 2.4; z < 6.5; z += 0.7) line3D(ctx, cam, [-2.62, -0.55, z], [-2.62, 0.35, z], '#1a1a1a', 1.5);
+  drawWallDecal(ctx, cam, getRoomTex('knife_strip', 400, 90, paintKnifeStrip), [-L, 2.6], [-L, 4.3], top + 0.25, top + 0.65);
+  drawBox3D(ctx, cam, -L, -2.35, yF, top, 1.4, 6.9, { side: '#3b3b3b', top: '#707070', edge: '#1a1a1a' });
+  for (let z = 1.8; z < 6.9; z += 0.65) {
+    line3D(ctx, cam, [-2.35, yF + 0.08, z], [-2.35, top - 0.05, z], '#1a1a1a', 1.5);
+    const hp = cam.p(-2.35, top - 0.14, z + 0.5);
+    ctx.fillStyle = '#9a9a96';
+    ctx.fillRect(hp[0] - 1, hp[1], 2, 6);
+  }
+  drawBox3D(ctx, cam, -2.85, -2.45, top, top + 0.05, 3.1, 3.7, { top: '#7a5a3a', side: '#5a3a1a' });
+
+  // Viseći lonci i tave iznad lijevog pulta
+  line3D(ctx, cam, [-1.9, 0.25, 2.3], [-1.9, 0.25, 4.6], '#5a5a58', 3);
+  [2.6, 3.2, 3.8, 4.3].forEach((z, i) => {
+    const hook = cam.p(-1.9, 0.25, z);
+    const pot = cam.p(-1.9, -0.05 - (i % 2) * 0.08, z);
+    ctx.strokeStyle = '#2a2a2a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(hook[0], hook[1]);
+    ctx.lineTo(pot[0], pot[1]);
+    ctx.stroke();
+    const pr = cam.s(0.14 + (i % 2) * 0.05, z);
+    ctx.fillStyle = i % 2 ? '#4a4a48' : '#5a5148';
+    ctx.beginPath();
+    ctx.ellipse(pot[0], pot[1] + pr, pr * 0.55, pr, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.stroke();
+  });
+
+  // Desno: hladnjak + pult sa sudoperom
+  drawBox3D(ctx, cam, 2.2, R, yF, -0.15, 4.5, 5.6, { side: '#5a5a58', front: '#4a4a48', top: '#6a6a68', edge: '#222' });
+  line3D(ctx, cam, [2.2, -1.0, 4.5], [2.2, -1.0, 5.6], '#222', 2);
+  line3D(ctx, cam, [2.19, -0.5, 4.65], [2.19, -0.85, 4.65], '#a0a09c', 3);
+  line3D(ctx, cam, [2.19, -1.2, 4.65], [2.19, -1.7, 4.65], '#a0a09c', 3);
+  drawBox3D(ctx, cam, 2.35, R, yF, top, 1.4, 4.3, { side: '#3b3b3b', top: '#707070', edge: '#1a1a1a' });
+  fillPoly3D(ctx, cam, [[2.45, top + 0.002, 2.4], [2.9, top + 0.002, 2.4], [2.9, top + 0.002, 3.1], [2.45, top + 0.002, 3.1]], '#2a2a2a', '#8a8a86', 1.5);
+  line3D(ctx, cam, [2.92, top, 2.75], [2.92, top + 0.3, 2.75], '#a0a09c', 3);
+  line3D(ctx, cam, [2.92, top + 0.3, 2.75], [2.7, top + 0.28, 2.75], '#a0a09c', 3);
+  for (let z = 1.8; z < 4.3; z += 0.65) line3D(ctx, cam, [2.35, yF + 0.08, z], [2.35, top - 0.05, z], '#1a1a1a', 1.5);
+
+  // KUHARI: pravi animatronici iza roštilja (otok im skriva noge)
   const allowKitchenChars = !state.cleanView || state.devShowChars;
   const chodaIn = allowKitchenChars && state.entities.choda.loc === '6';
   const mudjaIn = allowKitchenChars && state.entities.mudja.loc === '6';
-
-  if (chodaIn || mudjaIn) {
-    ctx.save();
-    // Toplinska / infracrvena fluorescentna silueta
-    ctx.fillStyle = '#ffaa33';
-    ctx.shadowColor = '#ff5500';
-    ctx.shadowBlur = 24;
-
-    if (chodaIn && mudjaIn) {
-      // Obje siluete stoje zajedno nad roštiljem!
-      const drawSil = (cx) => {
-        ctx.beginPath(); ctx.ellipse(cx, 305, 46, 70, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx, 210, 38, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(cx - 12, 204, 4, 0, Math.PI * 2); ctx.arc(cx + 12, 204, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffaa33';
-        ctx.strokeStyle = '#ffff55'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(cx + 35, 275); ctx.lineTo(cx + 70, 340); ctx.stroke();
-      };
-      drawSil(vx - 70);
-      drawSil(vx + 70);
-      ctx.shadowBlur = 0;
-      ctx.restore();
-
-      ctx.fillStyle = '#ff3344';
-      ctx.font = 'bold 18px Courier New';
-      ctx.textAlign = 'center';
-      ctx.fillText(`🔊 [${getCharById('choda').name.toUpperCase()} I ${getCharById('mudja').name.toUpperCase()} ZAJEDNO CVRČE ĆEVAPE I LUPAJU LONCIMA!]`, vx, H - 45);
-    } else {
-      const ch = getCharById(chodaIn ? 'choda' : 'mudja');
-      // Tijelo
-      ctx.beginPath();
-      ctx.ellipse(vx, 305, 54, 75, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Glava
-      ctx.beginPath();
-      ctx.arc(vx, 205, 44, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Užarene oči
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(vx - 14, 198, 5, 0, Math.PI * 2);
-      ctx.arc(vx + 14, 198, 5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Hvataljka za ćevape / nož u ruci
-      ctx.strokeStyle = '#ffff55';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(vx + 45, 275);
-      ctx.lineTo(vx + 85, 345);
-      ctx.stroke();
-
-      ctx.shadowBlur = 0;
-      ctx.restore();
-
-      // Zvučna notifikacija
-      ctx.fillStyle = '#33ff55';
-      ctx.font = 'bold 20px Courier New';
-      ctx.textAlign = 'center';
-      ctx.fillText(`🔊 [${ch.name.toUpperCase()} CVRČI ĆEVAPE I LUPA LONCIMA!]`, vx, H - 45);
-    }
-  } else {
-    ctx.fillStyle = '#55aa66';
-    ctx.font = 'bold 15px Courier New';
-    ctx.textAlign = 'center';
-    ctx.fillText('● INFRACRVENI NIGHT-VISION FEED // KUHINJA PRAZNA', vx, H - 45);
+  const cooks = [];
+  if (chodaIn && mudjaIn) {
+    cooks.push({ id: 'mudja', X: -0.72, Z: 5.35 }, { id: 'choda', X: 0.72, Z: 5.15 });
+  } else if (chodaIn || mudjaIn) {
+    cooks.push({ id: chodaIn ? 'choda' : 'mudja', X: 0.1, Z: 5.1 });
   }
-
-  // Scanlines night-visiona
-  ctx.fillStyle = 'rgba(0, 255, 100, 0.04)';
-  for (let y = 0; y < H; y += 4) {
-    ctx.fillRect(0, y, W, 2);
-  }
-
-  ctx.restore();
-}
-
-// 9. CAM 7: TOALETI KAFANE (RESTROOMS)
-function drawRestroomsCAM7(ctx) {
-  const W = 900, H = 720;
-  const vx = 450, vy = 270;
-
-  ctx.save();
-  ctx.fillStyle = '#060a08';
-  ctx.fillRect(0, 0, W, H);
-
-  // Stražnji zid toaleta
-  ctx.fillStyle = '#0d1713';
-  ctx.fillRect(320, 160, 260, 200);
-
-  // Prljave bijelo-zelene pločice s fugama na stražnjem zidu
-  ctx.strokeStyle = '#08100c';
-  ctx.lineWidth = 1.5;
-  for (let x = 320; x < 580; x += 26) {
-    ctx.beginPath(); ctx.moveTo(x, 160); ctx.lineTo(x, 360); ctx.stroke();
-  }
-  for (let y = 160; y < 360; y += 26) {
-    ctx.beginPath(); ctx.moveTo(320, y); ctx.lineTo(580, y); ctx.stroke();
-  }
-
-  // Mokri karirani pod u perspektivi
-  const floorTopY = 360;
-  const floorPoly = new Path2D();
-  floorPoly.moveTo(320, floorTopY);
-  floorPoly.lineTo(580, floorTopY);
-  floorPoly.lineTo(W, H);
-  floorPoly.lineTo(0, H);
-  floorPoly.closePath();
-
-  ctx.save();
-  ctx.clip(floorPoly);
-  ctx.fillStyle = '#0f1a14';
-  ctx.fillRect(0, floorTopY, W, H - floorTopY);
-
-  const numRows = 12;
-  const numCols = 8;
-  for (let r = 0; r < numRows; r++) {
-    const t0 = Math.pow(r / numRows, 2.0);
-    const t1 = Math.pow((r + 1) / numRows, 2.0);
-    const y0 = floorTopY + (H - floorTopY) * t0;
-    const y1 = floorTopY + (H - floorTopY) * t1;
-
-    const rowLX0 = 320 * (1 - t0);
-    const rowRX0 = 580 + (W - 580) * t0;
-    const rowLX1 = 320 * (1 - t1);
-    const rowRX1 = 580 + (W - 580) * t1;
-
-    for (let c = 0; c < numCols; c++) {
-      if ((r + c) % 2 === 0) {
-        ctx.fillStyle = '#1c3629';
-        ctx.beginPath();
-        ctx.moveTo(rowLX0 + (rowRX0 - rowLX0) * (c / numCols), y0);
-        ctx.lineTo(rowLX0 + (rowRX0 - rowLX0) * ((c + 1) / numCols), y0);
-        ctx.lineTo(rowLX1 + (rowRX1 - rowLX1) * ((c + 1) / numCols), y1);
-        ctx.lineTo(rowLX1 + (rowRX1 - rowLX1) * (c / numCols), y1);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-  }
-
-  // Vodene lokve na podu
-  ctx.fillStyle = 'rgba(100, 255, 180, 0.12)';
-  ctx.beginPath();
-  ctx.ellipse(450, 520, 110, 32, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // LIJEVA STRANA: 3 WC KABINE U PERSPEKTIVI S GRAFITIMA
-  const drawStall = (sx0, sx1, sy0, sy1, label) => {
-    ctx.fillStyle = '#3b281c';
+  cooks.sort((a, b) => b.Z - a.Z).forEach((ck) => {
+    const gp = cam.p(ck.X, yF, ck.Z);
+    const sh = projDisc(cam, ck.X, yF, ck.Z, 0.45);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath();
-    ctx.moveTo(sx0, 0); ctx.lineTo(sx1, sy0);
-    ctx.lineTo(sx1, sy1); ctx.lineTo(sx0, H);
-    ctx.closePath();
+    ctx.ellipse(sh.cx, sh.cy, sh.rx, sh.ry, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#1b120c';
-    ctx.lineWidth = 4;
+    drawFullBodyAnimatronic(ctx, getCharById(ck.id), gp[0], gp[1], cam.s(1.82, ck.Z), 'room', 1.0);
+    const armDir = ck.X > 0 ? -1 : 1;
+    const hand = cam.p(ck.X + armDir * 0.28, yF + 1.0, ck.Z - 0.3);
+    const tip = cam.p(ck.X + armDir * 0.22, yF + 0.9, ck.Z - 0.95);
+    ctx.strokeStyle = '#c8c8c4';
+    ctx.lineWidth = Math.max(2, cam.s(0.025, ck.Z));
+    ctx.beginPath();
+    ctx.moveTo(hand[0], hand[1]);
+    ctx.lineTo(tip[0], tip[1]);
     ctx.stroke();
-
-    // Kvaka i indikator
-    ctx.fillStyle = '#cc2222';
-    ctx.beginPath();
-    ctx.arc((sx0 + sx1) / 2, (sy0 + sy1) / 2, 5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Grafiti
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.font = 'bold 9px Courier New';
-    ctx.fillText(label, (sx0 + sx1) / 2, (sy0 + sy1) / 2 - 35);
-  };
-  drawStall(0, 150, 80, 480, 'MILE BOG');
-  drawStall(150, 240, 120, 410, 'BEŽI!');
-  drawStall(240, 320, 160, 360, 'WC 3');
-
-  // DESNA STRANA: UMIVAONICI I NAPUKNUTO OGLEDALO
-  ctx.fillStyle = '#112219';
-  ctx.beginPath();
-  ctx.moveTo(W, 0); ctx.lineTo(580, 160);
-  ctx.lineTo(580, 360); ctx.lineTo(W, H);
-  ctx.closePath();
-  ctx.fill();
-
-  // Veliko napuknuto ogledalo iznad umivaonika
-  ctx.fillStyle = '#263b32';
-  ctx.beginPath();
-  ctx.moveTo(850, 140); ctx.lineTo(620, 190);
-  ctx.lineTo(620, 330); ctx.lineTo(850, 380);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#668877';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // Paučina pukotina na staklu ogledala
-  ctx.strokeStyle = '#aaeedd';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(730, 260); ctx.lineTo(690, 220);
-  ctx.moveTo(730, 260); ctx.lineTo(790, 230);
-  ctx.moveTo(730, 260); ctx.lineTo(740, 320);
-  ctx.stroke();
-
-  // Porculanski umivaonici
-  [0.35, 0.75].forEach(t => {
-    const sinkX = 580 + (W - 580) * t;
-    const sinkY = 360 + (H - 360) * t * 0.75;
-    ctx.fillStyle = '#e8f0ec';
-    ctx.beginPath();
-    ctx.ellipse(sinkX - 25, sinkY, 34, 18, 0.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#888';
-    ctx.fillRect(sinkX - 28, sinkY - 26, 6, 16); // Slavina
   });
 
-  // Žuti plastični stožac "PAZI: KLIZAV POD" u prvom planu
-  ctx.fillStyle = '#e6c300';
-  ctx.beginPath();
-  ctx.moveTo(480, 520);
-  ctx.lineTo(505, 595);
-  ctx.lineTo(455, 595);
-  ctx.closePath();
+  // Otok s ćevabdžijskim roštiljem
+  drawBox3D(ctx, cam, -1.3, 1.3, yF, yF + 0.9, 3.6, 4.4, { front: '#4b4b4b', top: '#6e6e6e', edge: '#1d1d1d' });
+  const fr = frontRect(cam, -1.3, yF, 1.3, yF + 0.9, 3.6);
+  ctx.strokeStyle = '#2a2a2a';
+  ctx.lineWidth = 2;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(fr.x + (fr.w * i) / 4, fr.y + fr.h * 0.12);
+    ctx.lineTo(fr.x + (fr.w * i) / 4, fr.y + fr.h * 0.88);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = '#9a9a96';
+    ctx.beginPath();
+    ctx.arc(fr.x + (fr.w * (i + 0.5)) / 4, fr.y + fr.h * 0.2, Math.max(2, fr.h * 0.04), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#2a2a2a';
+  ctx.fillRect(fr.x, fr.y + fr.h * 0.9, fr.w, fr.h * 0.1);
+  const gy = yF + 0.905;
+  const ember = 0.75 + 0.25 * Math.sin(now * 0.005);
+  pathPoly3D(ctx, cam, [[-1.12, gy, 3.72], [1.12, gy, 3.72], [1.12, gy, 4.28], [-1.12, gy, 4.28]]);
+  const coalG = ctx.createLinearGradient(0, cam.p(0, gy, 4.28)[1], 0, cam.p(0, gy, 3.72)[1]);
+  coalG.addColorStop(0, `rgba(255, 90, 20, ${0.75 * ember})`);
+  coalG.addColorStop(1, `rgba(255, 170, 60, ${0.95 * ember})`);
+  ctx.fillStyle = coalG;
   ctx.fill();
-  ctx.fillStyle = '#000';
-  ctx.font = 'bold 8px Courier New';
-  ctx.fillText('WET FLOOR', 480, 575);
+  for (let x = -1.05; x <= 1.06; x += 0.1) line3D(ctx, cam, [x, gy + 0.01, 3.74], [x, gy + 0.01, 4.26], '#2a2a2a', 1.5);
+  ctx.lineCap = 'round';
+  for (let row = 0; row < 2; row++) {
+    for (let i = 0; i < 6; i++) {
+      const cx = -0.85 + i * 0.34;
+      const cz = 3.85 + row * 0.25;
+      const a = cam.p(cx - 0.09, gy + 0.03, cz);
+      const b = cam.p(cx + 0.09, gy + 0.03, cz);
+      ctx.strokeStyle = '#5a2a10';
+      ctx.lineWidth = Math.max(2, cam.s(0.04, cz));
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    }
+  }
+  ctx.lineCap = 'butt';
+  for (let s = 0; s < 7; s++) {
+    const t = ((now * 0.00045 + s * 0.14) % 1);
+    const sp = cam.p(-0.8 + s * 0.27 + Math.sin(t * 6 + s) * 0.08, gy + t * 1.4, 4.0);
+    const sr = cam.s(0.08 + t * 0.22, 4.0);
+    const sg = ctx.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], sr);
+    sg.addColorStop(0, `rgba(200,200,200,${0.22 * (1 - t)})`);
+    sg.addColorStop(1, 'rgba(200,200,200,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(sp[0], sp[1], sr, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  // Treperava neonska cijev na stropu
-  const neonBlink = Math.sin(Date.now() * 0.02) > -0.3;
-  ctx.fillStyle = neonBlink ? '#cceeff' : '#1a2924';
-  ctx.shadowColor = neonBlink ? '#88ccff' : 'transparent';
-  ctx.shadowBlur = neonBlink ? 20 : 0;
-  ctx.fillRect(vx - 50, 45, 100, 7);
-  ctx.shadowBlur = 0;
+  // Napa iznad roštilja
+  drawBox3D(ctx, cam, -0.35, 0.35, 0.45, c, 3.85, 4.15, { front: '#4e4e4e', edge: '#1d1d1d' });
+  drawBox3D(ctx, cam, -1.15, 1.15, 0.05, 0.45, 3.65, 4.35, { front: '#565656', bottom: '#3a3a3a', edge: '#1d1d1d' });
+  [-0.6, 0.6].forEach((lx) => {
+    const lp = cam.p(lx, 0.05, 4.0);
+    ctx.save();
+    ctx.fillStyle = '#fff2c0';
+    ctx.shadowColor = '#ffd080';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.ellipse(lp[0], lp[1], cam.s(0.1, 4.0), cam.s(0.03, 4.0), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
 
+  applyNightVision(ctx);
+  drawRoomVignette(ctx, 0.55);
+
+  if (cooks.length === 2) {
+    drawCamCaption(ctx, `🔊 [${getCharById('choda').name.toUpperCase()} I ${getCharById('mudja').name.toUpperCase()} ZAJEDNO CVRČE ĆEVAPE I LUPAJU LONCIMA!]`, '#ff4455');
+  } else if (cooks.length === 1) {
+    drawCamCaption(ctx, `🔊 [${getCharById(cooks[0].id).name.toUpperCase()} CVRČI ĆEVAPE I LUPA LONCIMA!]`, '#33ff55');
+  } else {
+    drawCamCaption(ctx, '● INFRACRVENI NIGHT-VISION FEED // KUHINJA PRAZNA', '#55cc77');
+  }
   ctx.restore();
 }
+
+// ============================================================================
+// 7: TOALETI KAFANE (WC KABINE, UMIVAONICI, NAPUKNUTO OGLEDALO)
+// ============================================================================
+function drawWetFloorSign3D(ctx, cam, X, Z, yF) {
+  const hgt = 0.62;
+  const bl = cam.p(X - 0.17, yF, Z - 0.05);
+  const br = cam.p(X + 0.17, yF, Z - 0.05);
+  const tl = cam.p(X - 0.08, yF + hgt, Z + 0.06);
+  const tr = cam.p(X + 0.08, yF + hgt, Z + 0.06);
+  const bl2 = cam.p(X - 0.17, yF, Z + 0.18);
+  const br2 = cam.p(X + 0.17, yF, Z + 0.18);
+  const sh = projDisc(cam, X, yF, Z + 0.06, 0.3);
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(sh.cx, sh.cy, sh.rx, sh.ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#9a8200';
+  ctx.beginPath();
+  ctx.moveTo(tl[0], tl[1]);
+  ctx.lineTo(tr[0], tr[1]);
+  ctx.lineTo(br2[0], br2[1]);
+  ctx.lineTo(bl2[0], bl2[1]);
+  ctx.closePath();
+  ctx.fill();
+  const g = ctx.createLinearGradient(bl[0], 0, br[0], 0);
+  g.addColorStop(0, '#d8b400');
+  g.addColorStop(0.5, '#f4d21a');
+  g.addColorStop(1, '#c9a600');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(bl[0], bl[1]);
+  ctx.lineTo(br[0], br[1]);
+  ctx.lineTo(tr[0], tr[1]);
+  ctx.lineTo(tl[0], tl[1]);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#6a5800';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  const widthAt = (t) => (br[0] - bl[0]) * (1 - t) + (tr[0] - tl[0]) * t;
+  const yAt = (t) => bl[1] + (tl[1] - bl[1]) * t;
+  const cxAt = (t) => (bl[0] + br[0]) / 2 * (1 - t) + (tl[0] + tr[0]) / 2 * t;
+  const triT = 0.72;
+  const triW = widthAt(triT) * 0.45;
+  ctx.fillStyle = '#111';
+  ctx.beginPath();
+  ctx.moveTo(cxAt(triT), yAt(triT) - triW * 0.5);
+  ctx.lineTo(cxAt(triT) + triW * 0.5, yAt(triT) + triW * 0.38);
+  ctx.lineTo(cxAt(triT) - triW * 0.5, yAt(triT) + triW * 0.38);
+  ctx.closePath();
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#111';
+  fillTextFit(ctx, 'PAZI!', cxAt(0.47), yAt(0.47), widthAt(0.47) * 0.78, widthAt(0.47) * 0.24);
+  fillTextFit(ctx, 'KLIZAV POD', cxAt(0.27), yAt(0.27), widthAt(0.27) * 0.8, widthAt(0.27) * 0.16);
+}
+
+function drawRestroomsCAM7(ctx) {
+  const cam = makeRoomCam(450, 228, 520);
+  const L = 2.2;
+  const R = 2.2;
+  const h = 2.3;
+  const c = 0.55;
+  const zn = 0.9;
+  const zb = 7;
+  const yF = -h;
+  const now = Date.now();
+  const neonOn = Math.sin(now * 0.02) > -0.3;
+
+  ctx.save();
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#131c18', ceilFar: '#080c0a',
+    floorNear: '#13221b', floorFar: '#0a120e',
+    wallNear: '#2a4236', wallFar: '#101b16',
+    back: '#18291f'
+  });
+  drawSideWallGrid3D(ctx, cam, -L, zn, zb, yF, c, 0.2, 0.2, 'rgba(0,0,0,0.3)', 1);
+  drawSideWallGrid3D(ctx, cam, R, zn, zb, yF, c, 0.2, 0.2, 'rgba(0,0,0,0.3)', 1);
+  drawBackWallGrid3D(ctx, cam, zb, -L, R, yF, c, 0.2, 'rgba(0,0,0,0.3)', 1);
+  [-L, R].forEach((X) => {
+    fillPoly3D(ctx, cam, [[X, yF + 1.2, zn], [X, yF + 1.2, zb], [X, yF + 1.32, zb], [X, yF + 1.32, zn]], '#0f2a1f');
+  });
+  fillPoly3D(ctx, cam, [[-L, yF + 1.2, zb], [R, yF + 1.2, zb], [R, yF + 1.32, zb], [-L, yF + 1.32, zb]], '#0f2a1f');
+
+  drawTiledFloor3D(ctx, cam, -L, R, zn, zb, yF, 0.35, '#21402f', '#101d17', '#0a120e');
+  const drain = projDisc(cam, 0.1, yF, 4.0, 0.12);
+  ctx.fillStyle = '#0a0c0b';
+  ctx.beginPath();
+  ctx.ellipse(drain.cx, drain.cy, drain.rx, drain.ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#4a5a52';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  const puddle = projDisc(cam, 0.2, yF, 3.9, 0.9);
+  drawLightPool(ctx, puddle.cx, puddle.cy, puddle.rx, puddle.ry, neonOn ? '170,230,255' : '60,90,80', 0.22);
+  const tubeRef = cam.p(0, yF, 3.6);
+  if (neonOn) {
+    ctx.fillStyle = 'rgba(200, 240, 255, 0.2)';
+    ctx.fillRect(tubeRef[0] - cam.s(0.1, 3.6), tubeRef[1] - cam.s(0.6, 3.6) * 0.25, cam.s(0.2, 3.6), cam.s(1.2, 3.6) * 0.25);
+  }
+
+  // DESNA STRANA: ogledalo, pult s umivaonicima, sušilo, kanta
+  drawWallDecal(ctx, cam, getRoomTex('wc_mirror', 600, 220, paintWcMirror), [R, 5.4], [R, 2.3], yF + 1.08, yF + 1.9);
+  drawBox3D(ctx, cam, 1.7, R, yF + 0.55, yF + 0.78, 2.2, 5.6, { side: '#8a978f', edge: '#5a6660' });
+  drawBox3D(ctx, cam, 1.62, R, yF + 0.78, yF + 0.86, 2.2, 5.6, { side: '#d9e3dc', top: '#c9d4cd', edge: '#7a8a80' });
+  [3.0, 4.7].forEach((sz) => {
+    const basin = projDisc(cam, 1.92, yF + 0.862, sz, 0.2);
+    ctx.fillStyle = '#eef4f0';
+    ctx.beginPath();
+    ctx.ellipse(basin.cx, basin.cy, basin.rx, basin.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#7a8a82';
+    ctx.beginPath();
+    ctx.ellipse(basin.cx, basin.cy + basin.ry * 0.12, basin.rx * 0.78, basin.ry * 0.7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    line3D(ctx, cam, [2.13, yF + 0.86, sz], [2.13, yF + 1.06, sz], '#c9d0d4', Math.max(2, cam.s(0.025, sz)));
+    line3D(ctx, cam, [2.13, yF + 1.06, sz], [1.98, yF + 1.04, sz], '#c9d0d4', Math.max(2, cam.s(0.022, sz)));
+    line3D(ctx, cam, [1.92, yF + 0.55, sz], [1.92, yF + 0.3, sz], '#5a6660', Math.max(2, cam.s(0.03, sz)));
+    line3D(ctx, cam, [1.92, yF + 0.3, sz], [R, yF + 0.3, sz], '#5a6660', Math.max(2, cam.s(0.03, sz)));
+  });
+  drawBox3D(ctx, cam, R - 0.13, R, yF + 1.1, yF + 1.36, 5.9, 6.2, { side: '#c9d0d4', front: '#aab2b8', top: '#e0e6ea', edge: '#5a6268' });
+  drawCylinder3D(ctx, cam, 1.85, 6.4, 0.18, yF, yF + 0.55, ['#1e2a24', '#4a5e54'], '#101814', '#0a0f0c');
+
+  // LIJEVA STRANA: tri WC kabine (vrata, pregrade, grafiti)
+  const stallX = -1.2;
+  const bounds = [6.3, 4.85, 3.4, 1.95];
+  const yGap = yF + 0.16;
+  const yTopP = yF + 2.0;
+  const labels = ['WC 3', 'BEŽI!', 'MILE BOG'];
+  fillPoly3D(ctx, cam, [[-L, yGap, bounds[0]], [stallX, yGap, bounds[0]], [stallX, yTopP, bounds[0]], [-L, yTopP, bounds[0]]], '#35261b', '#1a120c', 1.5);
+  for (let i = 0; i < 3; i++) {
+    const zFar = bounds[i];
+    const zNear = bounds[i + 1];
+    const d0 = zNear + 0.06;
+    const d1 = zFar - 0.06;
+    fillPoly3D(ctx, cam, [[stallX, yGap, zNear], [stallX, yGap, d0], [stallX, yTopP, d0], [stallX, yTopP, zNear]], '#2a1d14');
+    fillPoly3D(ctx, cam, [[stallX, yGap, d1], [stallX, yGap, zFar], [stallX, yTopP, zFar], [stallX, yTopP, d1]], '#2a1d14');
+    const ajar = i === 1;
+    if (ajar) {
+      fillPoly3D(ctx, cam, [[stallX, yGap, d0], [stallX, yGap, d1], [stallX, yTopP, d1], [stallX, yTopP, d0]], '#0b1410');
+      const tz = (zNear + zFar) / 2;
+      drawCylinder3D(ctx, cam, -1.72, tz, 0.19, yF, yF + 0.44, ['#9aa69e', '#eef4f0'], '#d8e0da', '#5a6660');
+      drawBox3D(ctx, cam, -2.15, -1.92, yF + 0.44, yF + 0.88, tz - 0.2, tz + 0.2, { side: '#c9d4cd', front: '#b8c4bc', top: '#e0e8e2' });
+      const ang = 0.98;
+      const dw = d1 - d0;
+      const ex = stallX - Math.sin(ang) * dw;
+      const ez = d0 + Math.cos(ang) * dw;
+      fillPoly3D(ctx, cam, [[stallX, yGap, d0], [ex, yGap, ez], [ex, yTopP - 0.05, ez], [stallX, yTopP - 0.05, d0]], '#4a3322', '#1a120c', 1.5);
+      drawWallDecal(ctx, cam, getRoomTex(`graffiti_${i}`, 220, 120, paintStallGraffiti(labels[i], i)), [stallX - 0.01, d0 + 0.02], [ex + 0.01, ez - 0.02], yF + 1.15, yF + 1.55);
+    } else {
+      const dg = ctx.createLinearGradient(cam.p(stallX, 0, d0)[0], 0, cam.p(stallX, 0, d1)[0], 0);
+      dg.addColorStop(0, '#4a3322');
+      dg.addColorStop(1, '#2e2016');
+      fillPoly3D(ctx, cam, [[stallX, yGap, d0], [stallX, yGap, d1], [stallX, yTopP - 0.05, d1], [stallX, yTopP - 0.05, d0]], dg, '#1a120c', 1.5);
+      drawWallDecal(ctx, cam, getRoomTex(`graffiti_${i}`, 220, 120, paintStallGraffiti(labels[i], i)), [stallX + 0.002, d0 + 0.1], [stallX + 0.002, d1 - 0.1], yF + 1.15, yF + 1.55);
+      const ind = cam.p(stallX + 0.01, yF + 1.0, d1 - 0.1);
+      ctx.fillStyle = '#cc2222';
+      ctx.fillRect(ind[0] - 2, ind[1] - cam.s(0.03, d1), 4, cam.s(0.06, d1));
+      const knob = cam.p(stallX + 0.02, yF + 0.95, d1 - 0.12);
+      ctx.fillStyle = '#b0b8bc';
+      ctx.beginPath();
+      ctx.arc(knob[0], knob[1], Math.max(1.5, cam.s(0.025, d1)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    fillPoly3D(ctx, cam, [[-L, yGap, zNear], [stallX, yGap, zNear], [stallX, yTopP, zNear], [-L, yTopP, zNear]], '#35261b', '#1a120c', 1.5);
+    const foot = cam.p(stallX, yF, zNear);
+    ctx.fillStyle = '#9aa2a6';
+    ctx.fillRect(foot[0] - 2, cam.p(stallX, yGap, zNear)[1], 4, foot[1] - cam.p(stallX, yGap, zNear)[1]);
+  }
+  line3D(ctx, cam, [stallX, yTopP + 0.02, 1.0], [stallX, yTopP + 0.02, bounds[0]], '#9aa2a6', 2.5);
+
+  drawWetFloorSign3D(ctx, cam, 0.2, 3.2, yF);
+
+  drawCeilingTube3D(ctx, cam, 0, c, 3.6, 0.6, 0.12, neonOn, '#d8f0ff');
+  if (neonOn) {
+    const tp = cam.p(0, c, 3.6);
+    const fl = cam.p(0, yF, 3.6);
+    drawLightCone(ctx, tp[0], tp[1] + 4, cam.s(0.3, 3.6), fl[1], cam.s(3.0, 3.6), '200,235,255', 0.07);
+  } else {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.fillRect(0, 0, ROOM_W, ROOM_H);
+  }
+  drawRoomVignette(ctx, 0.6);
+  ctx.restore();
+}
+
+
+
+// 4. CAM 3: ŠPAJZA S GAJBAMA PIVA (SUPPLY CLOSET) - PRAVA 3D PERSPEKTIVA
+function paintBeerCrateFace(name, bg, accent, textCol = '#ffffff') {
+  return (g, w, h) => {
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,0.22)';
+    g.fillRect(0, 0, w, h * 0.14);
+    g.fillRect(0, h * 0.86, w, h * 0.14);
+    // Ručka gajbe (izrez u plastici)
+    g.fillStyle = '#0d0f12';
+    g.beginPath();
+    g.roundRect(w * 0.32, h * 0.17, w * 0.36, h * 0.14, 6);
+    g.fill();
+    // Središnja traka za brend
+    g.fillStyle = accent;
+    g.fillRect(8, h * 0.4, w - 16, h * 0.4);
+    g.strokeStyle = 'rgba(0,0,0,0.45)';
+    g.lineWidth = 3;
+    g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = textCol;
+    fillTextFit(g, name, w / 2, h * 0.6, w * 0.82, h * 0.28);
+  };
+}
+
+function paintCardboardBox(label) {
+  return (g, w, h) => {
+    g.fillStyle = '#7d5f3c';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,0.18)';
+    g.fillRect(0, 0, w, h * 0.12);
+    g.strokeStyle = '#3f2e1c';
+    g.lineWidth = 4;
+    g.strokeRect(2, 2, w - 4, h - 4);
+    g.fillStyle = 'rgba(215, 195, 145, 0.55)';
+    g.fillRect(w * 0.42, 0, w * 0.16, h * 0.3);
+    g.fillStyle = '#24180d';
+    fillTextFit(g, label, w / 2, h * 0.58, w * 0.82, h * 0.24);
+  };
+}
+
+function paintClosetClipboard(g, w, h) {
+  g.fillStyle = '#5a3a1e';
+  g.beginPath();
+  g.roundRect(4, 12, w - 8, h - 16, 8);
+  g.fill();
+  g.fillStyle = '#9aa2a8';
+  g.fillRect(w * 0.34, 4, w * 0.32, 18);
+  g.save();
+  g.translate(12, 26);
+  paintAgedPaper(g, w - 24, h - 40, '#ece3cc');
+  g.fillStyle = '#8a1414';
+  fillTextFit(g, 'INVENTURA', (w - 24) / 2, 20, w - 36, 16);
+  const rows = ['OŽUJSKO   24x', 'KARLOV.   18x', 'JELEN     12x', 'AJVAR     9x', 'KRASTAV.  6x'];
+  g.fillStyle = '#222';
+  rows.forEach((r, i) => {
+    fillTextFit(g, r, (w - 24) / 2, 46 + i * 22, w - 38, 12);
+  });
+  g.restore();
+}
+
+function drawSupplyClosetCAM3(ctx) {
+  const cam = makeRoomCam(450, 235, 520);
+  const L = 1.95;
+  const R = 1.95;
+  const h = 2.3;
+  const c = 0.7;
+  const zn = 0.9;
+  const zb = 6.2;
+  const yF = -h;
+  const now = Date.now();
+
+  ctx.save();
+  drawRoomShell(ctx, cam, {
+    L, R, h, c, zn, zb,
+    ceilNear: '#101418', ceilFar: '#06080a',
+    floorNear: '#1a2026', floorFar: '#0a0d10',
+    wallNear: '#20262e', wallFar: '#0c0f13',
+    back: '#12161c'
+  });
+
+  // 1. Betonski zidovi s fugama i pod s pločama + centralni odvod
+  drawSideWallGrid3D(ctx, cam, -L, zn, zb, yF, c, 0.65, 0.32, 'rgba(0,0,0,0.32)', 1);
+  drawSideWallGrid3D(ctx, cam, R, zn, zb, yF, c, 0.65, 0.32, 'rgba(0,0,0,0.32)', 1);
+  drawBackWallGrid3D(ctx, cam, zb, -L, R, yF, c, 0.35, 'rgba(0,0,0,0.3)', 1);
+  drawTiledFloor3D(ctx, cam, -L, R, zn, zb, yF, 0.65, '#1d2329', '#171c21', '#0c0f12');
+
+  // Vlažna mrlja i metalna rešetka odvoda u sredini poda
+  const puddle = projDisc(cam, 0, yF + 0.002, 3.65, 0.62);
+  drawLightPool(ctx, puddle.cx, puddle.cy, puddle.rx, puddle.ry, '110,165,195', 0.2);
+  const drain = projDisc(cam, 0, yF + 0.004, 3.65, 0.22);
+  ctx.fillStyle = '#07090b';
+  ctx.beginPath();
+  ctx.ellipse(drain.cx, drain.cy, drain.rx, drain.ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#404850';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  for (let i = -3; i <= 3; i++) {
+    const gx = drain.cx + (i / 4) * drain.rx;
+    ctx.beginPath();
+    ctx.moveTo(gx, drain.cy - drain.ry * 0.72);
+    ctx.lineTo(gx, drain.cy + drain.ry * 0.72);
+    ctx.stroke();
+  }
+
+  // 2. Stražnji zid: vodovodna cijev s ventilom, kapljica vode, inventura, metla i kanta
+  const pipeY = 0.12;
+  fillPoly3D(ctx, cam, [[-L, pipeY - 0.05, zb - 0.08], [R, pipeY - 0.05, zb - 0.08], [R, pipeY + 0.05, zb - 0.08], [-L, pipeY + 0.05, zb - 0.08]], '#52341c', '#241509', 1.2);
+  line3D(ctx, cam, [-L, pipeY + 0.02, zb - 0.09], [R, pipeY + 0.02, zb - 0.09], 'rgba(255,190,140,0.2)', 1);
+  // Crveni ventil na cijevi
+  const vPos = cam.p(-0.95, pipeY, zb - 0.12);
+  const vr = cam.s(0.11, zb - 0.12);
+  ctx.strokeStyle = '#9c1c1c';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(vPos[0], vPos[1], vr, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(vPos[0] - vr, vPos[1]); ctx.lineTo(vPos[0] + vr, vPos[1]);
+  ctx.moveTo(vPos[0], vPos[1] - vr); ctx.lineTo(vPos[0], vPos[1] + vr);
+  ctx.stroke();
+
+  // Tabla s inventurom na stražnjem zidu
+  const clipR = frontRect(cam, 0.25, -0.95, 0.9, -0.25, zb - 0.01);
+  ctx.drawImage(getRoomTex('closet_clipboard', 160, 180, paintClosetClipboard), clipR.x, clipR.y, clipR.w, clipR.h);
+
+  // Metla u stražnjem lijevom kutu i metalna kanta u desnom
+  line3D(ctx, cam, [-0.88, yF + 0.18, 5.85], [-0.45, yF + 1.55, 6.08], '#6e4c2a', 3.5);
+  fillPoly3D(ctx, cam, [[-1.08, yF, 5.85], [-0.68, yF, 5.85], [-0.76, yF + 0.2, 5.85], [-1.0, yF + 0.2, 5.85]], '#8c7238', '#3a2d12', 1);
+  drawCylinder3D(ctx, cam, 0.8, 5.75, 0.2, yF, yF + 0.42, ['#3a424a', '#7c8792'], '#242a30', '#14181c');
+  line3D(ctx, cam, [0.8, yF + 0.32, 5.75], [0.55, yF + 1.48, 6.05], '#7a5632', 3);
+
+  // Kapljica vode koja pada s cijevi u odvod + valić na lokvi
+  const dropCycle = ((now * 0.00055) % 1);
+  if (dropCycle < 0.85) {
+    const t = dropCycle / 0.85;
+    const dropY = pipeY - 0.06 + (yF - (pipeY - 0.06)) * (t * t);
+    const dp = cam.p(0, dropY, 3.65 + (zb - 3.65) * (1 - t * 0.45));
+    ctx.fillStyle = '#8ad8ff';
+    ctx.beginPath();
+    ctx.ellipse(dp[0], dp[1], 2.5, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    const rt = (dropCycle - 0.85) / 0.15;
+    ctx.strokeStyle = `rgba(140, 220, 255, ${(1 - rt) * 0.55})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(drain.cx, drain.cy, drain.rx * (0.4 + rt * 1.4), drain.ry * (0.4 + rt * 1.4), 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 3. Lijevi i desni 3D čelični regali s gajbama piva (donje 3 police) i teglama ajvara (gornja polica)
+  const crateSpecs = [
+    { key: 'ozujsko', name: 'OŽUJSKO', bg: '#d9a800', accent: '#9e1919', top: '#e8bd20', side: '#a67f00', bottle: '#4a2b12' },
+    { key: 'karlov',  name: 'KARLOVAČKO', bg: '#1e7a2f', accent: '#124a1c', top: '#2b943e', side: '#155821', bottle: '#1f4f22' },
+    { key: 'jelen',   name: 'JELEN', bg: '#b81d1d', accent: '#f2c200', top: '#d02a2a', side: '#801212', bottle: '#4a2b12', txt: '#1a1006' }
+  ];
+  const shelfYs = [yF + 0.14, yF + 0.72, yF + 1.30, yF + 1.88];
+  const baysZ = [
+    { z0: 4.35, z1: 5.2 },
+    { z0: 3.05, z1: 3.9 },
+    { z0: 1.75, z1: 2.6 }
+  ];
+
+  const drawRack3D = (isLeft) => {
+    const xOuter = isLeft ? -1.92 : 1.08;
+    const xInner = isLeft ? -1.08 : 1.92;
+    const xFace = isLeft ? -1.08 : 1.08;
+
+    // Stražnji i prednji stupovi regala
+    [5.3, 4.05, 2.8, 1.55].forEach((pz) => {
+      drawBox3D(ctx, cam, xOuter, xOuter + 0.06, yF, yF + 2.52, pz - 0.03, pz + 0.03, { front: '#2c343e', side: '#1e242c', edge: '#0d1014' });
+      drawBox3D(ctx, cam, xInner - 0.06, xInner, yF, yF + 2.52, pz - 0.03, pz + 0.03, { front: '#363f4b', side: '#232a33', edge: '#0e1116' });
+    });
+
+    // Crtaj police od najdaljeg reda prema najbližem
+    baysZ.forEach((bay, bi) => {
+      shelfYs.forEach((sy, si) => {
+        // Ploča police
+        drawBox3D(ctx, cam, xOuter, xInner, sy - 0.04, sy, bay.z0 - 0.18, bay.z1 + 0.18, {
+          front: '#313944', top: '#444e5c', side: '#262d36', edge: '#11151a'
+        });
+
+        if (si < 3) {
+          // Gajba piva na polici
+          const spec = crateSpecs[(bi + si + (isLeft ? 0 : 1)) % crateSpecs.length];
+          const cX0 = isLeft ? xOuter + 0.08 : xInner - 0.78;
+          const cX1 = isLeft ? xOuter + 0.78 : xInner - 0.08;
+          const cY1 = sy + 0.38;
+          drawBox3D(ctx, cam, cX0, cX1, sy, cY1, bay.z0 + 0.04, bay.z1 - 0.04, {
+            front: spec.bg, side: spec.side, top: '#17191c', edge: '#0e1012'
+          });
+          // Dekal brenda na unutarnjoj strani gajbe (okrenutoj prema prolazu - u pravoj 3D perspektivi!)
+          const tex = getRoomTex(`crate_${spec.key}`, 220, 120, paintBeerCrateFace(spec.name, spec.bg, spec.accent, spec.txt || '#ffffff'));
+          if (isLeft) {
+            drawWallDecal(ctx, cam, tex, [cX1 + 0.002, bay.z0 + 0.05], [cX1 + 0.002, bay.z1 - 0.05], sy + 0.01, cY1 - 0.01);
+          } else {
+            drawWallDecal(ctx, cam, tex, [cX0 - 0.002, bay.z1 - 0.05], [cX0 - 0.002, bay.z0 + 0.05], sy + 0.01, cY1 - 0.01);
+          }
+          // Grlići boca koji vire iz vrha gajbe
+          for (let bz = 0; bz < 3; bz++) {
+            const zz = bay.z0 + 0.18 + bz * 0.24;
+            for (let bx = 0; bx < 2; bx++) {
+              const xx = cX0 + 0.22 + bx * 0.26;
+              drawCylinder3D(ctx, cam, xx, zz, 0.032, cY1 - 0.02, cY1 + 0.095, ['#1c1108', spec.bottle], '#c9a43a');
+            }
+          }
+        } else {
+          // Gornja polica: staklenke ajvara i kiselih krastavaca + kartonske kutije (nikad ne zaklanjaju gajbe!)
+          if (bi === 0) {
+            const bX0 = isLeft ? xOuter + 0.1 : xInner - 0.72;
+            const bX1 = isLeft ? xOuter + 0.72 : xInner - 0.1;
+            drawBox3D(ctx, cam, bX0, bX1, sy, sy + 0.42, bay.z0 + 0.06, bay.z1 - 0.06, {
+              front: '#785a38', side: '#5a4227', top: '#8c6b45', edge: '#2a1d10'
+            });
+            const bTex = getRoomTex(isLeft ? 'box_salvete' : 'box_cackalice', 200, 120, paintCardboardBox(isLeft ? 'SALVETE' : 'ČAČKALICE'));
+            if (isLeft) drawWallDecal(ctx, cam, bTex, [bX1 + 0.002, bay.z0 + 0.08], [bX1 + 0.002, bay.z1 - 0.08], sy + 0.02, sy + 0.4);
+            else drawWallDecal(ctx, cam, bTex, [bX0 - 0.002, bay.z1 - 0.08], [bX0 - 0.002, bay.z0 + 0.08], sy + 0.02, sy + 0.4);
+          } else {
+            // Red staklenki ajvara (crvene) i krastavaca (zelene) s metalnim poklopcima
+            for (let j = 0; j < 3; j++) {
+              const jz = bay.z1 - 0.16 - j * 0.26;
+              const jx = isLeft ? xFace - 0.22 : xFace + 0.22;
+              const isAjvar = (j + bi) % 2 === 0;
+              const jCol = isAjvar ? ['#7a1700', '#cc2d08'] : ['#1b3f18', '#3d7a36'];
+              const jar = drawCylinder3D(ctx, cam, jx, jz, 0.075, sy, sy + 0.24, jCol, '#e2e6ea', '#222');
+              // Bijela naljepnica na tegli
+              const ly0 = cam.p(jx, sy + 0.16, jz)[1];
+              const ly1 = cam.p(jx, sy + 0.07, jz)[1];
+              ctx.fillStyle = '#f2ede0';
+              ctx.fillRect(jar.top.cx - jar.top.rx * 0.72, ly0, jar.top.rx * 1.44, ly1 - ly0);
+              // Metalni poklopac
+              drawCylinder3D(ctx, cam, jx, jz, 0.065, sy + 0.24, sy + 0.275, ['#9aa2aa', '#e8edf2'], '#dce2e8', '#4a525a');
+            }
+          }
+        }
+      });
+    });
+
+    // Prednji okomiti rub regala uz prolaz (simetrično lijevo i desno)
+    const fpX0 = isLeft ? xInner - 0.06 : xOuter;
+    const fpX1 = isLeft ? xInner : xOuter + 0.06;
+    drawBox3D(ctx, cam, fpX0, fpX1, yF, yF + 2.52, 1.52, 1.58, { front: '#3c4654', side: '#262d36', edge: '#0d1014' });
+  };
+
+  drawRack3D(true);
+  drawRack3D(false);
+
+  // 4. Viseća žarulja u žičanom kavezu koja se lagano njiše i baca konično svjetlo po podu
+  const swing = Math.sin(now * 0.002) * 0.18;
+  const bz = 3.55;
+  const bTop = cam.p(0, c, bz);
+  const bPos = cam.p(swing, -0.05, bz);
+  ctx.strokeStyle = '#07080a';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(bTop[0], bTop[1]);
+  ctx.lineTo(bPos[0], bPos[1]);
+  ctx.stroke();
+
+  const floorSpot = projDisc(cam, swing * 1.5, yF, bz, 1.35);
+  drawLightCone(ctx, bPos[0], bPos[1] + 6, 16, floorSpot.cy, floorSpot.rx * 1.65, '255,210,110', 0.13);
+  drawLightPool(ctx, floorSpot.cx, floorSpot.cy, floorSpot.rx, floorSpot.ry, '255,210,110', 0.3);
+
+  const br = cam.s(0.065, bz);
+  ctx.save();
+  ctx.fillStyle = '#ffd258';
+  ctx.shadowColor = '#ffaa22';
+  ctx.shadowBlur = 28;
+  ctx.beginPath();
+  ctx.arc(bPos[0], bPos[1] + br, br, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#2d3138';
+  ctx.lineWidth = 1.2;
+  for (let i = -1; i <= 1; i++) {
+    ctx.beginPath();
+    ctx.ellipse(bPos[0], bPos[1] + br, br * (1.35 - Math.abs(i) * 0.42), br * 1.45, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  drawRoomVignette(ctx, 0.65);
+  ctx.restore();
+}
+
+
+
+
+
 
 // ============================================================================
 // ANIMACIJA BJEŽANJA / SPRINTA FOXY TIPA (OMČO - CAM 1C & CAM 2A)
@@ -7303,454 +11043,286 @@ function spawnDoorSparks(x, y, count = 28) {
   }
 }
 
-function drawFoxySilhouette(ctx, x, y, radius) {
+// Profilna silueta trčećeg Foxyja koji projuri pored lijevog prozora ureda prema vratima (s desna na lijevo!)
+function drawFoxySilhouette(ctx, x, y, radius, runPhase = 0, omcoChar = null, isGhost = false) {
+  const s = radius / 48;
+  const stride = Math.sin(runPhase);
+  const rimCol = isGhost ? 'rgba(255, 45, 25, 0.35)' : '#ff4b2b';
+  const bodyCol = isGhost ? '#2b0608' : '#0b080d';
+  const metalCol = isGhost ? '#4a1212' : '#586272';
+
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(0.35);
-  ctx.fillStyle = '#0a0a0e';
+  ctx.scale(s, s);
 
-  // Glava
-  ctx.beginPath();
-  ctx.arc(0, -radius * 0.3, radius * 0.55, 0, Math.PI * 2);
-  ctx.fill();
+  // Blagi naprijed nagnuti predatorski stav (trči ulijevo -> negativna rotacija!)
+  ctx.rotate(-0.28 + Math.sin(runPhase * 2) * 0.04);
 
-  // Lisicje uho
-  ctx.beginPath();
-  ctx.moveTo(-radius * 0.3, -radius * 0.5);
-  ctx.lineTo(-radius * 0.7, -radius * 1.1);
-  ctx.lineTo(-radius * 0.1, -radius * 0.8);
-  ctx.closePath();
-  ctx.fill();
+  // 1. NOGE U PUNOM TRKU (stražnja pa prednja, metalne potkoljenice)
+  const drawProfileLeg = (ang, isBack) => {
+    const hipX = isBack ? 6 : -2;
+    const hipY = 26;
+    const kneeX = hipX - Math.sin(ang) * 26;
+    const kneeY = hipY + Math.cos(ang) * 26;
+    const shinAng = ang - 0.75 - Math.max(0, -ang) * 0.5;
+    const footX = kneeX - Math.sin(shinAng) * 26;
+    const footY = kneeY + Math.cos(shinAng) * 26;
 
-  // Otvorena celjust
-  ctx.beginPath();
-  ctx.ellipse(0, radius * 0.2, radius * 0.45, radius * 0.3, 0, 0, Math.PI * 2);
-  ctx.fill();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = isBack ? '#060408' : bodyCol;
+    ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kneeX, kneeY); ctx.stroke();
 
-  // Crvene uzarene oci
-  ctx.fillStyle = '#ff2200';
-  ctx.shadowColor = '#ff0000';
-  ctx.shadowBlur = 10;
-  ctx.beginPath();
-  ctx.arc(-radius * 0.18, -radius * 0.35, 3.5, 0, Math.PI * 2);
-  ctx.arc(radius * 0.18, -radius * 0.35, 3.5, 0, Math.PI * 2);
-  ctx.fill();
+    ctx.strokeStyle = isBack ? '#2c3038' : metalCol;
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(kneeX, kneeY); ctx.lineTo(footX, footY); ctx.stroke();
 
-  ctx.restore();
-}
+    ctx.fillStyle = isBack ? '#1c2026' : '#8b96a8';
+    ctx.beginPath(); ctx.arc(kneeX, kneeY, 4.5, 0, Math.PI * 2); ctx.fill();
+  };
+  drawProfileLeg(-stride * 0.95, true);
+  drawProfileLeg(stride * 0.95, false);
 
-function drawGreenScreenCAM1C(ctx, omcoChar, omcoEnt) {
-  const W = 900;
-  const H = 720;
-  const st = omcoEnt.stage;
+  // 2. STRAŽNJA RUKA (pumping unatrag)
+  const bArmA = 0.55 - stride * 0.7;
+  const bElX = 12 + Math.sin(bArmA) * 20;
+  const bElY = 0 + Math.cos(bArmA) * 20;
+  ctx.strokeStyle = '#07050a';
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(8, -8); ctx.lineTo(bElX, bElY); ctx.lineTo(bElX + 12, bElY + 12); ctx.stroke();
 
-  ctx.fillStyle = '#0a100c';
-  ctx.fillRect(0, 0, W, H);
-
-  // Zeleno platno
-  ctx.fillStyle = '#0d632b';
-  ctx.fillRect(170, 90, 560, 420);
-  ctx.strokeStyle = '#1b3d24';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(170, 90, 560, 420);
-
-  // Stativi i softbox rasvjeta
-  ctx.strokeStyle = '#222';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(195, 510); ctx.lineTo(195, 220);
-  ctx.moveTo(705, 510); ctx.lineTo(705, 220);
-  ctx.stroke();
-
-  ctx.fillStyle = '#fffae0';
-  ctx.fillRect(175, 200, 40, 60);
-  ctx.fillRect(685, 200, 40, 60);
-
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 16px Courier New';
-
-  if (st === 0) {
-    ctx.fillStyle = '#5c1b6e';
-    ctx.fillRect(170, 90, 560, 420);
-    ctx.strokeStyle = '#3d0e4a';
-    ctx.lineWidth = 6;
-    for (let x = 200; x < 720; x += 42) {
-      ctx.beginPath();
-      ctx.moveTo(x, 90); ctx.lineTo(x, 510); ctx.stroke();
-    }
-    ctx.fillStyle = '#eedcb2';
-    ctx.fillRect(320, 260, 260, 75);
-    ctx.strokeStyle = '#664411';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(320, 260, 260, 75);
-    ctx.fillStyle = '#aa1111';
-    ctx.font = 'bold 15px Courier New';
-    ctx.fillText('NE OMETAJ SNIMANJE!', 450, 292);
-    ctx.fillStyle = '#444';
-    ctx.font = '12px Courier New';
-    ctx.fillText(`[ ${(omcoChar.name || 'OMCO').toUpperCase()} SPAVA IZA ZAVJESE ]`, 450, 316);
-
-  } else if (st === 1) {
-    ctx.fillStyle = '#5c1b6e';
-    ctx.fillRect(170, 90, 210, 420);
-    ctx.fillRect(520, 90, 210, 420);
-    drawFullBodyAnimatronic(ctx, omcoChar, 450, 480, 225, 'stage', 0.9);
-    ctx.fillStyle = '#ffaa00';
-    ctx.font = 'bold 18px Courier New';
-    ctx.fillText(`⚠️ ZAVJESA RAZMAKNUTA - ${(omcoChar.name || 'OMCO').toUpperCase()} VIRI!`, 450, 140);
-
-  } else if (st === 2) {
-    ctx.fillStyle = '#5c1b6e';
-    ctx.fillRect(170, 90, 90, 420);
-    ctx.fillRect(640, 90, 90, 420);
-    drawFullBodyAnimatronic(ctx, omcoChar, 450, 490, 235, 'stage', 1.0);
-    ctx.fillStyle = '#ff2222';
-    ctx.font = 'bold 22px Courier New';
-    ctx.fillText('🚨 SPREMAN ZA SPRINT! PAZI NA CAM 2A! 🚨', 450, 140);
-
-  } else {
-    // Vijorenje zavjese i znak bijega
-    const windWiggle = Math.sin(Date.now() / 65) * 35;
-    ctx.fillStyle = '#5c1b6e';
-    ctx.beginPath();
-    ctx.moveTo(170, 90);
-    ctx.lineTo(240 + windWiggle, 90);
-    ctx.quadraticCurveTo(280 + windWiggle, 300, 200 + windWiggle, 510);
-    ctx.lineTo(170, 510);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(730, 90);
-    ctx.lineTo(660 - windWiggle, 90);
-    ctx.quadraticCurveTo(620 - windWiggle, 300, 700 - windWiggle, 510);
-    ctx.lineTo(730, 510);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(370, 470); ctx.lineTo(490, 495);
-    ctx.stroke();
-
-    ctx.fillStyle = '#ffe5a3';
-    ctx.fillRect(310, 240, 280, 80);
-    ctx.strokeStyle = '#ff2222';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(310, 240, 280, 80);
-    ctx.fillStyle = '#ff1111';
-    ctx.font = 'bold 20px Courier New';
-    ctx.fillText('IT\'S ME // POBJEGAO JE!', 450, 274);
-    ctx.font = 'bold 14px Courier New';
-    ctx.fillStyle = '#111';
-    ctx.fillText('TRCI KROZ CAM 2A PREMA UREDU!', 450, 302);
-
-    ctx.fillStyle = '#ff2222';
-    ctx.font = 'bold 24px Courier New';
-    ctx.fillText('🏃💨 JURI PREMA LIJEVIM VRATIMA! ZATVORI ROLETNU!', 450, 140);
-  }
-}
-
-function drawWestHallwayCAM2A(ctx, omcoChar, omcoEnt) {
-  const W = 900;
-  const H = 720;
-  const vx = 450;
-  const vy = 265;
-  const isSprint = omcoEnt.sprinting;
-  const sprintLimit = 2.25;
-  const p = isSprint ? Math.min(1.0, omcoEnt.sprintTimer / sprintLimit) : 0;
-
-  ctx.save();
-
-  // Screen shake pri sprintu
-  if (isSprint) {
-    const shakeAmp = 2.5 + p * 18;
-    const sx = (Math.random() - 0.5) * shakeAmp;
-    const sy = (Math.random() - 0.5) * shakeAmp;
-    ctx.translate(sx, sy);
-  }
-
-  // 1. Duboka perspektiva hodnika
-  ctx.fillStyle = '#06080b';
-  ctx.fillRect(0, 0, W, H);
-
-  // Straznji zid
-  const backW = 160;
-  const backH = 175;
-  const backX = vx - backW / 2;
-  const backY = vy - backH / 2;
-  ctx.fillStyle = '#10141a';
-  ctx.fillRect(backX, backY, backW, backH);
-
-  // Vrata na kraju hodnika
-  ctx.fillStyle = '#07090c';
-  ctx.fillRect(vx - 35, vy - 45, 70, 132);
-  ctx.strokeStyle = '#222933';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(vx - 35, vy - 45, 70, 132);
-
-  // EXIT znak
-  const exitGlow = isSprint && (Math.sin(omcoEnt.sprintTimer * 22) > 0);
-  ctx.fillStyle = exitGlow ? '#ff2222' : '#aa1111';
-  ctx.fillRect(vx - 28, vy - 65, 56, 14);
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 9px Courier New';
-  ctx.textAlign = 'center';
-  ctx.fillText('EXIT ➔', vx, vy - 54);
-
-  // 2. Lijevi i desni zidovi
-  const leftGrad = ctx.createLinearGradient(0, 0, backX, 0);
-  leftGrad.addColorStop(0, '#151921');
-  leftGrad.addColorStop(1, '#0c0f14');
-  ctx.fillStyle = leftGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(backX, backY);
-  ctx.lineTo(backX, backY + backH);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fill();
-
-  const rightGrad = ctx.createLinearGradient(W, 0, backX + backW, 0);
-  rightGrad.addColorStop(0, '#13171e');
-  rightGrad.addColorStop(1, '#0b0d12');
-  ctx.fillStyle = rightGrad;
-  ctx.beginPath();
-  ctx.moveTo(W, 0);
-  ctx.lineTo(backX + backW, backY);
-  ctx.lineTo(backX + backW, backY + backH);
-  ctx.lineTo(W, H);
-  ctx.closePath();
-  ctx.fill();
-
-  // Strop
-  ctx.fillStyle = '#0a0c10';
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(W, 0);
-  ctx.lineTo(backX + backW, backY);
-  ctx.lineTo(backX, backY);
-  ctx.closePath();
-  ctx.fill();
-
-  // 3. Grede i stupovi na zidu
-  [0.25, 0.55, 0.85].forEach((t) => {
-    const colX = backX * (1 - t);
-    const colTopY = backY * (1 - t);
-    const colBotY = (backY + backH) + (H - (backY + backH)) * t;
-    const beamW = 12 + t * 24;
-
-    ctx.fillStyle = '#1c222b';
-    ctx.fillRect(colX, colTopY, beamW, colBotY - colTopY);
-    ctx.strokeStyle = '#2d3744';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(colX, colTopY, beamW, colBotY - colTopY);
-  });
-
-  // Plakat na lijevom zidu ("CELEBRATE!")
-  const postX = 95;
-  const postY = 250;
-  const postW = 90;
-  const postH = 125;
-  ctx.fillStyle = '#dcd5c0';
-  ctx.fillRect(postX, postY, postW, postH);
-  ctx.fillStyle = '#aa0000';
-  ctx.fillRect(postX, postY, postW, 22);
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 10px Courier New';
-  ctx.textAlign = 'center';
-  ctx.fillText('CELEBRATE!', postX + postW / 2, postY + 15);
-  ctx.fillStyle = '#333';
-  ctx.fillText(state.activePreset === 'max471' ? '★ MAX471 ★' : '★ BALKAN ★', postX + postW / 2, postY + 50);
-  ctx.fillText('STREAMERS', postX + postW / 2, postY + 70);
-  ctx.fillStyle = '#ff8800';
-  ctx.fillRect(postX + 10, postY + 82, postW - 20, 24);
-
-  // Desni zid - kabeli i kutija
-  ctx.strokeStyle = '#08080a';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(backX + backW, backY + 40);
-  ctx.quadraticCurveTo(620, backY + 110, W, 420);
-  ctx.stroke();
-
-  ctx.fillStyle = '#262d36';
-  ctx.fillRect(720, 310, 65, 85);
-  ctx.strokeStyle = '#3a4552';
+  // 3. TORZO S PODERANIM PRSIMA I CRVENIM POZADINSKIM RUBOM (RIM-LIGHT)
+  ctx.fillStyle = bodyCol;
+  ctx.strokeStyle = rimCol;
   ctx.lineWidth = 2;
-  ctx.strokeRect(720, 310, 65, 85);
-  ctx.fillStyle = isSprint ? '#ff2222' : '#33ff55';
   ctx.beginPath();
-  ctx.arc(740, 330, 4, 0, Math.PI * 2);
+  ctx.ellipse(2, 6, 20, 26, -0.15, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
 
-  // 4. Karirani pod u perspektivi
-  const floorTopY = backY + backH;
-  const floorPoly = new Path2D();
-  floorPoly.moveTo(backX, floorTopY);
-  floorPoly.lineTo(backX + backW, floorTopY);
-  floorPoly.lineTo(W, H);
-  floorPoly.lineTo(0, H);
-  floorPoly.closePath();
-
-  ctx.save();
-  ctx.clip(floorPoly);
-
-  ctx.fillStyle = '#0f1216';
-  ctx.fillRect(0, floorTopY, W, H - floorTopY);
-
-  const numRows = 14;
-  const numCols = 8;
-  for (let r = 0; r < numRows; r++) {
-    const t0 = Math.pow(r / numRows, 2.1);
-    const t1 = Math.pow((r + 1) / numRows, 2.1);
-    const y0 = floorTopY + (H - floorTopY) * t0;
-    const y1 = floorTopY + (H - floorTopY) * t1;
-
-    const rowLeftX0 = backX * (1 - t0);
-    const rowRightX0 = (backX + backW) + (W - (backX + backW)) * t0;
-    const rowLeftX1 = backX * (1 - t1);
-    const rowRightX1 = (backX + backW) + (W - (backX + backW)) * t1;
-
-    for (let c = 0; c < numCols; c++) {
-      if ((r + c) % 2 === 0) {
-        const x00 = rowLeftX0 + (rowRightX0 - rowLeftX0) * (c / numCols);
-        const x01 = rowLeftX0 + (rowRightX0 - rowLeftX0) * ((c + 1) / numCols);
-        const x10 = rowLeftX1 + (rowRightX1 - rowLeftX1) * (c / numCols);
-        const x11 = rowLeftX1 + (rowRightX1 - rowLeftX1) * ((c + 1) / numCols);
-
-        ctx.fillStyle = isSprint && (r % 2 === 0) ? '#281216' : '#1c222b';
-        ctx.beginPath();
-        ctx.moveTo(x00, y0);
-        ctx.lineTo(x01, y0);
-        ctx.lineTo(x11, y1);
-        ctx.lineTo(x10, y1);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-  }
-
-  // Odsjaj poda
-  const floorGlow = ctx.createLinearGradient(vx, floorTopY, vx, H);
-  floorGlow.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
-  floorGlow.addColorStop(0.5, isSprint ? 'rgba(255, 30, 30, 0.18)' : 'rgba(100, 255, 180, 0.04)');
-  floorGlow.addColorStop(1, 'transparent');
-  ctx.fillStyle = floorGlow;
-  ctx.fillRect(0, floorTopY, W, H - floorTopY);
-  ctx.restore();
-
-  // 5. Neonska rasvjeta i rotirka
-  [0.2, 0.5, 0.8].forEach(t => {
-    const lightW = 20 + t * 65;
-    const lightH = 5 + t * 10;
-    const lightY = 40 + t * (backY - 40);
-    ctx.fillStyle = isSprint && (Math.sin(omcoEnt.sprintTimer * 26) > 0) ? '#ff4444' : '#e6fff0';
-    ctx.fillRect(vx - lightW / 2, lightY, lightW, lightH);
-  });
-
-  if (isSprint) {
-    const sirenX = 140;
-    const sirenY = 160;
-    const sirenFlash = Math.sin(omcoEnt.sprintTimer * 24);
-    const sirenGrad = ctx.createRadialGradient(sirenX, sirenY, 5, sirenX, sirenY, 140);
-    sirenGrad.addColorStop(0, 'rgba(255, 30, 30, 0.7)');
-    sirenGrad.addColorStop(1, 'rgba(255, 0, 0, 0)');
-    ctx.fillStyle = sirenGrad;
-    ctx.beginPath();
-    ctx.arc(sirenX, sirenY, 140, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = `rgba(255, 0, 0, ${0.12 + 0.16 * Math.abs(sirenFlash)})`;
-    ctx.fillRect(0, 0, W, H);
-
-    // Brzinske linije
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+  // Sjaj metalnih rebara kroz poderana prsa
+  if (!isGhost) {
+    ctx.strokeStyle = 'rgba(255, 110, 75, 0.5)';
     ctx.lineWidth = 2;
-    for (let sl = 0; sl < 10; sl++) {
-      const angle = (sl / 10) * Math.PI * 2;
-      const speedOffset = (omcoEnt.sprintTimer * 850 + sl * 90) % 450;
-      const lineLen = 60 + p * 120;
-      const lx1 = vx + Math.cos(angle) * speedOffset;
-      const ly1 = vy + Math.sin(angle) * (speedOffset * 0.75);
-      const lx2 = vx + Math.cos(angle) * (speedOffset + lineLen);
-      const ly2 = vy + Math.sin(angle) * ((speedOffset + lineLen) * 0.75);
+    for (let ry = -4; ry <= 10; ry += 5.5) {
       ctx.beginPath();
-      ctx.moveTo(lx1, ly1);
-      ctx.lineTo(lx2, ly2);
+      ctx.moveTo(-12, ry);
+      ctx.lineTo(4, ry + 1.5);
       ctx.stroke();
     }
   }
 
-  // 6. Animacija Foxy trkaca
-  if (isSprint) {
-    drawFoxySprinter(ctx, omcoChar, omcoEnt, p, vx, vy, W, H);
-  } else {
-    ctx.fillStyle = '#33ff55';
-    ctx.font = 'bold 16px Courier New';
-    ctx.textAlign = 'center';
-    ctx.fillText('● CAM 2A // LIJEVI HODNIK - MIRNO', vx, 110);
-  }
+  // 4. PREDNJA RUKA ISPRUŽENA NAPRIJED S GUSARSKOM KUKOM!
+  const fArmA = -0.75 + stride * 0.45;
+  const fElX = -10 + Math.sin(fArmA) * 20;
+  const fElY = -4 + Math.cos(fArmA) * 20;
+  const fHandX = fElX - 20;
+  const fHandY = fElY - 4 + stride * 5;
 
-  // 7. VHS Scanlines
-  if (isSprint) {
-    for (let g = 0; g < 14; g++) {
-      const gy = (Math.random() * H);
-      const gh = 2 + Math.random() * 8;
-      ctx.fillStyle = `rgba(255, 50, 50, ${0.15 + Math.random() * 0.25})`;
-      ctx.fillRect(0, gy, W, gh);
-    }
-    ctx.fillStyle = '#ff2222';
-    ctx.font = 'bold 24px Courier New';
-    ctx.textAlign = 'center';
-    ctx.fillText('🚨 UZBUNA: SPRINT KROZ LIJEVI HODNIK! ZATVORI LIJEVA VRATA! 🚨', vx, H - 45);
-  }
+  ctx.strokeStyle = bodyCol;
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(fElX, fElY); ctx.stroke();
+  ctx.strokeStyle = metalCol;
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(fElX, fElY); ctx.lineTo(fHandX, fHandY); ctx.stroke();
 
+  // Sjajna čelična kuka okrenuta prema vratima + trag brzine kuke!
+  ctx.save();
+  if (!isGhost) {
+    ctx.strokeStyle = 'rgba(255, 220, 180, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(fHandX + 12, fHandY - 5, 16, Math.PI * 0.7, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.shadowColor = '#ffaa66';
+    ctx.shadowBlur = 10;
+  }
+  ctx.strokeStyle = isGhost ? '#7a2222' : '#eef4fc';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(fHandX - 6, fHandY - 5, 11, Math.PI * 0.25, Math.PI * 1.65, true);
+  ctx.stroke();
   ctx.restore();
+
+  // 5. PREDATORSKA GLAVA U PROFILU (DVA ŠILJASTA UHA, NJUŠKA, ČELJUST SA ZUBIMA, UŽARENO OKO)
+  ctx.save();
+  ctx.translate(-8, -32);
+  ctx.rotate(Math.sin(runPhase * 2) * 0.08);
+
+  // Dva šiljasta lisičja uha zabačena unatrag od brzine
+  ctx.fillStyle = bodyCol;
+  ctx.strokeStyle = rimCol;
+  ctx.lineWidth = 1.8;
+  // Stražnje uho
+  ctx.beginPath();
+  ctx.moveTo(4, -12); ctx.lineTo(26, -34); ctx.lineTo(14, -4);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Prednje uho
+  ctx.beginPath();
+  ctx.moveTo(-4, -14); ctx.lineTo(14, -40); ctx.lineTo(8, -8);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Glava (custom slika u crvenoj sjeni ILI oštra lisičja glava u profilu)
+  if (omcoChar && omcoChar.customImg && !isGhost && drawCircularCoverImage(ctx, omcoChar.customImg, 0, 0, 21, '#240508', 'rgba(180, 15, 15, 0.48)')) {
+    ctx.strokeStyle = '#ff3822';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.stroke();
+  } else {
+    // Lubanja + izdužena lisičja njuška ulijevo
+    ctx.fillStyle = bodyCol;
+    ctx.beginPath();
+    ctx.arc(2, 0, 19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Gornja čeljust / njuška
+    ctx.beginPath();
+    ctx.moveTo(-6, -9);
+    ctx.lineTo(-34, -2);
+    ctx.lineTo(-30, 5);
+    ctx.lineTo(-6, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Široko otvorena donja čeljust (snapping jaw)
+    const jawAng = 0.25 + 0.28 * Math.abs(Math.sin(runPhase * 1.5));
+    ctx.save();
+    ctx.translate(-4, 7);
+    ctx.rotate(-jawAng);
+    ctx.fillStyle = bodyCol;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-26, 4);
+    ctx.lineTo(-24, 11);
+    ctx.lineTo(4, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Oštri bijeli zubi donje čeljusti
+    if (!isGhost) {
+      ctx.fillStyle = '#f2ede0';
+      for (let t = -22; t <= -6; t += 5.5) {
+        ctx.beginPath();
+        ctx.moveTo(t, 4); ctx.lineTo(t + 3, 4); ctx.lineTo(t + 1.5, -2);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    // Oštri gornji zubi
+    if (!isGhost) {
+      ctx.fillStyle = '#f2ede0';
+      for (let t = -28; t <= -10; t += 5.5) {
+        ctx.beginPath();
+        ctx.moveTo(t, 4); ctx.lineTo(t + 3, 4); ctx.lineTo(t + 1.5, 10);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+
+  // Užareno crveno oko s dugim tragom svjetla unatrag
+  if (!isGhost) {
+    const trG = ctx.createLinearGradient(-8, -4, 34, -4);
+    trG.addColorStop(0, 'rgba(255, 50, 20, 0.85)');
+    trG.addColorStop(1, 'rgba(255, 30, 0, 0)');
+    ctx.strokeStyle = trG;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(-8, -4);
+    ctx.lineTo(34, -2);
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.fillStyle = '#ff2200';
+  if (!isGhost) {
+    ctx.shadowColor = '#ff2200';
+    ctx.shadowBlur = 14;
+  }
+  ctx.beginPath();
+  ctx.arc(-8, -4, 4.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff3d6';
+  ctx.beginPath();
+  ctx.arc(-8.5, -4.5, 1.7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.restore(); // glava
+  ctx.restore(); // cijela silueta
 }
 
+// 3D PERSPEKTIVNI FOXY SPRINT KROZ LIJEVI HODNIK (CAM 2A)
 function drawFoxySprinter(ctx, omcoChar, omcoEnt, p, vx, vy, W, H) {
-  const scale = 0.22 + Math.pow(p, 1.8) * 2.15;
-  const runCycle = omcoEnt.sprintTimer * 32;
+  const cam = makeRoomCam(450, 255, 520);
+  const yF = -2.3;
+  const runCycle = omcoEnt.sprintTimer * 34;
 
-  const swayX = Math.sin(runCycle) * (26 * scale);
-  const runnerX = vx + swayX - (scale * 12);
-  const bounceY = Math.abs(Math.sin(runCycle * 2)) * (16 * scale);
-  const baseY = (vy + 60) + (H - (vy + 60) - 40) * Math.pow(p, 1.6);
-  const runnerY = baseY - bounceY;
+  const projectAt = (prog, cyc) => {
+    const clamped = Math.max(0, Math.min(1, prog));
+    // Prava 3D dubina niz hodnik: od Z = 8.9 (kraj hodnika) do Z = 1.48 (pred samom kamerom!)
+    const Z = 8.9 - 7.42 * Math.pow(clamped, 0.86);
+    const swayWorld = Math.sin(cyc) * 0.22;
+    const bounceWorld = Math.abs(Math.sin(cyc)) * 0.09;
+    const groundPt = cam.p(swayWorld, yF, Z);
+    // Stopala modela u renderFoxyFrame su na ~86px -> 86/140 = 0.62m ispod centra tijela
+    const bodyPt = cam.p(swayWorld, yF + 0.62 + bounceWorld, Z);
+    const scale = cam.s(1.0, Z) / 140;
+    return { Z, swayWorld, bounceWorld, groundPt, bodyPt, scale };
+  };
 
-  // Motion blur duhovi iza trkaca
-  for (let trail = 2; trail >= 1; trail--) {
-    const trailP = Math.max(0, p - trail * 0.045);
-    const trailScale = 0.22 + Math.pow(trailP, 1.8) * 2.15;
-    const trailSway = Math.sin(runCycle - trail * 0.6) * (26 * trailScale);
-    const trailX = vx + trailSway - (trailScale * 12);
-    const trailBaseY = (vy + 60) + (H - (vy + 60) - 40) * Math.pow(trailP, 1.6);
-    const trailBounce = Math.abs(Math.sin((runCycle - trail * 0.6) * 2)) * (16 * trailScale);
-    const trailY = trailBaseY - trailBounce;
-
+  // 1. 3D Motion-blur afterimage duhovi koji kasne u dubini Z!
+  for (let trail = 3; trail >= 1; trail--) {
+    const tp = Math.max(0, p - trail * 0.042);
+    const tc = runCycle - trail * 0.55;
+    const tr = projectAt(tp, tc);
     ctx.save();
-    ctx.globalAlpha = 0.24 / trail;
-    renderFoxyFrame(ctx, omcoChar, trailX, trailY, trailScale, runCycle - trail * 0.6, true);
+    ctx.globalAlpha = 0.26 / trail;
+    renderFoxyFrame(ctx, omcoChar, tr.bodyPt[0], tr.bodyPt[1], tr.scale, tc, true);
     ctx.restore();
   }
 
-  // Prasina od udarca noge o pod
-  if (bounceY < 4 * scale) {
-    const dustX = runnerX + (Math.sin(runCycle) > 0 ? -25 * scale : 25 * scale);
-    const dustY = runnerY + 68 * scale;
+  const cur = projectAt(p, runCycle);
+
+  // 2. Realistična 3D projektirana sjena trkača na kariranom podu hodnika
+  const sh = projDisc(cam, cur.swayWorld, yF + 0.005, cur.Z, 0.58);
+  const shGrad = ctx.createRadialGradient(sh.cx, sh.cy, sh.rx * 0.1, sh.cx, sh.cy, sh.rx);
+  shGrad.addColorStop(0, 'rgba(0, 0, 0, 0.85)');
+  shGrad.addColorStop(0.65, 'rgba(0, 0, 0, 0.4)');
+  shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = shGrad;
+  ctx.beginPath();
+  ctx.ellipse(sh.cx, sh.cy, sh.rx, sh.ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3. Oblačić prašine i metalne iskre pri udaru čeličnog stopala o pločice
+  if (cur.bounceWorld < 0.045) {
+    const footSide = Math.sin(runCycle) > 0 ? -0.22 : 0.22;
+    const fp = cam.p(cur.swayWorld + footSide, yF + 0.04, cur.Z);
+    const dr = Math.max(4, cam.s(0.16, cur.Z));
     ctx.save();
-    ctx.fillStyle = 'rgba(180, 150, 120, 0.35)';
+    ctx.fillStyle = 'rgba(200, 175, 150, 0.34)';
     ctx.beginPath();
-    ctx.arc(dustX, dustY, 14 * scale, 0, Math.PI * 2);
-    ctx.arc(dustX + 10 * scale, dustY - 4 * scale, 9 * scale, 0, Math.PI * 2);
+    ctx.arc(fp[0], fp[1], dr, 0, Math.PI * 2);
+    ctx.arc(fp[0] + dr * 0.8, fp[1] - dr * 0.25, dr * 0.65, 0, Math.PI * 2);
     ctx.fill();
+    // Metalne iskre
+    ctx.strokeStyle = '#ffcc55';
+    ctx.lineWidth = Math.max(1.2, cur.scale * 1.4);
+    for (let sp = 0; sp < 4; sp++) {
+      const ang = -Math.PI * (0.15 + sp * 0.23);
+      const len = dr * (0.9 + (sp % 2) * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(fp[0], fp[1]);
+      ctx.lineTo(fp[0] + Math.cos(ang) * len, fp[1] + Math.sin(ang) * len);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
-  // Glavni model trkaca
-  renderFoxyFrame(ctx, omcoChar, runnerX, runnerY, scale, runCycle, false);
+  // 4. Glavni 3D sjenčani model Foxy trkača
+  renderFoxyFrame(ctx, omcoChar, cur.bodyPt[0], cur.bodyPt[1], cur.scale, runCycle, false);
 }
 
 function renderFoxyFrame(ctx, omcoChar, cx, cy, scale, cycle, isTrail) {
@@ -7758,258 +11330,280 @@ function renderFoxyFrame(ctx, omcoChar, cx, cy, scale, cycle, isTrail) {
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
 
-  const lean = 0.36 + Math.sin(cycle) * 0.08;
+  const stride = Math.sin(cycle);
+  const lean = 0.14 * stride + 0.08;
   ctx.rotate(lean);
 
-  const stride = Math.sin(cycle);
-  const mainColor = isTrail ? '#4a0808' : (omcoChar.color || '#cc3333');
-  const metalColor = isTrail ? '#222' : '#777e8a';
-  const darkMetal = '#2b3038';
+  const baseCol = isTrail ? '#4d080c' : (omcoChar.color || '#cc2e2e');
+  const hiCol = isTrail ? '#6a0e12' : shadeHex(baseCol, 45);
+  const loCol = isTrail ? '#2d0406' : shadeHex(baseCol, -52);
+  const metalHi = isTrail ? '#382022' : '#b2bccb';
+  const metalMid = isTrail ? '#251517' : '#636d7c';
+  const darkMetal = isTrail ? '#1a0a0c' : '#1b1f26';
 
-  // 1. Zglobne animatronik noge
-  const hipLX = -14;
-  const hipLY = 18;
-  const lThighAngle = stride * 0.95;
-  const lKneeX = hipLX + Math.sin(lThighAngle) * 26;
-  const lKneeY = hipLY + Math.cos(lThighAngle) * 26;
-  const lShinAngle = lThighAngle - Math.abs(stride) * 0.8;
-  const lFootX = lKneeX + Math.sin(lShinAngle) * 28;
-  const lFootY = lKneeY + Math.cos(lShinAngle) * 28;
-
-  const hipRX = 14;
-  const hipRY = 18;
-  const rThighAngle = -stride * 0.95;
-  const rKneeX = hipRX + Math.sin(rThighAngle) * 26;
-  const rKneeY = hipRY + Math.cos(rThighAngle) * 26;
-  const rShinAngle = rThighAngle - Math.abs(-stride) * 0.8;
-  const rFootX = rKneeX + Math.sin(rShinAngle) * 28;
-  const rFootY = rKneeY + Math.cos(rShinAngle) * 28;
-
-  const drawLeg = (hx, hy, kx, ky, fx, fy, isLeft) => {
-    ctx.strokeStyle = isLeft ? mainColor : '#aa2222';
-    ctx.lineWidth = 7;
-    ctx.lineCap = 'round';
+  const drawSeg = (ax, ay, bx, by, w, c1, c2) => {
+    const ang = Math.atan2(by - ay, bx - ax);
+    const len = Math.hypot(bx - ax, by - ay);
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(ang);
+    const g = ctx.createLinearGradient(0, -w / 2, 0, w / 2);
+    g.addColorStop(0, c1);
+    g.addColorStop(1, c2);
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(hx, hy);
-    ctx.lineTo(kx, ky);
-    ctx.stroke();
-
-    ctx.fillStyle = metalColor;
-    ctx.beginPath();
-    ctx.arc(kx, ky, 5, 0, Math.PI * 2);
+    ctx.roundRect(0, -w / 2, len, w, w * 0.42);
     ctx.fill();
+    if (!isTrail) {
+      ctx.strokeStyle = '#0c080a';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
 
-    ctx.strokeStyle = metalColor;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(kx, ky);
-    ctx.lineTo(fx, fy);
-    ctx.stroke();
+  // 1. 3D ZGLOBNE NOGE (gusarske hlače + ogoljene metalne endoskelet potkoljenice!)
+  const drawSprintLeg = (hipX, phaseSign) => {
+    const s = stride * phaseSign;
+    const thighAng = s * 0.72;
+    const lift = Math.max(0, s) * 18;
+    const kneeX = hipX + Math.sin(thighAng) * 14;
+    const kneeY = 24 + Math.cos(thighAng) * 28 - lift * 0.6;
+    const footX = kneeX + Math.sin(thighAng * 0.45) * 12;
+    const footY = kneeY + 34 - lift * 0.35;
 
+    // Natkoljenica u smeđim poderanim gusarskim hlačama
+    drawSeg(hipX, 20, kneeX, kneeY, 15, isTrail ? '#3a1414' : '#704428', isTrail ? '#200808' : '#2e180c');
+    // Ogoljena metalna potkoljenica
+    drawSeg(kneeX, kneeY, footX, footY, 7.5, metalHi, darkMetal);
+    // Metalni koljenski zglob
+    ctx.fillStyle = metalHi;
+    ctx.beginPath(); ctx.arc(kneeX, kneeY, 6, 0, Math.PI * 2); ctx.fill();
+    if (!isTrail) { ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    // Teško 3-prstno metalno stopalo
     ctx.fillStyle = darkMetal;
-    ctx.beginPath();
-    ctx.ellipse(fx + 6, fy, 10, 4, 0.2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(footX, footY + 3, 12, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+    if (!isTrail) {
+      ctx.fillStyle = metalMid;
+      for (let t = -1; t <= 1; t++) {
+        ctx.beginPath(); ctx.arc(footX + t * 7, footY + 5, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
   };
 
   if (stride > 0) {
-    drawLeg(hipRX, hipRY, rKneeX, rKneeY, rFootX, rFootY, false);
-    drawLeg(hipLX, hipLY, lKneeX, lKneeY, lFootX, lFootY, true);
+    drawSprintLeg(15, -1);
+    drawSprintLeg(-15, 1);
   } else {
-    drawLeg(hipLX, hipLY, lKneeX, lKneeY, lFootX, lFootY, true);
-    drawLeg(hipRX, hipRY, rKneeX, rKneeY, rFootX, rFootY, false);
+    drawSprintLeg(-15, 1);
+    drawSprintLeg(15, -1);
   }
 
-  // 2. Zdjelica i prsa
+  // 2. ZDJELICA, KRALJEŽNICA I 3D SJENČANI TORZO S PODERANIM PRSIMA
   ctx.fillStyle = darkMetal;
-  ctx.fillRect(-16, 10, 32, 12);
+  ctx.beginPath(); ctx.roundRect(-19, 12, 38, 13, 4); ctx.fill();
+  ctx.fillStyle = metalMid;
+  ctx.fillRect(-5, 0, 10, 16);
 
-  ctx.fillStyle = mainColor;
-  ctx.strokeStyle = '#111';
-  ctx.lineWidth = 3;
+  const tG = ctx.createRadialGradient(-8, -18, 4, 0, -10, 34);
+  tG.addColorStop(0, hiCol);
+  tG.addColorStop(0.55, baseCol);
+  tG.addColorStop(1, loCol);
+  ctx.fillStyle = tG;
   ctx.beginPath();
-  ctx.ellipse(0, -6, 26, 20, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -12, 28, 25, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.stroke();
-
-  // Poderano krzno s rebrima endoskeleta
-  ctx.fillStyle = '#1a1d22';
-  ctx.fillRect(-12, -12, 24, 14);
-  ctx.strokeStyle = metalColor;
-  ctx.lineWidth = 2.5;
-  for (let rib = -10; rib <= 0; rib += 5) {
+  if (!isTrail) {
+    ctx.strokeStyle = '#140608';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    // Crveni rim-light od bljeskajućih sirena hodnika
+    ctx.strokeStyle = 'rgba(255, 80, 50, 0.55)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(-10, rib);
-    ctx.lineTo(10, rib);
+    ctx.arc(0, -12, 27, Math.PI * 0.85, Math.PI * 1.45);
     ctx.stroke();
   }
 
-  // 3. Ruke u trku
-  const armSwing = Math.sin(cycle);
-  // Lijeva ruka (kandze prema naprijed)
-  const lArmAngle = -0.5 + armSwing * 0.9;
-  const lElbowX = -24 + Math.sin(lArmAngle) * 22;
-  const lElbowY = -12 + Math.cos(lArmAngle) * 22;
-  const lHandX = lElbowX + Math.sin(lArmAngle - 1.2) * 20;
-  const lHandY = lElbowY + Math.cos(lArmAngle - 1.2) * 20;
-
-  ctx.strokeStyle = mainColor;
-  ctx.lineWidth = 6;
+  // Poderani otvor na prsima + metalna rebra endoskeleta
+  ctx.fillStyle = '#0d0f14';
   ctx.beginPath();
-  ctx.moveTo(-22, -14);
-  ctx.lineTo(lElbowX, lElbowY);
-  ctx.stroke();
-
-  ctx.strokeStyle = metalColor;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(lElbowX, lElbowY);
-  ctx.lineTo(lHandX, lHandY);
-  ctx.stroke();
-
-  ctx.fillStyle = darkMetal;
-  ctx.beginPath();
-  ctx.arc(lHandX, lHandY, 5, 0, Math.PI * 2);
+  ctx.moveTo(-15, -22); ctx.lineTo(0, -26); ctx.lineTo(15, -20);
+  ctx.lineTo(17, -4); ctx.lineTo(2, 1); ctx.lineTo(-16, -5);
+  ctx.closePath();
   ctx.fill();
+  for (let rib = -19; rib <= -7; rib += 5.5) {
+    ctx.fillStyle = metalHi;
+    ctx.fillRect(-13, rib, 26, 2.8);
+  }
+  ctx.fillStyle = metalMid;
+  ctx.fillRect(-2.5, -23, 5, 22);
 
-  // Desna ruka s Foxy kukom!
-  const rArmAngle = -0.5 - armSwing * 0.9;
-  const rElbowX = 24 + Math.sin(rArmAngle) * 22;
-  const rElbowY = -12 + Math.cos(rArmAngle) * 22;
-  const rHandX = rElbowX + Math.sin(rArmAngle + 1.2) * 20;
-  const rHandY = rElbowY + Math.cos(rArmAngle + 1.2) * 20;
+  // 3. DINAMIČNE RUKE U TRKU (LIJEVA KANDŽA + DESNA SJAJNA GUSARSKA KUKA!)
+  const lElX = -32 - stride * 7;
+  const lElY = -8 + stride * 12;
+  const lHandX = lElX - 10 + stride * 10;
+  const lHandY = lElY + 14 - stride * 14;
+  drawSeg(-24, -22, lElX, lElY, 11, hiCol, loCol);
+  drawSeg(lElX, lElY, lHandX, lHandY, 8, metalHi, darkMetal);
+  ctx.fillStyle = darkMetal;
+  ctx.beginPath(); ctx.arc(lHandX, lHandY, 6, 0, Math.PI * 2); ctx.fill();
 
-  ctx.strokeStyle = mainColor;
-  ctx.lineWidth = 6;
+  const rElX = 32 + stride * 7;
+  const rElY = -8 - stride * 12;
+  const rHandX = rElX + 10 - stride * 10;
+  const rHandY = rElY + 12 + stride * 14;
+  drawSeg(24, -22, rElX, rElY, 11, hiCol, loCol);
+  drawSeg(rElX, rElY, rHandX, rHandY, 8, metalHi, darkMetal);
+  ctx.fillStyle = metalHi;
+  ctx.beginPath(); ctx.arc(rHandX, rHandY, 5.5, 0, Math.PI * 2); ctx.fill();
+
+  // Velika sjajna gusarska kuka sa zamahom (motion-blur trag!)
+  ctx.save();
+  if (!isTrail) {
+    ctx.strokeStyle = 'rgba(255, 235, 200, 0.42)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(rHandX + 5, rHandY - 7, 17, 0.2, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.shadowColor = '#ffd0a0';
+    ctx.shadowBlur = 10;
+  }
+  ctx.strokeStyle = isTrail ? '#6a1818' : '#eef5ff';
+  ctx.lineWidth = 4.2;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(22, -14);
-  ctx.lineTo(rElbowX, rElbowY);
+  ctx.arc(rHandX + 5, rHandY - 6, 11.5, 0.35, Math.PI * 1.58, false);
   ctx.stroke();
+  ctx.restore();
 
-  ctx.strokeStyle = metalColor;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(rElbowX, rElbowY);
-  ctx.lineTo(rHandX, rHandY);
-  ctx.stroke();
-
-  // Metalna kuka
-  ctx.strokeStyle = '#d5dde8';
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.arc(rHandX + 4, rHandY - 4, 8, 0.4, Math.PI * 1.5, false);
-  ctx.stroke();
-
-  // 4. Glava, usi i skakuca celjust
-  const headY = -36 + Math.sin(cycle * 2) * 2;
-  const headTilt = Math.sin(cycle) * 0.12;
+  // 4. GLAVA, ZABAČENE UŠI, ŠKLJOCAJUĆA ČELJUST I UŽARENE OČI
+  const headY = -44 + Math.sin(cycle * 2) * 2.5;
+  const headTilt = stride * 0.14;
 
   ctx.save();
   ctx.translate(0, headY);
   ctx.rotate(headTilt);
 
-  // Lisicje usi
-  ctx.fillStyle = mainColor;
-  ctx.strokeStyle = '#111';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-16, -14);
-  ctx.lineTo(-32, -32);
-  ctx.lineTo(-10, -22);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(16, -14);
-  ctx.lineTo(32, -32);
-  ctx.lineTo(10, -22);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Otkacena celjust (Snapping Jaw)
-  const jawDrop = 8 + 14 * Math.abs(Math.sin(cycle * 1.6));
-  ctx.fillStyle = '#1a0406';
-  ctx.strokeStyle = mainColor;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(0, 10 + jawDrop / 2, 16, 6 + jawDrop / 2, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Ostri animatronik zubi
-  ctx.fillStyle = '#eee';
-  for (let tooth = -12; tooth <= 12; tooth += 5) {
+  // Dva velika lisičja uha s tamnom unutrašnjošću
+  [-1, 1].forEach((side) => {
+    ctx.fillStyle = baseCol;
     ctx.beginPath();
-    ctx.moveTo(tooth - 2, 6);
-    ctx.lineTo(tooth + 2, 6);
-    ctx.lineTo(tooth, 11);
+    ctx.moveTo(side * 16, -14);
+    ctx.lineTo(side * 35, -36);
+    ctx.lineTo(side * 9, -24);
     ctx.closePath();
     ctx.fill();
+    if (!isTrail) {
+      ctx.strokeStyle = '#140608';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#38090e';
+      ctx.beginPath();
+      ctx.moveTo(side * 17, -17);
+      ctx.lineTo(side * 29, -31);
+      ctx.lineTo(side * 12, -23);
+      ctx.closePath();
+      ctx.fill();
+    }
+  });
 
-    ctx.beginPath();
-    ctx.moveTo(tooth - 2, 14 + jawDrop);
-    ctx.lineTo(tooth + 2, 14 + jawDrop);
-    ctx.lineTo(tooth, 9 + jawDrop);
-    ctx.closePath();
-    ctx.fill();
+  // Otkačena škljocajuća čeljust s oštrim zubima
+  const jawDrop = 9 + 14 * Math.abs(Math.sin(cycle * 1.5));
+  ctx.fillStyle = '#140305';
+  ctx.strokeStyle = baseCol;
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.ellipse(0, 10 + jawDrop / 2, 17, 6 + jawDrop / 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  if (!isTrail) {
+    ctx.fillStyle = '#f2ede0';
+    for (let tooth = -12; tooth <= 12; tooth += 4.8) {
+      ctx.beginPath();
+      ctx.moveTo(tooth - 2, 6); ctx.lineTo(tooth + 2, 6); ctx.lineTo(tooth, 12);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(tooth - 2, 14 + jawDrop); ctx.lineTo(tooth + 2, 14 + jawDrop); ctx.lineTo(tooth, 8 + jawDrop);
+      ctx.closePath(); ctx.fill();
+    }
   }
 
-  // Glava
-  const usedCustomFoxyHead = omcoChar.customImg && drawCircularCoverImage(ctx, omcoChar.customImg, 0, -6, 22, '#1a0808', isTrail ? '#4a0808' : null);
+  // Glava (custom slika ili detaljna 3D Foxy glava)
+  const usedCustomFoxyHead = omcoChar.customImg && drawCircularCoverImage(ctx, omcoChar.customImg, 0, -6, 23, '#1a0608', isTrail ? 'rgba(90,8,10,0.65)' : 'rgba(180,20,20,0.18)');
   if (usedCustomFoxyHead) {
-    ctx.strokeStyle = isTrail ? '#4a0808' : '#ff2200';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(0, -6, 22, 0, Math.PI * 2);
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = mainColor;
-    ctx.strokeStyle = '#111';
+    ctx.strokeStyle = isTrail ? '#4d080c' : '#ff2a1a';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(0, -6, 22, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(0, -6, 23, 0, Math.PI * 2);
     ctx.stroke();
-
-    ctx.fillStyle = '#111';
+  } else {
+    const hdG = ctx.createRadialGradient(-7, -14, 3, 0, -6, 24);
+    hdG.addColorStop(0, hiCol);
+    hdG.addColorStop(0.55, baseCol);
+    hdG.addColorStop(1, loCol);
+    ctx.fillStyle = hdG;
     ctx.beginPath();
-    ctx.arc(0, 2, 4, 0, Math.PI * 2);
+    ctx.arc(0, -6, 23, 0, Math.PI * 2);
+    ctx.fill();
+    if (!isTrail) {
+      ctx.strokeStyle = '#140608';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    // Lisičji obrazi i njuška
+    ctx.fillStyle = shadeHex(baseCol, 28);
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 13, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0d0d10';
+    ctx.beginPath();
+    ctx.ellipse(0, -1, 5, 3.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Svjetlece demonske oci (samo kad nema vlastite slike lica)
-    const eyeX = 8;
-    const eyeY = -9;
-    ctx.fillStyle = '#050000';
+    // Podignuti gusarski povez na čelu u žaru sprinta + demonske užarene oči
+    const eyeX = 8.5;
+    const eyeY = -9.5;
+    ctx.fillStyle = '#040000';
     ctx.beginPath();
-    ctx.arc(-eyeX, eyeY, 5.5, 0, Math.PI * 2);
-    ctx.arc(eyeX, eyeY, 5.5, 0, Math.PI * 2);
+    ctx.arc(-eyeX, eyeY, 6, 0, Math.PI * 2);
+    ctx.arc(eyeX, eyeY, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#ff2200';
-    ctx.shadowColor = '#ff3300';
-    ctx.shadowBlur = isTrail ? 0 : 12;
+    ctx.save();
+    ctx.fillStyle = '#ff2a00';
+    if (!isTrail) {
+      ctx.shadowColor = '#ff2200';
+      ctx.shadowBlur = 16;
+    }
     ctx.beginPath();
-    ctx.arc(-eyeX, eyeY, 2.5, 0, Math.PI * 2);
-    ctx.arc(eyeX, eyeY, 2.5, 0, Math.PI * 2);
+    ctx.arc(-eyeX, eyeY, 3, 0, Math.PI * 2);
+    ctx.arc(eyeX, eyeY, 3, 0, Math.PI * 2);
     ctx.fill();
-    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff5d0';
+    ctx.beginPath();
+    ctx.arc(-eyeX, eyeY, 1.2, 0, Math.PI * 2);
+    ctx.arc(eyeX, eyeY, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
     if (!isTrail) {
-      ctx.strokeStyle = 'rgba(255, 60, 0, 0.45)';
-      ctx.lineWidth = 2.5;
+      // Plameni trag očiju
+      const eg = ctx.createLinearGradient(-eyeX, eyeY, -eyeX - 24, eyeY - 4);
+      eg.addColorStop(0, 'rgba(255, 65, 10, 0.72)');
+      eg.addColorStop(1, 'rgba(255, 30, 0, 0)');
+      ctx.strokeStyle = eg;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(-eyeX, eyeY);
-      ctx.lineTo(-eyeX - 18, eyeY);
-      ctx.moveTo(eyeX, eyeY);
-      ctx.lineTo(eyeX - 18, eyeY);
+      ctx.moveTo(-eyeX, eyeY); ctx.lineTo(-eyeX - 22, eyeY - 3);
+      ctx.moveTo(eyeX, eyeY); ctx.lineTo(eyeX - 22, eyeY - 3);
       ctx.stroke();
     }
   }
 
-  ctx.restore();
-  ctx.restore();
+  ctx.restore(); // glava
+  ctx.restore(); // cijeli trkač
 }
 
 // ----------------------------------------------------------------------------
@@ -8264,7 +11858,7 @@ async function syncPlayerTelemetry(force = false) {
       lastSeenMs: Date.now(),
       lastSeen: serverTimestamp()
     }, true);
-  } catch (_) {}
+  } catch (_) { }
 }
 
 function startPlayerTelemetryLoop() {
@@ -8280,7 +11874,7 @@ window.addEventListener('pagehide', () => {
       lockHash: state.playerProfile.lockHash,
       online: false,
       lastSeenMs: Date.now()
-    }, true).catch(() => {});
+    }, true).catch(() => { });
   }
 });
 
@@ -8305,14 +11899,14 @@ function subscribeToPlayerCommands(playerId) {
       const ageMs = Date.now() - (data.sentAtMs || 0);
 
       // Izbriši komandu iz subkolekcije odmah da se nikad ne ponovi pri refreshu
-      deleteDoc(cmdDoc.ref).catch(() => {});
+      deleteDoc(cmdDoc.ref).catch(() => { });
 
       // Izvrši samo svježe komande (poslane unutar zadnjih 60s ili nakon prijave)
       if (ageMs < 60000 || (data.sentAtMs || 0) >= fbCtx.sessionStartMs - 5000) {
         executeIncomingTrollCommand(data);
       }
     });
-  }, () => {});
+  }, () => { });
 }
 
 // ----------------------------------------------------------------------------
@@ -8707,10 +12301,10 @@ function saveAuthSession(sessionObj) {
     localStorage.setItem(AUTH_SESSION_KEY, payload);
     localStorage.setItem('fnab_last_nickname', sessionObj.nickname);
     localStorage.setItem('fnab_last_preset', sessionObj.preset || 'default');
-  } catch (_) {}
+  } catch (_) { }
   try {
     document.cookie = `${AUTH_SESSION_KEY}=${encodeURIComponent(payload)}; max-age=2592000; path=/; SameSite=Lax`;
-  } catch (_) {}
+  } catch (_) { }
 }
 
 function readAuthSession() {
@@ -8720,7 +12314,7 @@ function readAuthSession() {
       const parsed = JSON.parse(rawLocal);
       if (parsed && parsed.id && parsed.nickname && parsed.playerWriteKey && parsed.lockHash) return parsed;
     }
-  } catch (_) {}
+  } catch (_) { }
 
   try {
     const match = document.cookie
@@ -8731,7 +12325,7 @@ function readAuthSession() {
       const parsed = JSON.parse(val);
       if (parsed && parsed.id && parsed.nickname && parsed.playerWriteKey && parsed.lockHash) return parsed;
     }
-  } catch (_) {}
+  } catch (_) { }
   return null;
 }
 
@@ -8739,11 +12333,11 @@ function clearAuthSession() {
   try {
     localStorage.removeItem(AUTH_SESSION_KEY);
     localStorage.removeItem('fnab_auth_session');
-  } catch (_) {}
+  } catch (_) { }
   try {
     document.cookie = `${AUTH_SESSION_KEY}=; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
     document.cookie = `fnab_auth_session=; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
-  } catch (_) {}
+  } catch (_) { }
 }
 
 function setupEntryAndAdminUI() {
@@ -8821,7 +12415,7 @@ function setupEntryAndAdminUI() {
         } else if (savedPreset === 'default') {
           document.getElementById('preset-default').checked = true;
         }
-      } catch (_) {}
+      } catch (_) { }
     }
 
     if (!entryDialog.open) {
@@ -8855,7 +12449,7 @@ function setupEntryAndAdminUI() {
           online: false,
           lastSeenMs: Date.now()
         }, true);
-      } catch (_) {}
+      } catch (_) { }
     }
 
     clearAuthSession();
@@ -9015,7 +12609,7 @@ function setupEntryAndAdminUI() {
         }
         localUsers[playerId] = lockHash;
         localStorage.setItem('fnab_local_pins', JSON.stringify(localUsers));
-      } catch (_) {}
+      } catch (_) { }
     }
 
     // Uspješna prijava i primjena preseta
@@ -9089,7 +12683,7 @@ function setupEntryAndAdminUI() {
     feedbackBar.style.color = isError ? '#ff8888' : '#b8ffca';
   }
 
-  window.openWuksAdminPanel = async function() {
+  window.openWuksAdminPanel = async function () {
     // Admin panel može otvoriti ISKLJUČIVO prijavljeni korisnik s nicknameom "Wuks"
     if (!isCurrentUserWuks()) {
       return;
@@ -9191,7 +12785,7 @@ function setupEntryAndAdminUI() {
         if (cfgSnap.exists() && cfgSnap.data()?.adminLockHash) {
           expectedLockHash = cfgSnap.data().adminLockHash;
         }
-      } catch (_) {}
+      } catch (_) { }
     }
 
     if (candidateLockHash !== expectedLockHash) {
@@ -9632,7 +13226,7 @@ function setupEntryAndAdminUI() {
           }, false);
         }
         updateFirestoreStatusUI('connected');
-      } catch (_) {}
+      } catch (_) { }
     }
 
     subscribeToPlayerCommands(saved.id);
@@ -9644,7 +13238,7 @@ function setupEntryAndAdminUI() {
       if (new URLSearchParams(window.location.search).get('dev') === '1' && typeof window.devMode === 'function') {
         window.devMode('1A');
       }
-    } catch (_) {}
+    } catch (_) { }
   }
 
   restoreSavedPlayerSession();

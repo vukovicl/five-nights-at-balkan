@@ -1,0 +1,31 @@
+{
+  "name": "Five Nights at Balkan: Streamer Edition",
+  "short_name": "FNAB",
+  "description": "Preživi 5 noći u balkanskoj kafani i stream studiju! Prati 11 3D CCTV kamera, zatvaraj metalna vrata, navijaj kazetofon i čuvaj bateriju.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#06070a",
+  "theme_color": "#0a0b10",
+  "lang": "hr",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
