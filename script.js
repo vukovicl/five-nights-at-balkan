@@ -1152,6 +1152,7 @@ const MAX471_CRIES = {
 const max471ImageCache = {};
 const MAX471_REALISTIC_FOLDER = 'custom-npcs/five-nights-at-max471/realistic-npcs';
 const max471RealisticCache = {};
+const max471WindowSilhouetteCache = {};
 
 function parsePresetNpcFilename(filename) {
   const withoutExt = filename.replace(/\.[^/.]+$/, '');
@@ -1170,11 +1171,47 @@ function parsePresetNpcFilename(filename) {
   return { charName, rolePart, targetId };
 }
 
+
 function preloadMax471Images() {
+  // Učitavanje silueta prozora
+  const silhouetteFiles = {
+    left: 'Lijevi prozor silueta.png',
+    right: 'Desni prozor silueta.png'
+  };
+
+  const silhouettePromises = Object.entries(silhouetteFiles).map(([side, file]) => {
+    // Ako je slika već uspješno učitana, ne učitavaj je ponovno
+    if (max471WindowSilhouetteCache[side]?.complete &&
+      max471WindowSilhouetteCache[side]?.naturalWidth > 0) {
+      return Promise.resolve();
+    }
+
+    return new Promise(resolve => {
+      const img = new Image();
+
+      img.onload = () => {
+        max471WindowSilhouetteCache[side] = img;
+        resolve();
+      };
+
+      img.onerror = () => {
+        max471WindowSilhouetteCache[side] = null;
+        resolve();
+      };
+
+      img.src = `${MAX471_REALISTIC_FOLDER}/${encodeURIComponent(file)}`;
+    });
+  });
+
+  // Učitavanje postojećih slika karaktera
   const promises = MAX471_PRESET_FILES.map(file => {
     const parsed = parsePresetNpcFilename(file);
     if (!parsed.targetId) return Promise.resolve();
-    if (max471ImageCache[parsed.targetId]?.img?.complete && max471RealisticCache[parsed.targetId]?.complete) {
+
+    if (
+      max471ImageCache[parsed.targetId]?.img?.complete &&
+      max471RealisticCache[parsed.targetId]?.complete
+    ) {
       return Promise.resolve();
     }
 
@@ -1183,7 +1220,9 @@ function preloadMax471Images() {
         resolve();
         return;
       }
+
       const img = new Image();
+
       img.onload = () => {
         max471ImageCache[parsed.targetId] = {
           name: parsed.charName,
@@ -1191,6 +1230,7 @@ function preloadMax471Images() {
         };
         resolve();
       };
+
       img.onerror = () => {
         console.warn('[Preset Max471] Nije uspjelo učitavanje slike:', file);
         max471ImageCache[parsed.targetId] = {
@@ -1199,6 +1239,7 @@ function preloadMax471Images() {
         };
         resolve();
       };
+
       img.src = `${MAX471_PRESET_FOLDER}/${encodeURIComponent(file)}`;
     });
 
@@ -1207,25 +1248,36 @@ function preloadMax471Images() {
         resolve();
         return;
       }
+
       const fullImg = new Image();
+
       fullImg.onload = () => {
         max471RealisticCache[parsed.targetId] = fullImg;
         resolve();
       };
+
       fullImg.onerror = () => {
         console.warn('[Preset Max471] Nije uspjelo učitavanje realističnog tijela:', file);
         max471RealisticCache[parsed.targetId] = null;
         resolve();
       };
+
       fullImg.src = `${MAX471_REALISTIC_FOLDER}/${encodeURIComponent(file)}`;
     });
 
     return Promise.all([portraitP, realisticP]);
   });
+
+  // Učitavanje videa
   preloadMax471JumpscareVideo();
   preloadCam2ADexRockVideo();
   preloadOfficeDexRockVideos();
-  return Promise.all(promises);
+
+  // Čekaj završetak učitavanja svih slika i silueta
+  return Promise.all([
+    ...promises,
+    ...silhouettePromises
+  ]);
 }
 
 // ============================================================================
@@ -4096,6 +4148,96 @@ function shadeHex(hex, amt) {
   return `rgb(${r},${g},${b})`;
 }
 
+function drawRealisticWindowCharacter(ctx, charCfg, winX, winY, winW, winH, isLeft) {
+  if (!charCfg) return;
+
+  // MAX471 – posebne siluete za prozore
+  if (state.activePreset === 'max471') {
+    const silhouette = isLeft
+      ? max471WindowSilhouetteCache.left
+      : max471WindowSilhouetteCache.right;
+
+    if (!silhouette || !silhouette.complete || !silhouette.naturalWidth) {
+      return;
+    }
+
+    const now = Date.now();
+
+    const swayX = Math.sin(now * 0.0045 + (isLeft ? 0 : 1.7)) * 3.5;
+    const peekY = Math.sin(now * 0.003) * 4;
+
+    const drawH = winH * 1.0;
+    const drawW = drawH * (silhouette.naturalWidth / silhouette.naturalHeight);
+
+    const drawX = winX + winW / 2 - drawW / 2 + swayX;
+    const drawY = winY + 60 + peekY;
+
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.rect(winX, winY, winW, winH);
+    ctx.clip();
+
+    ctx.filter = 'brightness(0.85) contrast(1.2)';
+    ctx.drawImage(silhouette, drawX, drawY, drawW, drawH);
+
+    const bottomFade = ctx.createLinearGradient(
+      0, winY + winH * 0.55,
+      0, winY + winH
+    );
+
+    bottomFade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    bottomFade.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
+
+    ctx.filter = 'none';
+    ctx.fillStyle = bottomFade;
+    ctx.fillRect(winX, winY, winW, winH);
+
+    ctx.restore();
+    return;
+  }
+
+  // Ostali preseti – originalni prikaz karaktera
+  const fullImg = charCfg.fullBodyImg;
+
+  const hasRealistic =
+    fullImg &&
+    fullImg.complete &&
+    fullImg.naturalWidth > 0;
+
+  if (!hasRealistic) {
+    drawCharacterPortrait(ctx, charCfg, winX + winW / 2, winY + winH * 0.54, 50);
+    return;
+  }
+
+  const now = Date.now();
+  const swayX = Math.sin(now * 0.0045 + (isLeft ? 0 : 1.7)) * 3.5;
+  const peekY = Math.sin(now * 0.003) * 4;
+
+  const drawH = winH * 1.62;
+  const drawW = drawH * (fullImg.naturalWidth / fullImg.naturalHeight);
+  const drawX = winX + winW / 2 - drawW / 2 + swayX;
+  const drawY = winY + 14 + peekY;
+
+  ctx.save();
+  ctx.filter = 'brightness(0.92) contrast(1.12)';
+  ctx.drawImage(fullImg, drawX, drawY, drawW, drawH);
+
+  const bottomFade = ctx.createLinearGradient(
+    0, winY + winH * 0.55,
+    0, winY + winH
+  );
+
+  bottomFade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  bottomFade.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
+
+  ctx.fillStyle = bottomFade;
+  ctx.fillRect(winX, winY, winW, winH);
+
+  ctx.restore();
+}
+
+
 function drawCharacterPortrait(g, charCfg, cx, cy, radius, isJumpscare = false) {
   g.save();
   const baseCol = charCfg.color || '#aa5522';
@@ -4391,6 +4533,29 @@ function paintOfficeRulesPoster(g, w, h) {
   g.textAlign = 'center';
   paintTapeStrip(g, w * 0.15, h * 0.02, w * 0.28, -0.45);
   paintTapeStrip(g, w * 0.85, h * 0.02, w * 0.28, 0.45);
+}
+
+function drawPosterCharacter(ctx, charCfg, cx, topY, height) {
+  if (!charCfg) return;
+
+  const fullImg = charCfg.fullBodyImg;
+  const hasRealistic =
+    state.activePreset === 'max471' &&
+    fullImg &&
+    fullImg.complete &&
+    fullImg.naturalWidth > 0;
+
+  if (hasRealistic) {
+    const drawW = height * (fullImg.naturalWidth / fullImg.naturalHeight);
+    ctx.drawImage(fullImg, cx - drawW / 2, topY, drawW, height);
+  } else {
+    // Fallback za Default / Custom preset (originalni okrugli portret)
+    drawCharacterPortrait(ctx, charCfg, cx, topY + height * 0.34, height * 0.24);
+  }
+}
+
+function getPosterNoseY() {
+  return state.activePreset === 'max471' ? 172 : 158;
 }
 
 function renderOffice() {
@@ -4709,20 +4874,28 @@ function renderOffice() {
   ctx.restore();
 
   // Likovi na posteru (srednji lik centriran tako da je nos TOČNO na 900, 158)
-  drawCharacterPortrait(ctx, getCharById('baka'), 805, 165, 34);
-  drawCharacterPortrait(ctx, getCharById('mudja'), 900, 155, 42);
-  drawCharacterPortrait(ctx, getCharById('choda'), 995, 165, 34);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(738, 102, 324, 146);
+  ctx.clip();
+
+  drawPosterCharacter(ctx, getCharById('baka'), 802, 114, 245);
+  drawPosterCharacter(ctx, getCharById('mudja'), 900, 104, 275);
+  drawPosterCharacter(ctx, getCharById('choda'), 998, 114, 245);
+
+  ctx.restore();
 
   // Crveni klaunski nos na srednjem liku (klik na njega radi HONK!)
+  const noseY = getPosterNoseY();
   const noseScale = state.posterHonkTimer > 0 ? 1.45 : 1.0;
   const nr = 8 * noseScale;
-  const ng = ctx.createRadialGradient(898, 156, 1, 900, 158, nr);
+  const ng = ctx.createRadialGradient(898, noseY - 2, 1, 900, noseY, nr);
   ng.addColorStop(0, '#ff6666');
   ng.addColorStop(0.55, '#ee1111');
   ng.addColorStop(1, '#7a0505');
   ctx.fillStyle = ng;
   ctx.beginPath();
-  ctx.arc(900, 158, nr, 0, Math.PI * 2);
+  ctx.arc(900, noseY, nr, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#d4d0c2';
@@ -5400,16 +5573,24 @@ function drawDoorwayAndControls(isLeft) {
 
   // Ako je upaljeno svjetlo i streamer je pred vratima – prikaži realistični model na ulazu!
   if (lightOn && !state.powerOut && (!state.cleanView || state.devShowChars)) {
-    if (isLeft && state.entities.baka.loc === 'LEFT_DOOR') {
-      drawFullBodyAnimatronic(ctx, getCharById('baka'), doorX + 110, doorY + doorH - 25, 410, 'door', 1.0);
-      ctx.fillStyle = '#ff4444';
-      ctx.font = 'bold 15px Courier New';
-      ctx.textAlign = 'center';
-      ctx.fillText('"OTVARAJ, IDE GAS!"', doorX + 110, doorY + 80);
-    }
-    if (!isLeft && (state.entities.choda.loc === 'RIGHT_DOOR' || state.entities.mudja.loc === 'RIGHT_DOOR')) {
-      const chId = state.entities.mudja.loc === 'RIGHT_DOOR' ? 'mudja' : 'choda';
-      drawFullBodyAnimatronic(ctx, getCharById(chId), doorX + 110, doorY + doorH - 25, 410, 'door', 1.0);
+    const doorIsClosed = isLeft
+      ? state.leftDoorClosed
+      : state.rightDoorClosed;
+
+    if (!doorIsClosed) {
+      if (isLeft && state.entities.baka.loc === 'LEFT_DOOR') {
+        drawFullBodyAnimatronic(ctx, getCharById('baka'), doorX + 110, doorY + doorH - 25, 410, 'door', 1.0);
+
+        ctx.fillStyle = '#ff4444';
+        ctx.font = 'bold 15px Courier New';
+        ctx.textAlign = 'center';
+        ctx.fillText('"OTVARAJ, IDE GAS!"', doorX + 110, doorY + 80);
+      }
+
+      if (!isLeft && (state.entities.choda.loc === 'RIGHT_DOOR' || state.entities.mudja.loc === 'RIGHT_DOOR')) {
+        const chId = state.entities.mudja.loc === 'RIGHT_DOOR' ? 'mudja' : 'choda';
+        drawFullBodyAnimatronic(ctx, getCharById(chId), doorX + 110, doorY + doorH - 25, 410, 'door', 1.0);
+      }
     }
   }
 
@@ -5557,13 +5738,32 @@ function drawDoorwayAndControls(isLeft) {
   }
 
   // Portret lika koji viri kroz prozor kad je upaljeno svjetlo
+  // Prikaz karaktera na prozoru kada su vrata ZATVORENA
   if (lightOn && !state.powerOut && (!state.cleanView || state.devShowChars)) {
+
     if (isLeft && state.entities.baka.loc === 'LEFT_DOOR') {
-      drawCharacterPortrait(ctx, getCharById('baka'), winX + 68, winY + 130, 48);
+      drawRealisticWindowCharacter(
+        ctx,
+        getCharById('baka'),
+        winX, winY, winW, winH,
+        true
+      );
     }
-    if (!isLeft && (state.entities.choda.loc === 'RIGHT_DOOR' || state.entities.mudja.loc === 'RIGHT_DOOR')) {
-      const chId = state.entities.mudja.loc === 'RIGHT_DOOR' ? 'mudja' : 'choda';
-      drawCharacterPortrait(ctx, getCharById(chId), winX + 68, winY + 125, 55);
+
+    if (!isLeft && (
+      state.entities.choda.loc === 'RIGHT_DOOR' ||
+      state.entities.mudja.loc === 'RIGHT_DOOR'
+    )) {
+      const chId = state.entities.mudja.loc === 'RIGHT_DOOR'
+        ? 'mudja'
+        : 'choda';
+
+      drawRealisticWindowCharacter(
+        ctx,
+        getCharById(chId),
+        winX, winY, winW, winH,
+        false
+      );
     }
   }
 
@@ -11851,6 +12051,46 @@ function drawEastCornerCAM4B(ctx) {
   ctx.restore();
 }
 
+function drawPuppetBehindBoombox(ctx, boomboxCenterX, boomboxTopY) {
+  // Radi ISKLJUČIVO na Five Nights At Max471 presetu
+  if (state.activePreset !== 'max471') return;
+  if (state.cleanView && !state.devShowChars) return;
+
+  const puppetCfg = getCharById('puppet');
+  const charge = state.tapeCharge;
+  const released = state.entities.puppet.released;
+
+  const peekStart = 55;
+  if (!released && charge >= peekStart) return;
+
+  const progress = released
+    ? 1.0
+    : Math.max(0, Math.min(1, (peekStart - charge) / peekStart));
+  const ease = Math.pow(progress, 1.25);
+
+  const fullImg = puppetCfg && puppetCfg.fullBodyImg;
+  if (!fullImg || !fullImg.complete || fullImg.naturalWidth <= 0) return;
+
+  const now = Date.now();
+  const jitterX = progress > 0.72 && Math.sin(now * 0.035) > 0.88
+    ? (Math.random() - 0.5) * 14
+    : 0;
+  const breatheY = Math.sin(now * 0.004) * (3 * progress);
+
+  const drawH = 340 + ease * 340;
+  const drawW = drawH * (fullImg.naturalWidth / fullImg.naturalHeight);
+
+  const peekHeight = 15 + ease * (drawH * 0.48);
+  const drawX = boomboxCenterX - drawW / 2 + jitterX;
+  const drawY = boomboxTopY - peekHeight + breatheY;
+  const brightness = 0.28 + ease * 0.67;
+
+  ctx.save();
+  ctx.filter = `brightness(${brightness.toFixed(2)}) contrast(1.14)`;
+  ctx.drawImage(fullImg, drawX, drawY, drawW, drawH);
+  ctx.restore();
+}
+
 // ============================================================================
 // 5: BACKSTAGE & KAZETOFON (PUPPET)
 // ============================================================================
@@ -11959,8 +12199,12 @@ function drawBackstageCAM5(ctx) {
     drawFullBodyAnimatronic(ctx, getCharById('baka'), bp[0], bp[1], cam.s(1.85, 4.9), 'room', 0.85);
   }
 
-  // PUPPET / TAJNI DONATOR izranja iza kazetofona
-  if ((!state.cleanView || state.devShowChars) && state.tapeCharge < 55 && !state.entities.puppet.released) {
+  // PUPPET / ELENA izranja IZA stola i kazetofona
+  if (state.activePreset === 'max471') {
+    // Five Nights At Max471 preset -> realistična Elena cijelo tijelo
+    drawPuppetBehindBoombox(ctx, vx, 405);
+  } else if ((!state.cleanView || state.devShowChars) && state.tapeCharge < 55 && !state.entities.puppet.released) {
+    // Originalni Five Nights at Balkan preset -> ostaje netaknut
     const riseProg = Math.min(1.0, (55 - state.tapeCharge) / 45);
     const pupY = 410 - riseProg * 110;
     const pupR = 52 + riseProg * 35;
