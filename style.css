@@ -1568,5 +1568,315 @@
     box-shadow: 0 0 10px rgba(255, 170, 0, 0.28);
   }
 
+  .dev-jumpscare-row {
+    border-top: 1px solid #1e2636;
+    padding-top: 6px;
+  }
+
+  .dev-jumpscare-label {
+    color: #ff6666;
+  }
+
+  .dev-jumpscare-chip {
+    border-color: #772222;
+    color: #ffb0b0;
+  }
+
+  .dev-jumpscare-chip:hover {
+    border-color: #ff3333;
+    background: rgba(180, 20, 20, 0.28);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(255, 40, 40, 0.35);
+  }
+
+  /* ============================================================================
+     FULL-SCREEN VIDEO JUMPSCARE OVERLAY (Chroma-keyed transparent WebM + VFX)
+     ============================================================================ */
+  body.jumpscare-hide-ui #hud-layer,
+  body.jumpscare-hide-ui #phone-box,
+  body.jumpscare-hide-ui #tape-warning,
+  body.jumpscare-hide-ui #cam-toggle-bar,
+  body.jumpscare-hide-ui #dev-inspector-bar,
+  body.jumpscare-hide-ui #troll-overlay-layer {
+    display: none !important;
+  }
+
+  .video-jumpscare-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .video-jumpscare-overlay.hidden {
+    display: none;
+  }
+
+  #max471-jumpscare-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.01;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #max471-jumpscare-vfx {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    background: transparent;
+  }
+
+  .cam2a-hidden-video {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 320px;
+    height: 180px;
+    opacity: 0.01;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* EVENT: JAVI SE WUKSU NA TELEFON (Dali je Jaroslava trudna?) */
+  .wuks-call-event {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(3px);
+    pointer-events: auto;
+    padding: 18px;
+  }
+
+  .wuks-call-event.hidden {
+    display: none !important;
+  }
+
+  .wuks-call-box {
+    width: min(520px, 94vw);
+    background: rgba(10, 13, 18, 0.96);
+    border: 2px solid var(--crt-amber);
+    box-shadow: 0 0 38px rgba(255, 170, 0, 0.28), 0 12px 40px rgba(0, 0, 0, 0.9);
+    color: #f3f6ff;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+  }
+
+  .wuks-call-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(45, 28, 6, 0.92);
+    border-bottom: 1.5px solid var(--crt-amber);
+    color: var(--crt-amber);
+    font-weight: bold;
+    font-size: 15px;
+    letter-spacing: 0.8px;
+  }
+
+  .wuks-call-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #33ff55;
+    box-shadow: 0 0 10px #33ff55;
+    animation: wuksCallPulse 0.9s infinite alternate;
+  }
+
+  @keyframes wuksCallPulse {
+    from { opacity: 0.35; transform: scale(0.88); }
+    to { opacity: 1; transform: scale(1.12); }
+  }
+
+  .wuks-call-body {
+    padding: 20px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .wuks-call-msg {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #eef3ff;
+    text-align: center;
+  }
+
+  .wuks-call-actions {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .wuks-call-btn {
+    min-width: 130px;
+    text-align: center;
+    padding: 11px 22px;
+    font-size: 16px;
+  }
+
+  /* ============================================================================
+     FNAF 1 TITLE SCREEN — MAX471 VIDEO STAGE & CRT / TV STATIC OVERLAY
+     ============================================================================ */
+  #menu-screen .menu-top-bar,
+  #menu-screen .menu-layout {
+    position: relative;
+    z-index: 2;
+  }
+
+  #menu-screen.fnaf1-title-active {
+    background:
+      radial-gradient(circle at 52% 48%, rgba(110, 145, 195, 0.22) 0%, rgba(28, 36, 52, 0.14) 30%, rgba(5, 5, 7, 0.72) 66%, rgba(5, 5, 7, 0.94) 100%),
+      #050507;
+  }
+
+  .title-char-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: #050507;
+  }
+
+  .title-char-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 52% 46%, rgba(145, 185, 235, 0.24) 0%, rgba(55, 75, 110, 0.14) 24%, rgba(5, 5, 7, 0) 56%),
+      radial-gradient(ellipse at 52% 96%, rgba(0, 0, 0, 0.65) 0%, transparent 46%);
+  }
+
+  .title-char-media {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    height: 94%;
+    max-height: 96vh;
+    width: min(86%, 1320px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  #title-char-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    opacity: 0.01;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #title-char-video.direct-alpha {
+    position: relative;
+    opacity: 1;
+    z-index: 1;
+    filter: brightness(0.92) contrast(1.08) saturate(0.95) drop-shadow(0 0 28px rgba(120, 165, 225, 0.28));
+  }
+
+  #title-char-canvas {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+    filter: brightness(0.92) contrast(1.08) saturate(0.95) drop-shadow(0 0 28px rgba(120, 165, 225, 0.28));
+  }
+
+  .title-char-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      linear-gradient(0deg, rgba(5, 5, 7, 0.78) 0%, rgba(5, 5, 7, 0.22) 16%, transparent 38%),
+      radial-gradient(circle at 52% 48%, transparent 36%, rgba(5, 5, 7, 0.78) 100%);
+  }
+
+  /* CRT / TV STATIC OVERLAY */
+  .title-crt-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .title-crt-scanlines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 2px,
+      rgba(0, 0, 0, 0.28) 3px,
+      rgba(0, 0, 0, 0.28) 4px
+    );
+    opacity: 0.32;
+  }
+
+  #title-crt-noise {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.048;
+    mix-blend-mode: screen;
+  }
+
+  .title-crt-glitch-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    top: 30%;
+    opacity: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0),
+      rgba(205, 225, 255, 0.35),
+      rgba(255, 255, 255, 0.12),
+      rgba(255, 255, 255, 0)
+    );
+  }
+
+  #menu-screen.title-glitch-active .title-char-media {
+    transform: translateX(calc(-50% + var(--title-glitch-x, 12px))) skewX(-1.5deg);
+    filter: contrast(1.42) brightness(1.18);
+  }
+
+  #menu-screen.title-glitch-active #title-crt-noise {
+    opacity: 0.22;
+  }
+
+  #menu-screen.title-glitch-active .title-crt-glitch-bar {
+    opacity: 0.85;
+    height: 18%;
+  }
+
 
 

@@ -79,6 +79,23 @@
 
   <!-- GLAVNI MENI -->
   <div id="menu-screen" class="overlay-screen">
+    <!-- FNAF 1 TITLE SCREEN CHARACTER VIDEO (Max471) -->
+    <div id="title-char-stage" class="title-char-stage hidden" aria-hidden="true">
+      <div class="title-char-glow"></div>
+      <div class="title-char-media">
+        <video id="title-char-video" autoplay loop muted playsinline preload="auto"></video>
+        <canvas id="title-char-canvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="title-char-vignette"></div>
+    </div>
+
+    <!-- FNAF 1 TITLE CRT / TV STATIC OVERLAY -->
+    <div id="title-crt-overlay" class="title-crt-overlay hidden" aria-hidden="true">
+      <div class="title-crt-scanlines"></div>
+      <canvas id="title-crt-noise" width="256" height="144"></canvas>
+      <div class="title-crt-glitch-bar" id="title-crt-glitch-bar"></div>
+    </div>
+
     <div class="menu-top-bar">
       <div class="menu-header">
         <div class="menu-brand-row">
@@ -183,7 +200,7 @@
     <!-- Telefon Gazde -->
     <div id="phone-box" class="hidden">
       <div class="phone-header">
-        <span id="phone-caller-title">☎️ DOLAZNI POZIV: GAZDA MILE</span>
+        <span id="phone-caller-title">☎️ DOLAZNI POZIV: GAZDA WUKS</span>
         <button type="button" class="mute-btn" id="btn-mute-call">MUTE CALL</button>
       </div>
       <div class="phone-body" id="phone-text"></div>
@@ -229,6 +246,23 @@
       <div class="troll-hack-sub" id="troll-hack-sub">SYSTEM OVERRIDE BY WUKS</div>
     </div>
 
+    <!-- EVENT: JAVI SE WUKSU NA TELEFON (Five Nights At Max471) -->
+    <div id="wuks-call-event" class="wuks-call-event hidden" role="dialog" aria-modal="true" aria-labelledby="wuks-call-title">
+      <div class="wuks-call-box">
+        <div class="wuks-call-header">
+          <span class="wuks-call-dot"></span>
+          <span id="wuks-call-title">☎️ JAVI SE WUKSU NA TELEFON</span>
+        </div>
+        <div class="wuks-call-body">
+          <p class="wuks-call-msg">"Dobro veće moderatore, odlično obavljaš posao za sada, imam važno pitanje za tebe. Dali je Jaroslava trudna?"</p>
+          <div class="wuks-call-actions">
+            <button type="button" class="btn btn-accent wuks-call-btn" id="btn-wuks-call-yes">✅ DA</button>
+            <button type="button" class="btn btn-danger wuks-call-btn" id="btn-wuks-call-no">❌ NE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="troll-fake-crash" class="troll-fake-crash hidden">
       <div class="crash-code">FATAL ERROR 0x00001987 // KAFANA_MEMORY_OVERFLOW</div>
       <div class="crash-msg" id="troll-crash-msg">KAFANA.EXE JE PRESTAO RADITI...</div>
@@ -260,6 +294,11 @@
     <div class="dev-chars-row">
       <span class="dev-chars-label">🎭 LIKOVI KOJI MOGU UĆI U OVU SOBU:</span>
       <div class="dev-char-chips" id="dev-char-buttons"></div>
+    </div>
+
+    <div class="dev-chars-row dev-jumpscare-row">
+      <span class="dev-chars-label dev-jumpscare-label">💀 TEST JUMPSCARE:</span>
+      <div class="dev-char-chips" id="dev-jumpscare-buttons"></div>
     </div>
   </div>
 </div>
@@ -534,6 +573,7 @@
               <button type="button" class="troll-qbtn" data-troll="power_plus">🔋 Pokloni +25% Struje</button>
               <button type="button" class="troll-qbtn" data-troll="fake_crash">💻 Lažni Crash Igre (4s)</button>
               <button type="button" class="troll-qbtn" data-troll="instant_win">🏆 Pokloni Pobjedu (06:00 AM)</button>
+              <button type="button" class="troll-qbtn" data-troll="wuks_jaroslava_call">📞 Poziv Wuksa: Jaroslava trudna? (Max471)</button>
             </div>
           </div>
 
@@ -553,6 +593,16 @@
     </div>
   </div>
 </dialog>
+
+  <!-- FULL-SCREEN VIDEO JUMPSCARE OVERLAY (Chroma-keyed transparent WebM + Analog Horror VFX) -->
+  <div id="video-jumpscare-overlay" class="video-jumpscare-overlay hidden" aria-hidden="true">
+    <video id="max471-jumpscare-video" playsinline preload="auto"></video>
+    <canvas id="max471-jumpscare-vfx" width="640" height="360"></canvas>
+  </div>
+
+  <!-- CAM 2A & URED DEX ROCK SPRINT VIDEO (Chroma-keyed transparent WebM) -->
+  <video id="cam2a-dexrock-video" class="cam2a-hidden-video" muted playsinline preload="auto"></video>
+  <video id="office-dexrock-video" class="cam2a-hidden-video" muted playsinline preload="auto"></video>
 
   <!-- MREŽNA SINKRONIZACIJA -->
   <script type="module">
