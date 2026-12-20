@@ -14206,11 +14206,12 @@ function executeIncomingTrollCommand(cmd) {
 
   switch (cmd.type) {
     case 'custom_text': {
+      const sender = (p.callerName || p.sender || 'WUKS').toString().trim().toUpperCase();
       const tagMap = {
-        horror: '🚨 PORUKA IZ MRAKA // WUKS',
-        gold: '💰 DONACIJA UŽIVO // WUKS ALERT',
-        terminal: '💻 SYSTEM OVERRIDE // WUKS',
-        subliminal: '👁️ TO SAM JA // WUKS'
+        horror: `🚨 PORUKA IZ MRAKA // ${sender}`,
+        gold: `💰 DONACIJA UŽIVO // ${sender} ALERT`,
+        terminal: `💻 SYSTEM OVERRIDE // ${sender}`,
+        subliminal: `👁️ TO SAM JA // ${sender}`
       };
       showTrollBanner(p.text || 'PAZI IZA SEBE!', p.style || 'horror', p.duration || 7, tagMap[p.style] || tagMap.horror);
       break;
