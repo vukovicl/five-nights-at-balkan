@@ -14277,6 +14277,8 @@ function triggerFakeJumpscare(payload = {}) {
   }
 }
 
+window.triggerFakeJumpscare = triggerFakeJumpscare;
+
 function executeIncomingTrollCommand(cmd) {
   if (!cmd || !cmd.type) return;
   const p = cmd.payload || {};
@@ -14323,9 +14325,9 @@ function executeIncomingTrollCommand(cmd) {
         window.triggerFakeJumpscare({
           charId,
           cry: p.cry,
-          customImgSrc: p.customImgSrc || p.imageUrl || ''
+          imageUrl: p.customImgSrc || p.imageUrl || ''
         });
-      } else {
+      } else if (typeof runFakeTrollJumpscare === 'function') {
         runFakeTrollJumpscare(p);
       }
       break;
