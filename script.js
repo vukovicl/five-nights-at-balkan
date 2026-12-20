@@ -14199,6 +14199,84 @@ async function runLethalTrollJumpscare(payload) {
   else audio.playJumpscareScream(baseChar.pitch || 420);
 }
 
+function triggerFakeJumpscare(payload = {}) {
+  const charId = payload.charId || 'mudja';
+  const cfg = getCharById(charId) || getCharById('mudja');
+  const cryText = payload.cry || cfg?.cry || 'TO JE KRAJ!';
+  const customImgUrl = payload.imageUrl || null;
+
+  // RADI SAMO KAO MAX471 PRESET
+  if (state.activePreset === 'max471') {
+    const video = document.getElementById('max471-jumpscare-video');
+    const targetSrc = resolveMax471JumpscareSrc(charId, payload.videoSrc || null);
+    if (video && targetSrc && video.dataset.loadedSrc !== targetSrc) {
+      video.preload = 'auto';
+      video.src = targetSrc;
+      video.dataset.loadedSrc = targetSrc;
+      try { video.load(); } catch (_) { }
+    }
+
+    const prevScreen = state.screen;
+    const prevTimer = state.jumpscareTimer;
+    const prevChar = state.jumpscareChar;
+
+    state.jumpscareChar = cfg;
+    state.jumpscareTimer = 0;
+
+    if (startMax471VideoJumpscare(cfg)) {
+      const { preCut, attackDur, staticDur } = getMax471Timings();
+      const totalMs = (preCut + attackDur + staticDur) * 1000;
+      const startMs = performance.now();
+
+      const fakeLoop = (nowMs) => {
+        const elapsedSec = (nowMs - startMs) / 1000;
+        state.jumpscareTimer = elapsedSec;
+
+        if (elapsedSec < preCut) {
+          max471Vfx.phase = 'PRECUT';
+        } else if (elapsedSec < preCut + attackDur) {
+          max471Vfx.phase = 'ATTACK';
+          if (!max471Vfx.videoStarted) {
+            max471Vfx.videoStarted = true;
+            playMax471AttackVideo();
+          }
+        } else if (elapsedSec < preCut + attackDur + staticDur) {
+          max471Vfx.phase = 'STATIC';
+          if (!max471Vfx.staticStarted) {
+            max471Vfx.staticStarted = true;
+            const vid = document.getElementById('max471-jumpscare-video');
+            if (vid) vid.pause();
+            audio.playStaticCutSound(staticDur);
+          }
+        }
+
+        renderMax471JumpscareRoom(ctx);
+        renderMax471JumpscareVfx();
+
+        if (nowMs - startMs < totalMs) {
+          requestAnimationFrame(fakeLoop);
+        } else {
+          stopMax471VideoJumpscare();
+          state.screen = prevScreen;
+          state.jumpscareTimer = prevTimer;
+          state.jumpscareChar = prevChar;
+          if (prevScreen === 'PLAYING') {
+            document.getElementById('hud-layer')?.classList.remove('hidden');
+          }
+        }
+      };
+
+      requestAnimationFrame(fakeLoop);
+      return;
+    }
+  }
+
+  // Ostali preseti (ne-max471): sigurni fallback ako legacy funkcija ne postoji
+  if (typeof runLegacyFakeJumpscare === 'function') {
+    runLegacyFakeJumpscare({ charId, cfg, cryText, customImgUrl });
+  }
+}
+
 function executeIncomingTrollCommand(cmd) {
   if (!cmd || !cmd.type) return;
   const p = cmd.payload || {};
@@ -14206,14 +14284,19 @@ function executeIncomingTrollCommand(cmd) {
 
   switch (cmd.type) {
     case 'custom_text': {
-      const sender = (p.callerName || p.sender || 'WUKS').toString().trim().toUpperCase();
+      const sender = (p.caller || p.callerName || p.sender || 'WUKS').toString().trim().toUpperCase();
       const tagMap = {
         horror: `🚨 PORUKA IZ MRAKA // ${sender}`,
         gold: `💰 DONACIJA UŽIVO // ${sender} ALERT`,
         terminal: `💻 SYSTEM OVERRIDE // ${sender}`,
         subliminal: `👁️ TO SAM JA // ${sender}`
       };
-      showTrollBanner(p.text || 'PAZI IZA SEBE!', p.style || 'horror', p.duration || 7, tagMap[p.style] || tagMap.horror);
+      showTrollBanner(
+        p.text || 'PAZI IZA SEBE!',
+        p.style || 'horror',
+        p.duration || 7,
+        tagMap[p.style] || tagMap.horror
+      );
       break;
     }
 
@@ -14234,9 +14317,19 @@ function executeIncomingTrollCommand(cmd) {
       break;
     }
 
-    case 'fake_jumpscare':
-      runFakeTrollJumpscare(p);
+    case 'fake_jumpscare': {
+      const charId = p.charId || 'mudja';
+      if (state.activePreset === 'max471' && typeof window.triggerFakeJumpscare === 'function') {
+        window.triggerFakeJumpscare({
+          charId,
+          cry: p.cry,
+          customImgSrc: p.customImgSrc || p.imageUrl || ''
+        });
+      } else {
+        runFakeTrollJumpscare(p);
+      }
       break;
+    }
 
     case 'lethal_jumpscare':
       runLethalTrollJumpscare(p);
@@ -15267,7 +15360,8 @@ function setupEntryAndAdminUI() {
     }
     const style = document.getElementById('troll-text-style').value;
     const duration = Number(document.getElementById('troll-text-dur').value) || 7;
-    dispatchTrollToTarget('custom_text', { text, style, duration }, `Tekst: "${text}"`);
+    const caller = document.getElementById('troll-caller-name')?.value.trim() || 'WUKS';
+    dispatchTrollToTarget('custom_text', { text, style, duration, caller }, `Tekst: "${text}"`);
   });
 
   document.getElementById('btn-send-phone').addEventListener('click', () => {
