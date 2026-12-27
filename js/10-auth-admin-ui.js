@@ -94,6 +94,9 @@ function setupEntryAndAdminUI() {
       if (!enabled) stopMax471PhoneCall(true);
       if (state.playerProfile) {
         saveAuthSession({ ...state.playerProfile, callAudioEnabled: enabled });
+        if (typeof syncPlayerEssentialSettings === 'function') {
+          syncPlayerEssentialSettings(true);
+        }
       }
     });
   }
@@ -267,17 +270,22 @@ function setupEntryAndAdminUI() {
     }
     fbCtx.adminUnlocked = false;
     fbCtx.adminWriteKey = null;
+    fbCtx.wuksOnlineActive = false;
     const admDlg = document.getElementById('admin-dialog');
     if (admDlg && admDlg.open) admDlg.close();
 
-    if (prevProfile && prevProfile.playerWriteKey && fbCtx.ready && fbCtx.db) {
+    // Wuks uvijek javlja offline (da svi igrači odmah ugase live pingove);
+    // obični igrači šalju offline samo dok je Wuks aktivan
+    const shouldReportOffline = Boolean(prevProfile && (prevProfile.id === 'wuks' || (typeof isWuksCurrentlyOnline === 'function' && isWuksCurrentlyOnline())));
+    if (prevProfile && prevProfile.playerWriteKey && fbCtx.ready && fbCtx.db && shouldReportOffline) {
       try {
         await Promise.race([
           writeOwnPlayerDoc(prevProfile.id, prevProfile.playerWriteKey, {
             nickname: prevProfile.nickname,
             lockHash: prevProfile.lockHash,
             online: false,
-            lastSeenMs: Date.now()
+            lastSeenMs: Date.now(),
+            ...(prevProfile.id === 'wuks' ? { spectatingTargetId: null, spectatingUntilMs: 0 } : {})
           }, true),
           new Promise(resolve => setTimeout(resolve, 2500))
         ]);
@@ -290,6 +298,7 @@ function setupEntryAndAdminUI() {
     state.selectedNight = 1;
     syncNightUnlockUI();
     fbCtx.lastSyncedSnapshot = '';
+    fbCtx.lastEssentialSnapshot = '';
 
     const playerNameEl = document.getElementById('menu-player-name');
     if (playerNameEl) playerNameEl.textContent = 'Gost';
@@ -413,35 +422,36 @@ function setupEntryAndAdminUI() {
               restoredNight = Math.min(existing.selectedNight, Math.min(5, restoredUnlocked));
             }
             setEntryLoading(true, 'PRIJAVA U TIJEKU...', `Dobrodošao natrag, ${existing.nickname || rawNick}!`);
+            const loginCallAudio = callAudioToggle ? Boolean(callAudioToggle.checked) : (readUserSettings().callAudioEnabled !== false);
             await Promise.race([
               writeOwnPlayerDoc(playerId, playerWriteKey, {
                 nickname: existing.nickname || rawNick,
                 lockHash,
                 preset: chosenPreset,
                 maxUnlockedNight: restoredUnlocked,
-                online: true,
-                screen: state.screen,
-                lastSeenMs: Date.now(),
-                lastSeen: serverTimestamp()
+                callAudioEnabled: loginCallAudio,
+                ...(playerId === 'wuks' ? { online: true, lastSeenMs: Date.now(), lastSeen: serverTimestamp() } : { updatedAt: serverTimestamp() }),
+                screen: state.screen
               }, true),
               new Promise((_, reject) => setTimeout(() => reject(new Error('write-timeout')), 6500))
             ]);
           } else {
             setEntryLoading(true, 'REGISTRACIJA PROFILA...', `Kreiranje novog profila "${rawNick}"...`);
+            const loginCallAudio = callAudioToggle ? Boolean(callAudioToggle.checked) : (readUserSettings().callAudioEnabled !== false);
             await Promise.race([
               writeOwnPlayerDoc(playerId, playerWriteKey, {
                 nickname: rawNick,
                 lockHash,
                 preset: chosenPreset,
                 maxUnlockedNight: restoredUnlocked,
-                online: true,
+                callAudioEnabled: loginCallAudio,
+                online: playerId === 'wuks',
                 screen: 'MENU',
                 selectedNight: 1,
                 currentHour: 0,
                 power: 100,
                 camOpen: false,
-                lastSeenMs: Date.now(),
-                lastSeen: serverTimestamp(),
+                ...(playerId === 'wuks' ? { lastSeenMs: Date.now(), lastSeen: serverTimestamp() } : { updatedAt: serverTimestamp() }),
                 createdAt: serverTimestamp()
               }, false),
               new Promise((_, reject) => setTimeout(() => reject(new Error('write-timeout')), 6500))
@@ -520,11 +530,17 @@ function setupEntryAndAdminUI() {
         maxUnlockedNight: state.maxUnlockedNight
       });
 
-      subscribeToPlayerCommands(playerId);
-      startPlayerTelemetryLoop();
-      syncPlayerTelemetry(true);
+      fbCtx.lastEssentialSnapshot = JSON.stringify({
+        preset: chosenPreset,
+        maxUnlockedNight: state.maxUnlockedNight,
+        callAudioEnabled: chosenCallAudio
+      });
+
       if (typeof window.syncAdminChatPresenceHooks === 'function') {
         window.syncAdminChatPresenceHooks();
+      }
+      if (typeof syncLiveAdminSessionState === 'function') {
+        syncLiveAdminSessionState(true);
       }
 
       entryStatus.textContent = `✅ Dobrodošao, ${rawNick}! (${versionTitle})`;
@@ -1569,7 +1585,7 @@ function setupEntryAndAdminUI() {
   async function publishWuksSpectateLease(targetId) {
     if (!isCurrentUserWuks() || !state.playerProfile?.playerWriteKey || !fbCtx.ready || !fbCtx.db) return;
     fbCtx.spectatingTargetId = targetId || null;
-    fbCtx.spectatingUntilMs = targetId ? (Date.now() + 30000) : 0;
+    fbCtx.spectatingUntilMs = targetId ? (Date.now() + 45000) : 0;
     try {
       const { serverTimestamp } = fbCtx.fns;
       await writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
@@ -1744,7 +1760,7 @@ function setupEntryAndAdminUI() {
       if (state.spectateMode && fbCtx.spectatingTargetId) {
         publishWuksSpectateLease(fbCtx.spectatingTargetId);
       }
-    }, 10000);
+    }, 20000);
 
     if (pDoc) {
       await applySpectatePlayerDoc(pDoc);
@@ -2231,7 +2247,7 @@ function setupEntryAndAdminUI() {
         pushPlayerSpectateFrame(true);
         fbCtx.playerSpectateStreamTimer = setInterval(() => {
           pushPlayerSpectateFrame(false);
-        }, 680);
+        }, 900);
       }
     } else if (fbCtx.playerSpectateStreamTimer) {
       clearInterval(fbCtx.playerSpectateStreamTimer);
@@ -2253,6 +2269,7 @@ function setupEntryAndAdminUI() {
     if (!state.playerProfile) {
       syncPlayerAdminChatVisibility();
       syncPlayerSpectateStream();
+      if (typeof syncLiveAdminSessionState === 'function') syncLiveAdminSessionState(false);
       return;
     }
 
@@ -2260,6 +2277,7 @@ function setupEntryAndAdminUI() {
     if (isCurrentUserWuks()) {
       syncPlayerAdminChatVisibility();
       syncPlayerSpectateStream();
+      if (typeof syncLiveAdminSessionState === 'function') syncLiveAdminSessionState(false);
       if (fbCtx.ready && fbCtx.db) {
         startAdminPlayersWatcher();
       }
@@ -2269,6 +2287,7 @@ function setupEntryAndAdminUI() {
     if (!fbCtx.ready || !fbCtx.db) {
       syncPlayerAdminChatVisibility();
       syncPlayerSpectateStream();
+      if (typeof syncLiveAdminSessionState === 'function') syncLiveAdminSessionState(false);
       return;
     }
 
@@ -2277,13 +2296,15 @@ function setupEntryAndAdminUI() {
       fbCtx.wuksStatusData = snap.exists() ? snap.data() : null;
       syncPlayerAdminChatVisibility();
       syncPlayerSpectateStream();
+      if (typeof syncLiveAdminSessionState === 'function') syncLiveAdminSessionState(false);
     }, () => { });
 
-    // Svakih 10 sekundi provjeri je li Wuks još unutar online vremenskog okvira i je li spectate još aktivan
+    // Lokalna provjera svakih 15s (0 Firestore readova) je li Wuks još unutar online vremenskog okvira
     fbCtx.wuksFreshnessTimer = setInterval(() => {
       syncPlayerAdminChatVisibility();
       syncPlayerSpectateStream();
-    }, 10000);
+      if (typeof syncLiveAdminSessionState === 'function') syncLiveAdminSessionState(false);
+    }, 15000);
   }
 
   window.syncAdminChatPresenceHooks = syncAdminChatPresenceHooks;
@@ -2376,6 +2397,9 @@ function setupEntryAndAdminUI() {
           if (existingServerDoc.selectedNight >= 1 && existingServerDoc.selectedNight <= 5) {
             finalSelectedNight = Math.min(existingServerDoc.selectedNight, Math.min(5, finalUnlocked));
           }
+          if (typeof existingServerDoc.callAudioEnabled === 'boolean') {
+            saveUserSettings({ callAudioEnabled: existingServerDoc.callAudioEnabled });
+          }
           if (Array.isArray(existingServerDoc.chatInbox) && existingServerDoc.chatInbox.length > 0 && fbCtx.playerChatLog.length === 0) {
             fbCtx.playerChatLog = existingServerDoc.chatInbox.slice(-20).map(m => ({
               id: m.id,
@@ -2419,8 +2443,20 @@ function setupEntryAndAdminUI() {
     updateAuthMenuButtons();
     syncNightUnlockUI();
 
-    // 5. Zapiši online prisutnost u bazu (ne blokira ako je mreža spora)
-    if (fbCtx.ready && fbCtx.db) {
+    fbCtx.lastEssentialSnapshot = JSON.stringify({
+      preset: finalPreset,
+      maxUnlockedNight: finalUnlocked,
+      callAudioEnabled: state.callAudioEnabled !== false
+    });
+
+    // 5. Zapiši u bazu SAMO ako dokument još ne postoji, ako je lokalni napredak noviji od servera, ili ako je prijavljen Wuks
+    const needsEssentialPush = Boolean(
+      !existingServerDoc ||
+      finalUnlocked > Number(existingServerDoc.maxUnlockedNight || 1) ||
+      existingServerDoc.preset !== finalPreset
+    );
+    let didBootWrite = false;
+    if (fbCtx.ready && fbCtx.db && (needsEssentialPush || isCurrentUserWuks())) {
       if (window.__FNAB_LOADER__) {
         window.__FNAB_LOADER__.set(95, 'Završna sinkronizacija profila...');
       }
@@ -2433,21 +2469,31 @@ function setupEntryAndAdminUI() {
             preset: finalPreset,
             maxUnlockedNight: finalUnlocked,
             selectedNight: finalSelectedNight,
-            online: true,
+            callAudioEnabled: state.callAudioEnabled !== false,
             screen: state.screen,
-            ...(existingServerDoc ? {} : { currentHour: 0, power: 100, camOpen: false, createdAt: serverTimestamp() }),
-            lastSeenMs: Date.now(),
-            lastSeen: serverTimestamp()
+            ...(isCurrentUserWuks() ? {
+              adminChatEnabled: fbCtx.adminChatEnabled,
+              spectatingTargetId: null,
+              spectatingUntilMs: 0,
+              online: true,
+              lastSeenMs: Date.now(),
+              lastSeen: serverTimestamp()
+            } : { updatedAt: serverTimestamp() }),
+            ...(existingServerDoc ? {} : { currentHour: 0, power: 100, camOpen: false, createdAt: serverTimestamp() })
           }, Boolean(existingServerDoc)),
           new Promise(resolve => setTimeout(resolve, 4000))
         ]);
+        didBootWrite = true;
       } catch (_) { }
     }
 
-    subscribeToPlayerCommands(saved.id);
-    startPlayerTelemetryLoop();
-    syncPlayerTelemetry(true);
+    if (isCurrentUserWuks() && didBootWrite) {
+      fbCtx.wuksOnlineActive = true;
+    }
     syncAdminChatPresenceHooks();
+    if (typeof syncLiveAdminSessionState === 'function') {
+      syncLiveAdminSessionState(isCurrentUserWuks() && !didBootWrite);
+    }
 
     // 6. Tek SADA je cijelo stanje učitano -> otključaj Title Screen, pokreni title video/glazbu i makni loader!
     state.bootReady = true;

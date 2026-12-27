@@ -160,9 +160,11 @@ function gameLoop(timestamp) {
   renderScreen();
 
   telemetryCheckAccum += dt;
-  if (telemetryCheckAccum >= 2.5) {
+  if (telemetryCheckAccum >= 5.0) {
     telemetryCheckAccum = 0;
-    syncPlayerTelemetry(false);
+    if (typeof isWuksCurrentlyOnline === 'function' && isWuksCurrentlyOnline()) {
+      syncPlayerTelemetry(false);
+    }
   }
 
   requestAnimationFrame(gameLoop);

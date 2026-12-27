@@ -85,6 +85,11 @@ function normalizePlayerId(nickname) {
     .slice(0, 28) || 'igrac';
 }
 
+const WUKS_HEARTBEAT_MS = 45000;      // Wuks osvježava svoju prisutnost svakih 45s (štedi readove kod svih igrača)
+const WUKS_ONLINE_WINDOW_MS = 120000; // Igrači smatraju Wuksa online unutar 120s od zadnjeg pinga
+const PLAYER_HEARTBEAT_MS = 35000;    // Live heartbeat igrača SAMO dok je Wuks online
+const PLAYER_ONLINE_WINDOW_MS = 95000;// Admin smatra igrača online unutar 95s od zadnjeg pinga
+
 const fbCtx = {
   ready: false,
   db: null,
@@ -95,9 +100,11 @@ const fbCtx = {
   wuksStatusUnsub: null,
   wuksFreshnessTimer: null,
   wuksStatusData: null,
+  wuksOnlineActive: false,
   executedCmdIds: new Set(),
   sessionStartMs: Date.now(),
   lastSyncedSnapshot: '',
+  lastEssentialSnapshot: '',
   heartbeatTimer: null,
   adminUnlocked: false,
   adminWriteKey: null,
@@ -178,11 +185,12 @@ async function probeFirestorePermissions() {
     fbCtx.ready = true;
     updateFirestoreStatusUI('connected');
     if (state.playerProfile) {
-      if (!fbCtx.playerCmdUnsub) subscribeToPlayerCommands(state.playerProfile.id);
       if (typeof window.syncAdminChatPresenceHooks === 'function' && !fbCtx.wuksStatusUnsub && !fbCtx.adminPlayersUnsub) {
         window.syncAdminChatPresenceHooks();
       }
-      syncPlayerTelemetry(true);
+      if (typeof syncLiveAdminSessionState === 'function') {
+        syncLiveAdminSessionState(false);
+      }
     }
     return true;
   } catch (err) {
@@ -251,12 +259,10 @@ window.addEventListener('fnab-firebase-ready', () => {
   if (!fbCtx.db && window.__FNAB_FIREBASE__ && window.__FNAB_FIREBASE__.db) {
     initFirestoreConnection().then(ok => {
       if (ok && state.playerProfile) {
-        subscribeToPlayerCommands(state.playerProfile.id);
-        startPlayerTelemetryLoop();
-        syncPlayerTelemetry(true);
         if (typeof window.syncAdminChatPresenceHooks === 'function') {
           window.syncAdminChatPresenceHooks();
         }
+        syncLiveAdminSessionState(true);
       }
     }).catch(() => { });
   }
@@ -276,16 +282,69 @@ async function writeOwnPlayerDoc(playerId, playerWriteKey, dataObj, merge = true
   await batch.commit();
 }
 
+function isWuksCurrentlyOnline() {
+  if (isCurrentUserWuks()) return true;
+  const d = fbCtx.wuksStatusData;
+  if (!d || d.online === false) return false;
+  const lastMs = d.lastSeenMs || 0;
+  return (Date.now() - lastMs) < WUKS_ONLINE_WINDOW_MS;
+}
+
 function isPlayerCurrentlyOnline(pData) {
   if (!pData || pData.online === false) return false;
   const lastMs = pData.lastSeenMs || 0;
-  return (Date.now() - lastMs) < 55000;
+  const windowMs = pData.id === 'wuks' ? WUKS_ONLINE_WINDOW_MS : PLAYER_ONLINE_WINDOW_MS;
+  return (Date.now() - lastMs) < windowMs;
+}
+
+// NUŽNE POSTAVKE PO IGRAČU (uvijek se spremaju neovisno je li Wuks online: preset, otključana noć, zvuk poziva)
+let essentialSyncInFlight = false;
+async function syncPlayerEssentialSettings(force = false) {
+  if (!state.playerProfile || !state.playerProfile.playerWriteKey) return;
+  if (state.spectateMode) return;
+
+  if (!fbCtx.ready || !fbCtx.db) {
+    if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+      initFirestoreConnection().catch(() => { });
+    }
+    return;
+  }
+
+  const essentialObj = {
+    preset: state.activePreset,
+    maxUnlockedNight: Math.max(1, Math.min(6, Math.floor(Number(state.maxUnlockedNight || 1)))),
+    callAudioEnabled: (typeof readUserSettings === 'function' ? readUserSettings().callAudioEnabled : state.callAudioEnabled) !== false
+  };
+  const essentialKey = JSON.stringify(essentialObj);
+  if (!force && essentialKey === fbCtx.lastEssentialSnapshot) return;
+  if (essentialSyncInFlight && !force) return;
+
+  essentialSyncInFlight = true;
+  try {
+    const { serverTimestamp } = fbCtx.fns;
+    const includeLivePresence = isCurrentUserWuks() || isWuksCurrentlyOnline();
+    await writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
+      nickname: state.playerProfile.nickname,
+      lockHash: state.playerProfile.lockHash,
+      ...essentialObj,
+      ...(includeLivePresence ? { online: true, lastSeenMs: Date.now(), lastSeen: serverTimestamp() } : { updatedAt: serverTimestamp() })
+    }, true);
+    fbCtx.lastEssentialSnapshot = essentialKey;
+  } catch (_) {
+    fbCtx.lastEssentialSnapshot = '';
+  } finally {
+    essentialSyncInFlight = false;
+  }
 }
 
 let telemetryInFlight = false;
 async function syncPlayerTelemetry(force = false) {
   if (!state.playerProfile || !state.playerProfile.playerWriteKey) return;
   if (state.spectateMode) return;
+
+  const isWuks = isCurrentUserWuks();
+  // ŠTEDNJA FIREBASE KVOTE: obični igrači NE pingaju live telemetriju (ekran/sat/struju/heartbeat) dok je Wuks offline!
+  if (!isWuks && !isWuksCurrentlyOnline()) return;
 
   // Ako konekcija još nije inicijalizirana, pokušaj je pokrenuti u pozadini
   if (!fbCtx.ready || !fbCtx.db) {
@@ -295,20 +354,27 @@ async function syncPlayerTelemetry(force = false) {
     return;
   }
 
-  const snapObj = {
-    screen: state.screen,
-    preset: state.activePreset,
-    selectedNight: state.selectedNight,
-    maxUnlockedNight: state.maxUnlockedNight,
-    currentHour: state.currentHour,
-    power: Math.ceil(state.power),
-    camOpen: !!state.camOpen,
-    ...(isCurrentUserWuks() ? {
+  const exactPower = Math.ceil(state.power);
+  // Za Wuksa ne šaljemo svaku promjenu baterije/kamera da ne budi listener kod svih igrača;
+  // za obične igrače grupiramo struju u korake od 10% (točan % se ionako šalje na svaku promjenu ekrana/sata i na heartbeat)
+  const snapObj = isWuks
+    ? {
+      screen: state.screen,
+      preset: state.activePreset,
+      selectedNight: state.selectedNight,
+      maxUnlockedNight: state.maxUnlockedNight,
       adminChatEnabled: fbCtx.adminChatEnabled,
       spectatingTargetId: fbCtx.spectatingTargetId || null,
       spectatingUntilMs: fbCtx.spectatingUntilMs || 0
-    } : {})
-  };
+    }
+    : {
+      screen: state.screen,
+      preset: state.activePreset,
+      selectedNight: state.selectedNight,
+      maxUnlockedNight: state.maxUnlockedNight,
+      currentHour: state.currentHour,
+      powerBucket: Math.floor(exactPower / 10) * 10
+    };
   const snapKey = JSON.stringify(snapObj);
   if (!force && snapKey === fbCtx.lastSyncedSnapshot) return;
   if (telemetryInFlight && !force) return;
@@ -316,43 +382,130 @@ async function syncPlayerTelemetry(force = false) {
   telemetryInFlight = true;
   try {
     const { serverTimestamp } = fbCtx.fns;
-    await writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
-      nickname: state.playerProfile.nickname,
-      lockHash: state.playerProfile.lockHash,
-      ...snapObj,
-      online: true,
-      lastSeenMs: Date.now(),
-      lastSeen: serverTimestamp()
-    }, true);
+    const writePayload = isWuks
+      ? {
+        nickname: state.playerProfile.nickname,
+        lockHash: state.playerProfile.lockHash,
+        screen: state.screen,
+        preset: state.activePreset,
+        selectedNight: state.selectedNight,
+        maxUnlockedNight: state.maxUnlockedNight,
+        adminChatEnabled: fbCtx.adminChatEnabled,
+        spectatingTargetId: fbCtx.spectatingTargetId || null,
+        spectatingUntilMs: fbCtx.spectatingUntilMs || 0,
+        online: true,
+        lastSeenMs: Date.now(),
+        lastSeen: serverTimestamp()
+      }
+      : {
+        nickname: state.playerProfile.nickname,
+        lockHash: state.playerProfile.lockHash,
+        screen: state.screen,
+        preset: state.activePreset,
+        selectedNight: state.selectedNight,
+        maxUnlockedNight: state.maxUnlockedNight,
+        currentHour: state.currentHour,
+        power: exactPower,
+        camOpen: !!state.camOpen,
+        online: true,
+        lastSeenMs: Date.now(),
+        lastSeen: serverTimestamp()
+      };
+    await writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, writePayload, true);
     fbCtx.lastSyncedSnapshot = snapKey;
+    fbCtx.lastEssentialSnapshot = JSON.stringify({
+      preset: state.activePreset,
+      maxUnlockedNight: Math.max(1, Math.min(6, Math.floor(Number(state.maxUnlockedNight || 1)))),
+      callAudioEnabled: (typeof readUserSettings === 'function' ? readUserSettings().callAudioEnabled : state.callAudioEnabled) !== false
+    });
   } catch (_) {
-    // Ako upis ne uspije, resetiraj zadnji snapshot da sljedeći tick (za 2.5s) ponovno pošalje
+    // Ako upis ne uspije, resetiraj zadnji snapshot da sljedeći ciklus ponovno pošalje
     fbCtx.lastSyncedSnapshot = '';
   } finally {
     telemetryInFlight = false;
   }
 }
 
-function startPlayerTelemetryLoop() {
-  if (fbCtx.heartbeatTimer) clearInterval(fbCtx.heartbeatTimer);
-  fbCtx.heartbeatTimer = setInterval(() => {
-    syncPlayerTelemetry(true);
-  }, 12000);
+function stopPlayerTelemetryLoop() {
+  if (fbCtx.heartbeatTimer) {
+    clearInterval(fbCtx.heartbeatTimer);
+    fbCtx.heartbeatTimer = null;
+  }
 }
+
+function startPlayerTelemetryLoop() {
+  stopPlayerTelemetryLoop();
+  if (!state.playerProfile) return;
+  const isWuks = isCurrentUserWuks();
+  if (!isWuks && !isWuksCurrentlyOnline()) return;
+  const intervalMs = isWuks ? WUKS_HEARTBEAT_MS : PLAYER_HEARTBEAT_MS;
+  fbCtx.heartbeatTimer = setInterval(() => {
+    if (!isCurrentUserWuks() && !isWuksCurrentlyOnline()) {
+      stopPlayerTelemetryLoop();
+      return;
+    }
+    syncPlayerTelemetry(true);
+  }, intervalMs);
+}
+
+function unsubscribeFromPlayerCommands() {
+  if (fbCtx.playerCmdUnsub) {
+    fbCtx.playerCmdUnsub();
+    fbCtx.playerCmdUnsub = null;
+  }
+}
+
+// Uključuje live telemetriju i slušanje admin komandi ISKLJUČIVO kad je Wuks online (ili za samog Wuksa)
+function syncLiveAdminSessionState(forcePushOnActivate = false) {
+  if (!state.playerProfile || !fbCtx.ready || !fbCtx.db) {
+    fbCtx.wuksOnlineActive = false;
+    stopPlayerTelemetryLoop();
+    unsubscribeFromPlayerCommands();
+    return;
+  }
+
+  const shouldBeLive = isCurrentUserWuks() || isWuksCurrentlyOnline();
+  const justActivated = shouldBeLive && !fbCtx.wuksOnlineActive;
+  fbCtx.wuksOnlineActive = shouldBeLive;
+
+  if (shouldBeLive) {
+    if (!fbCtx.playerCmdUnsub) {
+      subscribeToPlayerCommands(state.playerProfile.id);
+    }
+    if (!fbCtx.heartbeatTimer) {
+      startPlayerTelemetryLoop();
+    }
+    if (justActivated || forcePushOnActivate) {
+      syncPlayerTelemetry(true);
+    }
+  } else {
+    stopPlayerTelemetryLoop();
+    unsubscribeFromPlayerCommands();
+    fbCtx.lastSyncedSnapshot = '';
+  }
+}
+
+window.syncLiveAdminSessionState = syncLiveAdminSessionState;
+window.syncPlayerEssentialSettings = syncPlayerEssentialSettings;
+window.isWuksCurrentlyOnline = isWuksCurrentlyOnline;
 
 window.addEventListener('pagehide', () => {
   if (fbCtx.playerSpectateStreamTimer) {
     clearInterval(fbCtx.playerSpectateStreamTimer);
     fbCtx.playerSpectateStreamTimer = null;
   }
+  // Wuks uvijek šalje offline da svi igrači odmah ugase live pingove;
+  // obični igrači šalju offline samo ako je Wuks trenutno online
   if (state.playerProfile && state.playerProfile.playerWriteKey && fbCtx.ready && fbCtx.db) {
-    writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
-      nickname: state.playerProfile.nickname,
-      lockHash: state.playerProfile.lockHash,
-      online: false,
-      lastSeenMs: Date.now(),
-      ...(isCurrentUserWuks() ? { spectatingTargetId: null, spectatingUntilMs: 0 } : {})
-    }, true).catch(() => { });
+    if (isCurrentUserWuks() || isWuksCurrentlyOnline()) {
+      writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
+        nickname: state.playerProfile.nickname,
+        lockHash: state.playerProfile.lockHash,
+        online: false,
+        lastSeenMs: Date.now(),
+        ...(isCurrentUserWuks() ? { spectatingTargetId: null, spectatingUntilMs: 0 } : {})
+      }, true).catch(() => { });
+    }
   }
 });
 
@@ -814,6 +967,7 @@ function executeIncomingTrollCommand(cmd) {
             lockHash: state.playerProfile.lockHash,
             preset: targetPreset
           });
+          syncPlayerEssentialSettings(true);
           syncPlayerTelemetry(true);
         }
         const label = targetPreset === 'max471' ? 'FIVE NIGHTS AT MAX471 🔥' : 'FIVE NIGHTS AT BALKAN (KLASIČNA)';

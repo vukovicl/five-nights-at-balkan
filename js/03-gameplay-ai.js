@@ -208,8 +208,8 @@ function setMaxUnlockedNight(val, persist = true, forceExact = false) {
     if (typeof saveAuthSession === 'function') {
       saveAuthSession({ ...state.playerProfile, maxUnlockedNight: state.maxUnlockedNight });
     }
-    if (typeof syncPlayerTelemetry === 'function') {
-      syncPlayerTelemetry(true);
+    if (typeof syncPlayerEssentialSettings === 'function') {
+      syncPlayerEssentialSettings(true);
     }
   }
   syncNightUnlockUI();
