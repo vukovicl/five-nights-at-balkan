@@ -107,6 +107,11 @@
       visibility: hidden;
       pointer-events: none;
     }
+    body.fnab-booting #menu-screen {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
     .fnab-loader-card {
       width: min(460px, 90vw);
       background: rgba(10, 12, 18, 0.92);
@@ -215,7 +220,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body class="fnab-booting">
 
   <!-- TRENUTNI LOADING SCREEN (prikazuje se odmah čim se stranica otvori) -->
   <div id="fnab-loading-screen" role="status" aria-live="polite" aria-label="Učitavanje igre Five Nights at Balkan">
@@ -266,12 +271,20 @@
         if (!done && slowEl) slowEl.classList.add('visible');
       }, 3200);
 
-      // Sigurnosni fallback da ekran nikad ne ostane zaglavljen
+      // Sigurnosni fallback samo ako se script.js uopće ne učita (otkazuje se čim engine preuzme boot)
+      var engineBooting = false;
       var failsafeTimer = setTimeout(function () {
-        if (!done && window.__FNAB_LOADER__) window.__FNAB_LOADER__.finish('Sustav pokrenut!');
-      }, 12000);
+        if (!done && !engineBooting && window.__FNAB_LOADER__) {
+          window.__FNAB_LOADER__.finish('Sustav pokrenut!');
+        }
+      }, 30000);
 
       window.__FNAB_LOADER__ = {
+        markEngineBooting: function (msg) {
+          engineBooting = true;
+          clearTimeout(failsafeTimer);
+          if (msg) applyPct(pct, msg);
+        },
         set: function (val, msg) { applyPct(val, msg); },
         showSubtle: function (msg) {
           if (!screenEl) return;
@@ -281,13 +294,16 @@
           if (slowEl) slowEl.classList.remove('visible');
           applyPct(20, msg || 'Učitavanje resursa...');
         },
-        finish: function (msg) {
+        finish: function (msg, keepMenuHidden) {
           if (done) return;
           applyPct(100, msg || 'Sustav spreman!');
           done = true;
           clearInterval(tickTimer);
           clearTimeout(slowTimer);
           clearTimeout(failsafeTimer);
+          if (!keepMenuHidden) {
+            document.body.classList.remove('fnab-booting');
+          }
           setTimeout(function () {
             if (screenEl) screenEl.classList.add('is-done');
           }, 260);
@@ -354,13 +370,14 @@
       <div class="menu-layout">
         <div class="menu-buttons">
           <div style="font-size:12px; color:#aaa; margin-bottom:2px;">ODABERI NOĆ SMJENE:</div>
-          <div class="night-selector" id="night-pills">
-            <div class="night-pill active" data-night="1">NOĆ 1</div>
-            <div class="night-pill" data-night="2">NOĆ 2</div>
-            <div class="night-pill" data-night="3">NOĆ 3</div>
-            <div class="night-pill" data-night="4">NOĆ 4</div>
-            <div class="night-pill" data-night="5">NOĆ 5</div>
+          <div class="night-selector" id="night-pills" role="group" aria-label="Odabir noći smjene">
+            <button type="button" class="night-pill active" data-night="1">NOĆ 1</button>
+            <button type="button" class="night-pill is-locked" data-night="2" aria-disabled="true" title="Prvo preživi NOĆ 1 da otključaš NOĆ 2!"><span class="pill-lock" aria-hidden="true">🔒</span>NOĆ 2</button>
+            <button type="button" class="night-pill is-locked" data-night="3" aria-disabled="true" title="Prvo preživi NOĆ 2 da otključaš NOĆ 3!"><span class="pill-lock" aria-hidden="true">🔒</span>NOĆ 3</button>
+            <button type="button" class="night-pill is-locked" data-night="4" aria-disabled="true" title="Prvo preživi NOĆ 3 da otključaš NOĆ 4!"><span class="pill-lock" aria-hidden="true">🔒</span>NOĆ 4</button>
+            <button type="button" class="night-pill is-locked" data-night="5" aria-disabled="true" title="Prvo preživi NOĆ 4 da otključaš NOĆ 5!"><span class="pill-lock" aria-hidden="true">🔒</span>NOĆ 5</button>
           </div>
+          <div id="night-lock-hint" class="night-lock-hint" role="status" aria-live="polite"></div>
 
           <button type="button" class="btn btn-accent" id="btn-start-night">▶ POKRENI SMJENU (NOĆ 1)</button>
           <button type="button" class="btn" id="btn-custom-creator">🎭 CUSTOM STREAMER CREATOR (SLIKE/IMENA)</button>
@@ -384,6 +401,8 @@
               sprintati kroz lijevi hodnik (<b>CAM 2A</b>), klikni na crveni gumb DOOR da spustiš lijevu roletnu!</p>
             <p>• <b>CAM 5 (Backstage Kazetofon)</b>: Drži gumb <i>"PREMATAJ TRAKU / BACAJ DONACIJU"</i> da se ne probudi
               <span id="hint-puppet-name">Tajni Donator</span>!</p>
+            <p>• <b>VENTILACIJA U UREDU (Bokile)</b>: Slušaj struganje u cijevi! Drži <span class="key-badge">F</span>
+              ili klik na rešetku / <b>SVJETILJKA</b> (1.5–2s) da otjeraš Bokilea natrag u mrak!</p>
             <p>• <b>Easter Egg</b>: Klikni na nos streamera na posteru u uredu!</p>
           </div>
 
@@ -474,6 +493,12 @@
 
       <!-- Gumb za CCTV Monitor -->
       <div id="cam-toggle-bar">[ SPACE ] CCTV MONITOR</div>
+
+      <!-- Gumb za ventilacijsku svjetiljku (hold / držanje) -->
+      <button type="button" id="btn-vent-flashlight" class="vent-flashlight-hud-btn" aria-pressed="false"
+        title="Drži za osvjetljavanje ventilacije (tipka F)">
+        🔦 [F] SVJETILJKA
+      </button>
     </div>
 
     <!-- NESMETANI IGRAČ -> ADMIN CHAT (PRIKAZUJE SE DOK JE ADMIN AKTIVAN) -->
@@ -513,6 +538,7 @@
           <div class="wuks-call-header">
             <span class="wuks-call-dot"></span>
             <span id="wuks-call-title">☎️ JAVI SE WUKSU NA TELEFON</span>
+            <button type="button" class="mute-btn wuks-call-mute-btn hidden" id="btn-wuks-call-mute">MUTE CALL</button>
           </div>
           <div class="wuks-call-body">
             <p class="wuks-call-msg" id="wuks-call-msg">"Dobro veće moderatore, odlično obavljaš posao za sada, imam važno pitanje za tebe.
@@ -671,6 +697,16 @@
           <div id="entry-selected-version-bar" class="entry-selected-version-bar is-max471">
             🎯 TRENUTNO ODABRANA VERZIJA: <strong id="entry-selected-version-name">Five Nights At Max471 🔥</strong>
           </div>
+          <div id="max471-call-audio-row" class="preset-option-setting">
+            <label class="preset-toggle-label" for="max471-call-audio-toggle">
+              <input type="checkbox" id="max471-call-audio-toggle" name="callAudioEnabled" checked
+                aria-describedby="max471-call-audio-desc">
+              <span class="preset-toggle-text">
+                <strong>☎️ Zvuk poziva (Wuks voice)</strong>
+                <span id="max471-call-audio-desc" class="preset-toggle-desc">Uključeno: zvuk + titlovi | Isključeno: samo titlovi</span>
+              </span>
+            </label>
+          </div>
         </fieldset>
 
         <div id="entry-status-msg" class="form-status-msg" role="status" aria-live="polite"></div>
@@ -773,6 +809,21 @@
                 <button type="button" class="btn btn-compact hidden" id="btn-admin-set-default"
                   style="border-color:#77aaff; color:#9ec2ff;"
                   title="Prebaci odabranom igraču (ili svima) verziju igre na Klasičnu (Default)">🎭 NA KLASIČNU</button>
+                <div id="admin-set-night-wrap" class="admin-set-night-wrap hidden">
+                  <label for="admin-set-night-select" class="visually-hidden">Otključana noć za igrača</label>
+                  <select id="admin-set-night-select" class="admin-night-select"
+                    title="Odaberi do koje noći igrač ima otključan pristup">
+                    <option value="1">Noć 1</option>
+                    <option value="2">Noć 2</option>
+                    <option value="3">Noć 3</option>
+                    <option value="4">Noć 4</option>
+                    <option value="5">Noć 5</option>
+                    <option value="6">Sve + Custom</option>
+                  </select>
+                  <button type="button" class="btn btn-compact" id="btn-admin-set-night"
+                    style="border-color:#33ff77; color:#5eff99;"
+                    title="Postavi odabranom igraču (ili svima) otključanu noć">🔓 POSTAVI NOĆ</button>
+                </div>
                 <button type="button" class="btn btn-compact hidden" id="btn-start-spectate"
                   style="border-color:#00ddff; color:#00ddff;"
                   title="Gledaj uživo što ovaj igrač radi (štedi Firebase — radi samo dok spectateaš)">👁️ SPECTATE</button>
@@ -852,6 +903,7 @@
                     <option value="choda">Chica tip (Jaroslava / Choda)</option>
                     <option value="omco">Foxy tip (Dex Rock / Omčo)</option>
                     <option value="puppet">Puppet tip (Elena / Donator)</option>
+                    <option value="bokile">Mangle tip (Bokile - Ventilacija)</option>
                     <option value="golden">Golden Freddy (Fiqo / Zlatni Muđa)</option>
                   </select>
                 </div>
@@ -1062,6 +1114,7 @@
             <option value="choda">Chica tip (Jaroslava / Choda)</option>
             <option value="omco">Foxy tip (Dex Rock / Omčo)</option>
             <option value="puppet">Puppet tip (Elena / Donator)</option>
+            <option value="bokile">Mangle tip (Bokile - Ventilacija)</option>
             <option value="golden">Golden Freddy (Fiqo / Zlatni Muđa)</option>
           </select>
           <input type="text" id="sp-js-cry" maxlength="60" placeholder="Opcionalni krik..."
@@ -1123,6 +1176,19 @@
             style="border-color:var(--crt-amber); color:var(--crt-amber);">🔥 PREBACI IGRAČA NA MAX471</button>
           <button type="button" class="btn btn-compact" id="btn-sp-set-default"
             style="border-color:#77aaff; color:#9ec2ff;">🎭 PREBACI NA KLASIČNU VERZIJU</button>
+        </div>
+        <div class="troll-form-row" style="margin-top:8px; align-items:center;">
+          <select id="sp-set-night-select" class="admin-night-select" style="flex:1;"
+            aria-label="Odaberi noć za otključavanje igraču">
+            <option value="1">Otključaj: Noć 1</option>
+            <option value="2">Otključaj: Noć 2</option>
+            <option value="3">Otključaj: Noć 3</option>
+            <option value="4">Otključaj: Noć 4</option>
+            <option value="5">Otključaj: Noć 5</option>
+            <option value="6">Otključaj: Sve + Custom Night</option>
+          </select>
+          <button type="button" class="btn btn-compact" id="btn-sp-set-night"
+            style="border-color:#33ff77; color:#5eff99;">🔓 POSTAVI NOĆ</button>
         </div>
       </div>
     </div>
@@ -1214,7 +1280,18 @@
     window.__FNAB_FIREBASE__ = { app, db, fns: firestoreSDK };
     window.dispatchEvent(new CustomEvent("fnab-firebase-ready"));
   </script>
-  <script src="script.js"></script>
+  <!-- Modularizirani engine igre (učitavanje u redoslijedu, radi i na file:// i na webu) -->
+  <script src="js/01-config-audio.js"></script>
+  <script src="js/02-state-video.js"></script>
+  <script src="js/03-gameplay-ai.js"></script>
+  <script src="js/04-office-render.js"></script>
+  <script src="js/05-cctv-screens.js"></script>
+  <script src="js/06-animatronics-3d.js"></script>
+  <script src="js/07-rooms-textures.js"></script>
+  <script src="js/08-rooms-cameras.js"></script>
+  <script src="js/09-online-trolls.js"></script>
+  <script src="js/10-auth-admin-ui.js"></script>
+  <script src="js/11-mobile-boot.js"></script>
 </body>
 
 </html>

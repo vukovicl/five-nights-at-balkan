@@ -2,7 +2,7 @@
 const fs = require('fs');
 
 // Read script.js and extract BALANCE_CONFIG to prove zero discrepancy
-const scriptContent = fs.readFileSync('script.js', 'utf8');
+const scriptContent = fs.readFileSync('js/02-state-video.js', 'utf8');
 
 const matchConfig = scriptContent.match(/const BALANCE_CONFIG = ({[\s\S]*?});/);
 if (!matchConfig) {

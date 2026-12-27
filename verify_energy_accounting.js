@@ -3,7 +3,7 @@ const { spawn } = require('child_process');
 
 // Run one test run of Night 1 and Night 5
 const fs = require('fs');
-const scriptContent = fs.readFileSync('script.js', 'utf8');
+const scriptContent = fs.readFileSync('js/02-state-video.js', 'utf8');
 
 console.log('--- ENERGETSKI OBRAČUN PROVJERA ---');
 
