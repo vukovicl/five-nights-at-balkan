@@ -949,7 +949,9 @@ function setupEntryAndAdminUI() {
       spectate: 'SPECTATE'
     };
 
-    items.forEach(item => {
+    // Prikazuj najnovije poruke prve (na vrhu loga)
+    const orderedItems = [...items].reverse();
+    orderedItems.forEach(item => {
       const row = document.createElement('div');
       const canSelectPlayer = Boolean(item.playerId && item.playerId !== '__ALL_ONLINE__');
       row.className = `admin-log-entry log-${item.type}` + (canSelectPlayer ? ' is-clickable' : '');
@@ -979,7 +981,7 @@ function setupEntryAndAdminUI() {
       row.append(tm, tag, body);
       logEl.appendChild(row);
     });
-    logEl.scrollTop = logEl.scrollHeight;
+    logEl.scrollTop = 0;
   }
 
   document.querySelectorAll('.admin-log-filter').forEach(btn => {
