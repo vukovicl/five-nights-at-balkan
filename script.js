@@ -2528,11 +2528,7 @@ function syncTitleScreenVideo() {
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', preloadMax471JumpscareVideo);
-} else {
-  preloadMax471JumpscareVideo();
-}
+// Video jumpscare se učitava lijeno tek kad igrač odabere Max471 preset (štedi bandwidth na učitavanju stranice)
 
 async function applyGamePreset(presetKey) {
   const normalized = presetKey === 'max471' ? 'max471' : 'default';
@@ -2550,7 +2546,21 @@ async function applyGamePreset(presetKey) {
   state.activePreset = normalized;
 
   if (normalized === 'max471') {
+    const loaderScreen = document.getElementById('fnab-loading-screen');
+    const needSubtleLoader = Boolean(loaderScreen && loaderScreen.classList.contains('is-done'));
+    const allCached = MAX471_PRESET_FILES.every(file => {
+      const parsed = parsePresetNpcFilename(file);
+      return !parsed.targetId || (max471ImageCache[parsed.targetId]?.img?.complete && max471RealisticCache[parsed.targetId]?.complete);
+    });
+    if (needSubtleLoader && !allCached && window.__FNAB_LOADER__) {
+      window.__FNAB_LOADER__.showSubtle('Učitavanje Five Nights At Max471 resursa...');
+    } else if (window.__FNAB_LOADER__) {
+      window.__FNAB_LOADER__.set(84, 'Učitavanje Max471 likova i tekstura...');
+    }
     await preloadMax471Images();
+    if (needSubtleLoader && !allCached && window.__FNAB_LOADER__) {
+      window.__FNAB_LOADER__.finish('Five Nights At Max471 spreman!');
+    }
     MAX471_PRESET_FILES.forEach(file => {
       const { charName, targetId } = parsePresetNpcFilename(file);
       const cfg = charConfigs.find(c => c.id === targetId);
@@ -2622,6 +2632,8 @@ let state = {
   panX: 260, // Trenutni pomak kamere ureda (0 do 520)
   mouseX: 640,
   mouseY: 360,
+  inputMode: 'mouse', // 'mouse' | 'touch'
+  pausedForRotate: false, // Pauza kad je mobitel okrenut okomito
   fanAngle: 0,
   posterHonkTimer: 0,
 
@@ -2638,6 +2650,11 @@ let state = {
   devShowChars: true,
   devShowCctvHud: false,
   devBackup: null,
+  spectateMode: false, // Admin Live Spectate način rada (bez lokalnog AI-a/struje)
+  spectateTargetPanX: 260,
+  spectateBackup: null,
+  fakeVideoJumpscareActive: false,
+  fakeJumpscareCry: '',
 
   // Agregat i struja
   power: 100.0,
@@ -2891,7 +2908,11 @@ document.getElementById('btn-mute-call').addEventListener('click', () => {
 
 
 let lastCamToggleTime = 0;
-document.getElementById('cam-toggle-bar').addEventListener('mouseenter', () => {
+const camToggleBarEl = document.getElementById('cam-toggle-bar');
+camToggleBarEl.addEventListener('mouseenter', () => {
+  // Hover otvaranje monitora radi samo na mišu (ne na mobitelima / dodiru)
+  const hasFineHover = !window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!hasFineHover || state.inputMode === 'touch') return;
   const now = Date.now();
   if (now - lastCamToggleTime > 320 && state.screen === 'PLAYING') {
     lastCamToggleTime = now;
@@ -2899,7 +2920,7 @@ document.getElementById('cam-toggle-bar').addEventListener('mouseenter', () => {
   }
 });
 
-document.getElementById('cam-toggle-bar').addEventListener('click', () => {
+camToggleBarEl.addEventListener('click', () => {
   const now = Date.now();
   if (now - lastCamToggleTime > 150) {
     lastCamToggleTime = now;
@@ -3633,6 +3654,7 @@ window.cistaSoba = window.cleanView;
 // 6. UPDATE PETLJA (Fizika, Potrošnja Struje, AI Streamera)
 // ----------------------------------------------------------------------------
 function updateGame(dt) {
+  if (state.pausedForRotate) return;
   state.fanAngle = (state.fanAngle + dt * 18) % (Math.PI * 2);
   if (state.posterHonkTimer > 0) state.posterHonkTimer -= dt;
 
@@ -3644,6 +3666,29 @@ function updateGame(dt) {
   state.rightDoorAnim = state.rightDoorClosed
     ? Math.min(1, state.rightDoorAnim + doorSpeed)
     : Math.max(0, state.rightDoorAnim - doorSpeed);
+
+  // U Admin Spectate načinu rada ne vrtimo lokalni AI/sat/struju — samo glatko animiramo primljeno stanje igrača
+  if (state.spectateMode) {
+    const panDiff = (state.spectateTargetPanX ?? state.panX) - state.panX;
+    state.panX += panDiff * Math.min(1, dt * 8.5);
+    const targetMon = state.camOpen ? 1.0 : 0.0;
+    state.monitorAnim += (targetMon - state.monitorAnim) * Math.min(1, dt * 10);
+    if (Math.abs(targetMon - state.monitorAnim) < 0.02) state.monitorAnim = targetMon;
+    state.monitorState = state.camOpen ? 'OPEN' : 'CLOSED';
+    const dexVideoShouldPlay =
+      state.activePreset === 'max471' &&
+      Boolean(state.entities?.omco?.sprinting) &&
+      state.camOpen &&
+      state.currentCam === '2A';
+    syncCam2ADexRockVideo(dexVideoShouldPlay);
+    const omcoSprintActive =
+      state.activePreset === 'max471' &&
+      Boolean(state.entities?.omco?.sprinting) &&
+      !state.camOpen &&
+      !state.powerOut;
+    syncOfficeDexRockVideos(omcoSprintActive);
+    return;
+  }
 
   if (state.screen === 'NIGHT_INTRO') {
     state.nightIntroTimer += dt;
@@ -3757,8 +3802,8 @@ function updateGame(dt) {
     state.camStaticTimer -= dt;
   }
 
-  // Panoramsko pomicanje pogleda mišem u uredu (brže što je miš bliže rubu ekrana)
-  if (!state.camOpen) {
+  // Panoramsko pomicanje pogleda mišem u uredu (samo za miša — na mobitelu se koristi povlačenje prstom)
+  if (!state.camOpen && state.inputMode !== 'touch') {
     const maxPan = state.officeWidth - canvas.width; // 520px
     const leftThreshold = 520;
     const rightThreshold = canvas.width - leftThreshold; // 760
@@ -6943,6 +6988,7 @@ function renderMenuHeroAnimatronic(ctx, charCfg) {
 }
 
 function renderScreen() {
+  if (state.fakeVideoJumpscareActive) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   if (state.screen === 'MENU') {
@@ -7942,52 +7988,26 @@ window.triggerGoldenPoster = () => {
 };
 
 // ----------------------------------------------------------------------------
-// 11. KONTROLE MIŠA I TIPKOVNICE
+// 11. KONTROLE MIŠA, DODIRA (MOBILNI LANDSCAPE) I TIPKOVNICE
 // ----------------------------------------------------------------------------
-function getCanvasMousePos(e) {
+function getCanvasCoordsFromClient(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return { x: 640, y: 360 };
   return {
-    x: (e.clientX - rect.left) * (canvas.width / rect.width),
-    y: (e.clientY - rect.top) * (canvas.height / rect.height)
+    x: (clientX - rect.left) * (canvas.width / rect.width),
+    y: (clientY - rect.top) * (canvas.height / rect.height)
   };
 }
 
-canvas.addEventListener('mousemove', e => {
-  const pos = getCanvasMousePos(e);
-  state.mouseX = pos.x;
-  state.mouseY = pos.y;
+function getCanvasMousePos(e) {
+  return getCanvasCoordsFromClient(e.clientX, e.clientY);
+}
 
-  // Promijeni kursor u 'pointer' kad je miš iznad klikabilnih tipki
-  if (state.screen === 'PLAYING') {
-    let isClickable = false;
-    if (state.camOpen) {
-      if (pos.x >= 59 && pos.x <= 421 && pos.y >= 599 && pos.y <= 637) isClickable = true;
-      if (state.currentCam === '2B' && pos.x >= 170 && pos.x <= 285 && pos.y >= 180 && pos.y <= 325) isClickable = true;
-      for (const cam of Object.values(CAMERAS)) {
-        if (pos.x >= cam.x - 22 && pos.x <= cam.x + 22 && pos.y >= cam.y - 12 && pos.y <= cam.y + 12) {
-          isClickable = true;
-          break;
-        }
-      }
-    } else {
-      const worldX = pos.x + state.panX;
-      const worldY = pos.y;
-      if (Math.hypot(worldX - 900, worldY - 158) <= 28) isClickable = true;
-      // Lijevi i desni paneli (DOOR i LIGHT)
-      if ((worldX >= 45 && worldX <= 103 && worldY >= 304 && worldY <= 426) ||
-        (worldX >= 1705 && worldX <= 1763 && worldY >= 304 && worldY <= 426)) {
-        isClickable = true;
-      }
-    }
-    canvas.style.cursor = isClickable ? 'pointer' : 'default';
-  } else {
-    canvas.style.cursor = 'default';
-  }
-});
+let lastTouchInteractionMs = 0;
 
-canvas.addEventListener('mousedown', e => {
+function handleCanvasAction(pos, isTouch = false) {
+  if (state.spectateMode) return;
   audio.init();
-  const pos = getCanvasMousePos(e);
 
   if (state.screen === 'NIGHT_INTRO') {
     state.nightIntroTimer = state.nightIntroMax;
@@ -8031,8 +8051,10 @@ canvas.addEventListener('mousedown', e => {
     }
 
     if (!state.cleanView || state.devShowCctvHud) {
-      // Provjeri klik na gumb kazetofona (CAM 5)
-      if (pos.x >= 59 && pos.x <= 421 && pos.y >= 599 && pos.y <= 637) {
+      // Provjeri klik na gumb kazetofona (CAM 5) — proširen hitbox na dodiru
+      const tapePadX = isTouch ? 18 : 0;
+      const tapePadY = isTouch ? 18 : 0;
+      if (pos.x >= 59 - tapePadX && pos.x <= 421 + tapePadX && pos.y >= 599 - tapePadY && pos.y <= 637 + tapePadY) {
         if (state.currentCam !== '5') {
           state.currentCam = '5';
           state.camStaticTimer = 0.16;
@@ -8045,53 +8067,188 @@ canvas.addEventListener('mousedown', e => {
         return;
       }
 
-      // Provjeri klik na kamere na tlocrtu
+      // Provjeri klik na kamere na tlocrtu (na mobitelu bira najbližu kameru unutar proširenog radijusa)
+      const camPadX = isTouch ? 34 : 22;
+      const camPadY = isTouch ? 22 : 12;
+      let bestCam = null;
+      let bestDist = Infinity;
       for (const cam of Object.values(CAMERAS)) {
-        if (pos.x >= cam.x - 22 && pos.x <= cam.x + 22 && pos.y >= cam.y - 12 && pos.y <= cam.y + 12) {
-          state.currentCam = cam.id;
-          state.camStaticTimer = 0.16;
-          state.windingTape = false;
-          if (cam.id === '2B' && !state.cleanView) checkGoldenFreddyPoster();
-          audio.playCamStaticBurst();
-          audio.playCamBlip();
-          if (state.cleanView) renderDevInspectorToolbar();
-          return;
+        if (pos.x >= cam.x - camPadX && pos.x <= cam.x + camPadX && pos.y >= cam.y - camPadY && pos.y <= cam.y + camPadY) {
+          const d = Math.hypot(pos.x - cam.x, pos.y - cam.y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestCam = cam;
+          }
         }
+      }
+      if (bestCam) {
+        state.currentCam = bestCam.id;
+        state.camStaticTimer = 0.16;
+        state.windingTape = false;
+        if (bestCam.id === '2B' && !state.cleanView) checkGoldenFreddyPoster();
+        audio.playCamStaticBurst();
+        audio.playCamBlip();
+        if (state.cleanView) renderDevInspectorToolbar();
+        return;
       }
     }
   } else {
     // U uredu: prilagodi klik za panoramski pomak (worldX)
     const worldX = pos.x + state.panX;
     const worldY = pos.y;
+    const btnPadX = isTouch ? 18 : 0;
+    const btnPadY = isTouch ? 8 : 0;
 
     // 1. Klik na nos na posteru ("HONK" Easter Egg!)
-    if (Math.hypot(worldX - 900, worldY - 158) <= 28) {
+    if (Math.hypot(worldX - 900, worldY - 158) <= (isTouch ? 38 : 28)) {
       state.posterHonkTimer = 0.25;
       audio.playHonk();
       return;
     }
 
-    // 2. Lijevi panel (DOOR & LIGHT) - SAMO PUTEM KLIKA
-    if (worldX >= 45 && worldX <= 103 && worldY >= 304 && worldY <= 356) {
+    // 2. Lijevi panel (DOOR & LIGHT)
+    if (worldX >= 45 - btnPadX && worldX <= 103 + btnPadX && worldY >= 304 - btnPadY && worldY <= 356 + btnPadY) {
       toggleLeftDoor();
       return;
     }
-    if (worldX >= 45 && worldX <= 103 && worldY >= 374 && worldY <= 426) {
+    if (worldX >= 45 - btnPadX && worldX <= 103 + btnPadX && worldY >= 374 - btnPadY && worldY <= 426 + btnPadY) {
       toggleLeftLight();
       return;
     }
 
-    // 3. Desni panel (DOOR & LIGHT) - SAMO PUTEM KLIKA
-    if (worldX >= 1705 && worldX <= 1763 && worldY >= 304 && worldY <= 356) {
+    // 3. Desni panel (DOOR & LIGHT)
+    if (worldX >= 1705 - btnPadX && worldX <= 1763 + btnPadX && worldY >= 304 - btnPadY && worldY <= 356 + btnPadY) {
       toggleRightDoor();
       return;
     }
-    if (worldX >= 1705 && worldX <= 1763 && worldY >= 374 && worldY <= 426) {
+    if (worldX >= 1705 - btnPadX && worldX <= 1763 + btnPadX && worldY >= 374 - btnPadY && worldY <= 426 + btnPadY) {
       toggleRightLight();
       return;
     }
   }
+}
+
+canvas.addEventListener('mousemove', e => {
+  if (Date.now() - lastTouchInteractionMs < 600) return;
+  state.inputMode = 'mouse';
+  const pos = getCanvasMousePos(e);
+  state.mouseX = pos.x;
+  state.mouseY = pos.y;
+
+  // Promijeni kursor u 'pointer' kad je miš iznad klikabilnih tipki
+  if (state.screen === 'PLAYING') {
+    let isClickable = false;
+    if (state.camOpen) {
+      if (pos.x >= 59 && pos.x <= 421 && pos.y >= 599 && pos.y <= 637) isClickable = true;
+      if (state.currentCam === '2B' && pos.x >= 170 && pos.x <= 285 && pos.y >= 180 && pos.y <= 325) isClickable = true;
+      for (const cam of Object.values(CAMERAS)) {
+        if (pos.x >= cam.x - 22 && pos.x <= cam.x + 22 && pos.y >= cam.y - 12 && pos.y <= cam.y + 12) {
+          isClickable = true;
+          break;
+        }
+      }
+    } else {
+      const worldX = pos.x + state.panX;
+      const worldY = pos.y;
+      if (Math.hypot(worldX - 900, worldY - 158) <= 28) isClickable = true;
+      if ((worldX >= 45 && worldX <= 103 && worldY >= 304 && worldY <= 426) ||
+        (worldX >= 1705 && worldX <= 1763 && worldY >= 304 && worldY <= 426)) {
+        isClickable = true;
+      }
+    }
+    canvas.style.cursor = isClickable ? 'pointer' : 'default';
+  } else {
+    canvas.style.cursor = 'default';
+  }
 });
+
+canvas.addEventListener('mousedown', e => {
+  if (Date.now() - lastTouchInteractionMs < 600) return;
+  state.inputMode = 'mouse';
+  handleCanvasAction(getCanvasMousePos(e), false);
+});
+
+// Mobilne dodirne kontrole: povlačenje prstom za pogled po uredu + dodir na gumbe + držanje CAM 5 trake
+const touchPanState = {
+  active: false,
+  touchId: null,
+  startX: 0,
+  startY: 0,
+  startPanX: 0,
+  moved: false,
+  handledOnStart: false
+};
+
+canvas.addEventListener('touchstart', e => {
+  if (!e.changedTouches || !e.changedTouches.length) return;
+  e.preventDefault();
+  lastTouchInteractionMs = Date.now();
+  state.inputMode = 'touch';
+  audio.init();
+
+  const t = e.changedTouches[0];
+  const pos = getCanvasCoordsFromClient(t.clientX, t.clientY);
+  touchPanState.active = true;
+  touchPanState.touchId = t.identifier;
+  touchPanState.startX = pos.x;
+  touchPanState.startY = pos.y;
+  touchPanState.startPanX = state.panX;
+  touchPanState.moved = false;
+  touchPanState.handledOnStart = false;
+
+  // Ako smo na CCTV monitoru i prst je na gumbu kazetofona (CAM 5), odmah pokreni premotavanje dok drži prst
+  if (state.screen === 'PLAYING' && state.camOpen && (!state.cleanView || state.devShowCctvHud)) {
+    if (pos.x >= 41 && pos.x <= 439 && pos.y >= 581 && pos.y <= 655) {
+      handleCanvasAction(pos, true);
+      touchPanState.handledOnStart = true;
+    }
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', e => {
+  if (!touchPanState.active) return;
+  const t = Array.from(e.changedTouches).find(item => item.identifier === touchPanState.touchId);
+  if (!t) return;
+  e.preventDefault();
+  lastTouchInteractionMs = Date.now();
+
+  const pos = getCanvasCoordsFromClient(t.clientX, t.clientY);
+  const dx = pos.x - touchPanState.startX;
+  const dy = pos.y - touchPanState.startY;
+  if (Math.hypot(dx, dy) > 10) {
+    touchPanState.moved = true;
+  }
+
+  if (state.screen === 'PLAYING' && !state.camOpen && touchPanState.moved) {
+    const maxPan = state.officeWidth - canvas.width;
+    state.panX = Math.max(0, Math.min(maxPan, touchPanState.startPanX - dx * 1.45));
+  }
+}, { passive: false });
+
+function finishCanvasTouch(e, triggerTap) {
+  const t = Array.from(e.changedTouches || []).find(item => item.identifier === touchPanState.touchId);
+  if (!t) return;
+  lastTouchInteractionMs = Date.now();
+  const pos = getCanvasCoordsFromClient(t.clientX, t.clientY);
+  const shouldTap = triggerTap && !touchPanState.moved && !touchPanState.handledOnStart;
+
+  touchPanState.active = false;
+  touchPanState.touchId = null;
+  state.windingTape = false;
+
+  if (shouldTap) {
+    handleCanvasAction(pos, true);
+  }
+}
+
+canvas.addEventListener('touchend', e => {
+  e.preventDefault();
+  finishCanvasTouch(e, true);
+}, { passive: false });
+
+canvas.addEventListener('touchcancel', e => {
+  finishCanvasTouch(e, false);
+}, { passive: false });
 
 window.addEventListener('mouseup', () => {
   state.windingTape = false;
@@ -8113,8 +8270,32 @@ window.addEventListener('keydown', e => {
     return;
   }
 
-  // Ignoriraj kontrole igre ako korisnik tipka u polje ili je otvoren modalni dialog
-  if (e.target && e.target.closest && e.target.closest('input, textarea, select, dialog[open]')) {
+  // ESC izlazi iz Spectate moda ako nije otvoren Spectate Troll modal
+  if (e.key === 'Escape' && state.spectateMode) {
+    const spDlg = document.getElementById('spectate-troll-dialog');
+    if (spDlg && spDlg.open) return;
+    e.preventDefault();
+    if (typeof window.stopAdminSpectate === 'function') window.stopAdminSpectate(true);
+    return;
+  }
+
+  // ESC zatvara nesmetani chat s adminom ako je otvoren
+  if (e.key === 'Escape' && fbCtx && fbCtx.playerChatOpen && typeof window.closePlayerAdminChat === 'function') {
+    e.preventDefault();
+    window.closePlayerAdminChat();
+    return;
+  }
+
+  // Ignoriraj kontrole igre ako korisnik tipka u polje ili je otvoren modalni dialog (non-modal chat dopušta igranje kad fokus nije u inputu)
+  if (e.target && e.target.closest && e.target.closest('input, textarea, select, dialog:modal')) {
+    return;
+  }
+
+  if (state.spectateMode) {
+    if (e.key.toLowerCase() === 't' && typeof window.openSpectateTrollModal === 'function') {
+      e.preventDefault();
+      window.openSpectateTrollModal();
+    }
     return;
   }
 
@@ -13814,13 +13995,36 @@ const fbCtx = {
   initPromise: null,
   playerCmdUnsub: null,
   adminPlayersUnsub: null,
+  wuksStatusUnsub: null,
+  wuksFreshnessTimer: null,
+  wuksStatusData: null,
   executedCmdIds: new Set(),
   sessionStartMs: Date.now(),
   lastSyncedSnapshot: '',
   heartbeatTimer: null,
   adminUnlocked: false,
   adminWriteKey: null,
+  adminChatEnabled: true,
   adminPlayersCache: [],
+  adminChatHistory: {}, // playerId -> [{ id, from: 'admin', text, sentAtMs }]
+  adminReadChatMs: {},  // playerId -> zadnje pročitano vrijeme poruke igrača
+  adminSeenMsgIds: new Set(),
+  adminSeenAnswerIds: new Set(),
+  adminActivityLog: [],
+  adminLogFilter: 'all',
+  adminIncomingToastPlayerId: null,
+  adminIncomingToastTimer: null,
+  spectatingTargetId: null,
+  spectatingUntilMs: 0,
+  spectateLeaseTimer: null,
+  playerSpectateStreamTimer: null,
+  lastSpectateFrameHash: '',
+  lastSpectateFrameSentMs: 0,
+  playerChatLog: [],    // [{ id, from: 'player'|'admin', text, sentAtMs }]
+  playerChatUnread: 0,
+  playerChatOpen: false,
+  playerChatLastSentMs: 0,
+  playerChatToastTimer: null,
   selectedTargetId: null, // playerId ili '__ALL_ONLINE__'
   uploadedJumpImgDataUrl: null
 };
@@ -13873,6 +14077,12 @@ async function probeFirestorePermissions() {
     await getDoc(doc(fbCtx.db, 'config', 'admin'));
     fbCtx.ready = true;
     updateFirestoreStatusUI('connected');
+    if (state.playerProfile) {
+      if (!fbCtx.playerCmdUnsub) subscribeToPlayerCommands(state.playerProfile.id);
+      if (typeof window.syncAdminChatPresenceHooks === 'function' && !fbCtx.wuksStatusUnsub && !fbCtx.adminPlayersUnsub) {
+        window.syncAdminChatPresenceHooks();
+      }
+    }
     return true;
   } catch (err) {
     if (err && (err.code === 'permission-denied' || String(err.message || '').includes('Missing or insufficient permissions'))) {
@@ -13954,13 +14164,19 @@ function isPlayerCurrentlyOnline(pData) {
 
 async function syncPlayerTelemetry(force = false) {
   if (!state.playerProfile || !state.playerProfile.playerWriteKey || !fbCtx.ready || !fbCtx.db) return;
+  if (state.spectateMode) return;
   const snapObj = {
     screen: state.screen,
     preset: state.activePreset,
     selectedNight: state.selectedNight,
     currentHour: state.currentHour,
     power: Math.ceil(state.power),
-    camOpen: !!state.camOpen
+    camOpen: !!state.camOpen,
+    ...(isCurrentUserWuks() ? {
+      adminChatEnabled: fbCtx.adminChatEnabled,
+      spectatingTargetId: fbCtx.spectatingTargetId || null,
+      spectatingUntilMs: fbCtx.spectatingUntilMs || 0
+    } : {})
   };
   const snapKey = JSON.stringify(snapObj);
   if (!force && snapKey === fbCtx.lastSyncedSnapshot) return;
@@ -13983,15 +14199,20 @@ function startPlayerTelemetryLoop() {
   if (fbCtx.heartbeatTimer) clearInterval(fbCtx.heartbeatTimer);
   fbCtx.heartbeatTimer = setInterval(() => {
     syncPlayerTelemetry(true);
-  }, 14000);
+  }, 20000);
 }
 
 window.addEventListener('pagehide', () => {
+  if (fbCtx.playerSpectateStreamTimer) {
+    clearInterval(fbCtx.playerSpectateStreamTimer);
+    fbCtx.playerSpectateStreamTimer = null;
+  }
   if (state.playerProfile && state.playerProfile.playerWriteKey && fbCtx.ready && fbCtx.db) {
     writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
       lockHash: state.playerProfile.lockHash,
       online: false,
-      lastSeenMs: Date.now()
+      lastSeenMs: Date.now(),
+      ...(isCurrentUserWuks() ? { spectatingTargetId: null, spectatingUntilMs: 0 } : {})
     }, true).catch(() => { });
   }
 });
@@ -14038,8 +14259,35 @@ const trollTimers = {
   drunk: null,
   crazyDoors: null,
   fakeBlackout: null,
-  fakeJsAnim: null
+  fakeJsAnim: null,
+  fakeVideoRaf: null
 };
+
+function resolveMax471JumpscareSrc(charId = 'mudja', explicitSrc = null) {
+  return explicitSrc || MAX471_JUMPSCARE_VIDEOS[charId] || MAX471_JUMPSCARE_CONFIG.videoSrc;
+}
+
+function waitForVideoReady(video, maxWaitMs = 750) {
+  return new Promise(resolve => {
+    if (!video || video.readyState >= 2) return resolve(true);
+    let done = false;
+    const finish = ok => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      video.removeEventListener('loadeddata', onReady);
+      video.removeEventListener('canplay', onReady);
+      video.removeEventListener('error', onErr);
+      resolve(ok);
+    };
+    const onReady = () => finish(true);
+    const onErr = () => finish(false);
+    video.addEventListener('loadeddata', onReady, { once: true });
+    video.addEventListener('canplay', onReady, { once: true });
+    video.addEventListener('error', onErr, { once: true });
+    const timer = setTimeout(() => finish(video.readyState >= 2), maxWaitMs);
+  });
+}
 
 function showTrollBanner(message, style = 'horror', durationSec = 6, tagText = '⚠️ PORUKA ADMINA (WUKS)') {
   const banner = document.getElementById('troll-text-banner');
@@ -14075,7 +14323,6 @@ function loadSafeCustomTrollImage(src) {
     img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
     img.onerror = () => {
-      // Drugi pokušaj bez crossOrigin atributa za servere bez CORS zaglavlja
       const fallbackImg = new Image();
       fallbackImg.onload = () => resolve(fallbackImg);
       fallbackImg.onerror = () => resolve(null);
@@ -14085,15 +14332,16 @@ function loadSafeCustomTrollImage(src) {
   });
 }
 
-async function runFakeTrollJumpscare(payload) {
+async function runFakeTrollJumpscare(payload = {}) {
   const wrap = document.getElementById('troll-fake-jumpscare');
   const jsCanvas = document.getElementById('trollJumpscareCanvas');
   if (!wrap || !jsCanvas) return;
 
   const baseChar = getCharById(payload.charId || 'mudja') || getCharById('mudja');
   let customImg = baseChar.customImg;
-  if (payload.customImgSrc) {
-    const loaded = await loadSafeCustomTrollImage(payload.customImgSrc);
+  const imgSrc = payload.customImgSrc || payload.imageUrl || '';
+  if (imgSrc) {
+    const loaded = await loadSafeCustomTrollImage(imgSrc);
     if (loaded) customImg = loaded;
   }
 
@@ -14166,10 +14414,11 @@ async function runFakeTrollJumpscare(payload) {
   trollTimers.fakeJsAnim = requestAnimationFrame(step);
 }
 
-async function runLethalTrollJumpscare(payload) {
+async function runLethalTrollJumpscare(payload = {}) {
   const baseChar = getCharById(payload.charId || 'mudja') || getCharById('mudja');
+  const hasCustomOverrideImg = Boolean(payload.customImgSrc && String(payload.customImgSrc).trim());
   let customImg = baseChar.customImg;
-  if (payload.customImgSrc) {
+  if (hasCustomOverrideImg) {
     const loaded = await loadSafeCustomTrollImage(payload.customImgSrc);
     if (loaded) customImg = loaded;
   }
@@ -14177,6 +14426,7 @@ async function runLethalTrollJumpscare(payload) {
   const customCry = (payload.cry && String(payload.cry).trim()) ? String(payload.cry).trim() : baseChar.cry;
 
   // Ako igrač nije u aktivnoj noći (npr. u meniju je), zatvori meni i pokreni pravi jumpscare u Game Over!
+  stopTitleScreenVideo();
   document.getElementById('menu-screen')?.classList.add('hidden');
   document.getElementById('creator-modal')?.classList.add('hidden');
   document.getElementById('custom-night-modal')?.classList.add('hidden');
@@ -14195,18 +14445,35 @@ async function runLethalTrollJumpscare(payload) {
 
   audio.init();
   audio.updateContinuousAudio(false, false, false, false);
-  if (baseChar.id === 'golden' && !customImg) audio.playGoldenJumpscareScream();
+  stopMax471VideoJumpscare();
+
+  if (state.activePreset === 'max471' && !hasCustomOverrideImg && isMax471VideoJumpscare(baseChar.id)) {
+    const video = document.getElementById('max471-jumpscare-video');
+    const targetSrc = resolveMax471JumpscareSrc(baseChar.id, payload.videoSrc || null);
+    if (video && targetSrc && video.dataset.loadedSrc !== targetSrc) {
+      video.preload = 'auto';
+      video.src = targetSrc;
+      video.dataset.loadedSrc = targetSrc;
+      try { video.load(); } catch (_) { }
+    }
+    await waitForVideoReady(video, 700);
+    if (startMax471VideoJumpscare(state.jumpscareChar)) {
+      return;
+    }
+  }
+
+  if (baseChar.id === 'golden' && !hasCustomOverrideImg) audio.playGoldenJumpscareScream();
   else audio.playJumpscareScream(baseChar.pitch || 420);
 }
 
-function triggerFakeJumpscare(payload = {}) {
+async function triggerFakeJumpscare(payload = {}) {
   const charId = payload.charId || 'mudja';
   const cfg = getCharById(charId) || getCharById('mudja');
-  const cryText = payload.cry || cfg?.cry || 'TO JE KRAJ!';
-  const customImgUrl = payload.imageUrl || null;
+  const cryText = (payload.cry && String(payload.cry).trim()) ? String(payload.cry).trim() : '';
+  const customImgUrl = (payload.customImgSrc || payload.imageUrl || '').trim();
 
-  // RADI SAMO KAO MAX471 PRESET
-  if (state.activePreset === 'max471') {
+  // Za Five Nights At Max471 preset (bez custom slike): koristi nove WebM video animacije!
+  if (state.activePreset === 'max471' && !customImgUrl && isMax471VideoJumpscare(charId)) {
     const video = document.getElementById('max471-jumpscare-video');
     const targetSrc = resolveMax471JumpscareSrc(charId, payload.videoSrc || null);
     if (video && targetSrc && video.dataset.loadedSrc !== targetSrc) {
@@ -14216,19 +14483,31 @@ function triggerFakeJumpscare(payload = {}) {
       try { video.load(); } catch (_) { }
     }
 
+    await waitForVideoReady(video, 800);
+
+    if (trollTimers.fakeVideoRaf) {
+      cancelAnimationFrame(trollTimers.fakeVideoRaf);
+      trollTimers.fakeVideoRaf = null;
+    }
+    stopMax471VideoJumpscare();
+
     const prevScreen = state.screen;
     const prevTimer = state.jumpscareTimer;
     const prevChar = state.jumpscareChar;
+    const menuWasVisible = !document.getElementById('menu-screen')?.classList.contains('hidden');
 
-    state.jumpscareChar = cfg;
+    state.jumpscareChar = { ...cfg, cry: cryText || cfg?.cry || '' };
     state.jumpscareTimer = 0;
+    state.fakeVideoJumpscareActive = true;
+    state.fakeJumpscareCry = cryText;
 
-    if (startMax471VideoJumpscare(cfg)) {
+    if (startMax471VideoJumpscare(state.jumpscareChar)) {
       const { preCut, attackDur, staticDur } = getMax471Timings();
       const totalMs = (preCut + attackDur + staticDur) * 1000;
       const startMs = performance.now();
 
       const fakeLoop = (nowMs) => {
+        if (!state.fakeVideoJumpscareActive) return;
         const elapsedSec = (nowMs - startMs) / 1000;
         state.jumpscareTimer = elapsedSec;
 
@@ -14253,28 +14532,53 @@ function triggerFakeJumpscare(payload = {}) {
         renderMax471JumpscareRoom(ctx);
         renderMax471JumpscareVfx();
 
+        // Ako je admin upisao custom krik za fake jumpscare, ispiši ga preko VFX canvasa u fazi napada
+        if (cryText && max471Vfx.phase === 'ATTACK') {
+          const vfxCanvas = document.getElementById('max471-jumpscare-vfx');
+          const vCtx = vfxCanvas?.getContext('2d');
+          if (vCtx) {
+            vCtx.save();
+            vCtx.fillStyle = '#ff2a2a';
+            vCtx.font = 'bold 24px Courier New';
+            vCtx.textAlign = 'center';
+            vCtx.shadowColor = '#000';
+            vCtx.shadowBlur = 8;
+            vCtx.fillText(`"${cryText}"`, vfxCanvas.width / 2, vfxCanvas.height - 26);
+            vCtx.restore();
+          }
+        }
+
         if (nowMs - startMs < totalMs) {
-          requestAnimationFrame(fakeLoop);
+          trollTimers.fakeVideoRaf = requestAnimationFrame(fakeLoop);
         } else {
+          trollTimers.fakeVideoRaf = null;
+          state.fakeVideoJumpscareActive = false;
+          state.fakeJumpscareCry = '';
           stopMax471VideoJumpscare();
           state.screen = prevScreen;
           state.jumpscareTimer = prevTimer;
           state.jumpscareChar = prevChar;
-          if (prevScreen === 'PLAYING') {
+          if (prevScreen === 'PLAYING' && !state.cleanView && !state.spectateMode) {
             document.getElementById('hud-layer')?.classList.remove('hidden');
+          }
+          if (menuWasVisible && prevScreen === 'MENU') {
+            document.getElementById('menu-screen')?.classList.remove('hidden');
           }
         }
       };
 
-      requestAnimationFrame(fakeLoop);
+      trollTimers.fakeVideoRaf = requestAnimationFrame(fakeLoop);
       return;
     }
+    state.fakeVideoJumpscareActive = false;
   }
 
-  // Ostali preseti (ne-max471): sigurni fallback ako legacy funkcija ne postoji
-  if (typeof runLegacyFakeJumpscare === 'function') {
-    runLegacyFakeJumpscare({ charId, cfg, cryText, customImgUrl });
-  }
+  // Default preset ili kad je admin poslao vlastitu sliku -> legacy canvas fake jumpscare
+  runFakeTrollJumpscare({
+    charId,
+    cry: cryText || cfg?.cry || 'TO JE KRAJ!',
+    customImgSrc: customImgUrl
+  });
 }
 
 window.triggerFakeJumpscare = triggerFakeJumpscare;
@@ -14285,6 +14589,13 @@ function executeIncomingTrollCommand(cmd) {
   audio.init();
 
   switch (cmd.type) {
+    case 'admin_chat_reply': {
+      if (typeof window.receiveAdminChatReply === 'function') {
+        window.receiveAdminChatReply(p);
+      }
+      break;
+    }
+
     case 'custom_text': {
       const sender = (p.caller || p.callerName || p.sender || 'WUKS').toString().trim().toUpperCase();
       const tagMap = {
@@ -14319,13 +14630,18 @@ function executeIncomingTrollCommand(cmd) {
       break;
     }
 
+    case 'custom_question_call': {
+      triggerCustomQuestionCallEvent(p);
+      break;
+    }
+
     case 'fake_jumpscare': {
       const charId = p.charId || 'mudja';
-      if (state.activePreset === 'max471' && typeof window.triggerFakeJumpscare === 'function') {
+      if (typeof window.triggerFakeJumpscare === 'function') {
         window.triggerFakeJumpscare({
           charId,
           cry: p.cry,
-          imageUrl: p.customImgSrc || p.imageUrl || ''
+          customImgSrc: p.customImgSrc || p.imageUrl || ''
         });
       } else if (typeof runFakeTrollJumpscare === 'function') {
         runFakeTrollJumpscare(p);
@@ -14500,34 +14816,139 @@ function executeIncomingTrollCommand(cmd) {
   }
 }
 
+let activeQuestionCallConfig = null;
+
+function openQuestionCallModal(cfg) {
+  const modal = document.getElementById('wuks-call-event');
+  const titleEl = document.getElementById('wuks-call-title');
+  const msgEl = document.getElementById('wuks-call-msg');
+  const btn1 = document.getElementById('btn-wuks-call-yes');
+  const btn2 = document.getElementById('btn-wuks-call-no');
+  if (!modal) return;
+
+  activeQuestionCallConfig = {
+    id: cfg.id || `q_${Date.now()}`,
+    title: cfg.title || '☎️ JAVI SE WUKSU NA TELEFON',
+    question: cfg.question || 'Dali je Jaroslava trudna?',
+    opt1: cfg.opt1 || '✅ DA',
+    opt2: cfg.opt2 || '❌ NE',
+    correct: cfg.correct || '1', // '1' | '2' | 'both' | 'none'
+    reward: cfg.reward || 'power_15', // 'power_15' | 'power_25' | 'none'
+    penalty: cfg.penalty || 'power_15', // 'power_15' | 'power_25' | 'fake_js' | 'none'
+    voiceKey: cfg.voiceKey || 'admin_call'
+  };
+
+  if (titleEl) titleEl.textContent = activeQuestionCallConfig.title;
+  if (msgEl) msgEl.textContent = activeQuestionCallConfig.question;
+  if (btn1) btn1.textContent = activeQuestionCallConfig.opt1;
+  if (btn2) btn2.textContent = activeQuestionCallConfig.opt2;
+
+  audio.init();
+  modal.classList.remove('hidden');
+  startPhoneVoice(activeQuestionCallConfig.voiceKey);
+}
+
 function triggerWuksJaroslavaCallEvent(isDevTest = false) {
   if (state.activePreset !== 'max471') {
     showTrollBanner('📞 Ovaj event je dostupan samo za Five Nights At Max471 preset!', 'gold', 3.5);
     return;
   }
-  const modal = document.getElementById('wuks-call-event');
-  if (!modal) return;
-  audio.init();
-  modal.classList.remove('hidden');
-  startPhoneVoice('jaroslava_call');
+  openQuestionCallModal({
+    id: `jaroslava_${Date.now()}`,
+    title: '☎️ JAVI SE WUKSU NA TELEFON',
+    question: '"Dobro veće moderatore, odlično obavljaš posao za sada, imam važno pitanje za tebe. Dali je Jaroslava trudna?"',
+    opt1: '✅ DA',
+    opt2: '❌ NE',
+    correct: '1',
+    reward: 'power_15',
+    penalty: 'power_15',
+    voiceKey: 'jaroslava_call'
+  });
   if (isDevTest) {
     showTrollBanner('📞 TEST POZIV: Javi se Wuksu na telefon!', 'terminal', 2.8, 'DEV TEST');
   }
 }
 
-function resolveWuksJaroslavaCall(answerYes) {
+function triggerCustomQuestionCallEvent(payload = {}) {
+  openQuestionCallModal({
+    id: payload.id || `q_${Date.now()}`,
+    title: payload.title || '☎️ POZIV OD WUKSA',
+    question: payload.question || 'Imaš li pitanje od admina?',
+    opt1: payload.opt1 || '✅ DA',
+    opt2: payload.opt2 || '❌ NE',
+    correct: payload.correct || '1',
+    reward: payload.reward || 'power_15',
+    penalty: payload.penalty || 'power_15',
+    voiceKey: 'admin_call'
+  });
+}
+
+function resolveWuksJaroslavaCall(choseOption1) {
   const modal = document.getElementById('wuks-call-event');
   if (modal) modal.classList.add('hidden');
   if (typeof audio !== 'undefined' && audio.stopPhoneSpeech) audio.stopPhoneSpeech();
 
-  if (answerYes) {
-    state.power = Math.min(100, state.power + 15);
-    updateHUD();
-    showTrollBanner('✅ TOČAN ODGOVOR! Wuks ti daje +15% struje!', 'terminal', 4.5, '⚡ +15% STRUJE');
+  const cfg = activeQuestionCallConfig || {
+    id: `q_${Date.now()}`,
+    question: 'Dali je Jaroslava trudna?',
+    opt1: '✅ DA',
+    opt2: '❌ NE',
+    correct: '1',
+    reward: 'power_15',
+    penalty: 'power_15'
+  };
+  activeQuestionCallConfig = null;
+
+  const chosenNum = choseOption1 ? '1' : '2';
+  const chosenLabel = choseOption1 ? cfg.opt1 : cfg.opt2;
+  const isCorrect = cfg.correct === 'both' || cfg.correct === chosenNum;
+
+  if (isCorrect) {
+    if (cfg.reward === 'power_25') {
+      state.power = Math.min(100, state.power + 25);
+      updateHUD();
+      showTrollBanner(`✅ TOČAN ODGOVOR (${chosenLabel})! Wuks ti daje +25% struje!`, 'terminal', 4.5, '🔋 +25% STRUJE');
+    } else if (cfg.reward === 'power_15') {
+      state.power = Math.min(100, state.power + 15);
+      updateHUD();
+      showTrollBanner(`✅ TOČAN ODGOVOR (${chosenLabel})! Wuks ti daje +15% struje!`, 'terminal', 4.5, '⚡ +15% STRUJE');
+    } else {
+      showTrollBanner(`✅ TOČAN ODGOVOR: ${chosenLabel}!`, 'terminal', 4.0, '📞 POZIV ZAVRŠEN');
+    }
   } else {
-    state.power = Math.max(0, state.power - 15);
-    updateHUD();
-    showTrollBanner('❌ KRIVI ODGOVOR! Wuks ti skida -15% struje!', 'horror', 4.5, '🪫 -15% STRUJE');
+    if (cfg.penalty === 'power_25') {
+      state.power = Math.max(0, state.power - 25);
+      updateHUD();
+      showTrollBanner(`❌ KRIVI ODGOVOR (${chosenLabel})! Wuks ti skida -25% struje!`, 'horror', 4.5, '🪫 -25% STRUJE');
+    } else if (cfg.penalty === 'power_15') {
+      state.power = Math.max(0, state.power - 15);
+      updateHUD();
+      showTrollBanner(`❌ KRIVI ODGOVOR (${chosenLabel})! Wuks ti skida -15% struje!`, 'horror', 4.5, '🪫 -15% STRUJE');
+    } else if (cfg.penalty === 'fake_js') {
+      showTrollBanner(`❌ KRIVI ODGOVOR (${chosenLabel})!`, 'horror', 2.5, '👻 KAZNA');
+      setTimeout(() => {
+        if (typeof window.triggerFakeJumpscare === 'function') {
+          window.triggerFakeJumpscare({ charId: 'mudja', cry: `KRIVI ODGOVOR: ${chosenLabel}!` });
+        }
+      }, 320);
+    } else {
+      showTrollBanner(`❌ KRIVI ODGOVOR: ${chosenLabel}!`, 'horror', 4.0, '📞 POZIV ZAVRŠEN');
+    }
+  }
+
+  // Prijavi igračev odgovor natrag u njegov Firestore dokument da ga Wuks vidi u Admin Logu
+  if (state.playerProfile && state.playerProfile.playerWriteKey && fbCtx.ready && fbCtx.db) {
+    writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
+      nickname: state.playerProfile.nickname,
+      lockHash: state.playerProfile.lockHash,
+      lastQuestionAnswer: {
+        id: cfg.id,
+        question: String(cfg.question || '').slice(0, 140),
+        chosenLabel: String(chosenLabel || '').slice(0, 32),
+        isCorrect,
+        answeredAtMs: Date.now()
+      }
+    }, true).catch(() => { });
   }
 }
 
@@ -14668,6 +15089,9 @@ function setupEntryAndAdminUI() {
 
     if (!entryDialog.open) {
       entryDialog.showModal();
+      if (typeof window.syncMobileRotateLock === 'function') {
+        window.syncMobileRotateLock();
+      }
     }
   }
 
@@ -14681,6 +15105,28 @@ function setupEntryAndAdminUI() {
       fbCtx.adminPlayersUnsub();
       fbCtx.adminPlayersUnsub = null;
     }
+    if (fbCtx.wuksStatusUnsub) {
+      fbCtx.wuksStatusUnsub();
+      fbCtx.wuksStatusUnsub = null;
+    }
+    if (fbCtx.wuksFreshnessTimer) {
+      clearInterval(fbCtx.wuksFreshnessTimer);
+      fbCtx.wuksFreshnessTimer = null;
+    }
+    if (fbCtx.playerSpectateStreamTimer) {
+      clearInterval(fbCtx.playerSpectateStreamTimer);
+      fbCtx.playerSpectateStreamTimer = null;
+    }
+    if (state.spectateMode && typeof window.stopAdminSpectate === 'function') {
+      await window.stopAdminSpectate(false);
+    }
+    if (typeof window.closePlayerAdminChat === 'function') {
+      window.closePlayerAdminChat();
+    }
+    document.getElementById('admin-chat-dock')?.classList.add('hidden');
+    document.getElementById('admin-incoming-toast')?.classList.add('hidden');
+    fbCtx.playerChatLog = [];
+    fbCtx.playerChatUnread = 0;
     if (fbCtx.heartbeatTimer) {
       clearInterval(fbCtx.heartbeatTimer);
       fbCtx.heartbeatTimer = null;
@@ -14905,6 +15351,9 @@ function setupEntryAndAdminUI() {
     subscribeToPlayerCommands(playerId);
     startPlayerTelemetryLoop();
     syncPlayerTelemetry(true);
+    if (typeof window.syncAdminChatPresenceHooks === 'function') {
+      window.syncAdminChatPresenceHooks();
+    }
 
     entryStatus.textContent = `✅ Dobrodošao, ${rawNick}!`;
     entryStatus.className = 'form-status-msg is-ok';
@@ -14925,10 +15374,17 @@ function setupEntryAndAdminUI() {
   const feedbackBar = document.getElementById('admin-action-feedback');
 
   function setAdminFeedback(msg, isError = false) {
-    if (!feedbackBar) return;
-    feedbackBar.textContent = msg;
-    feedbackBar.style.borderLeftColor = isError ? '#ff3333' : '#33ff55';
-    feedbackBar.style.color = isError ? '#ff8888' : '#b8ffca';
+    if (feedbackBar) {
+      feedbackBar.textContent = msg;
+      feedbackBar.style.borderLeftColor = isError ? '#ff3333' : '#33ff55';
+      feedbackBar.style.color = isError ? '#ff8888' : '#b8ffca';
+    }
+    const spFb = document.getElementById('spectate-troll-feedback');
+    if (spFb) {
+      spFb.textContent = msg;
+      spFb.style.borderLeftColor = isError ? '#ff3333' : '#33ff55';
+      spFb.style.color = isError ? '#ff8888' : '#b8ffca';
+    }
   }
 
   window.openWuksAdminPanel = async function () {
@@ -15090,6 +15546,344 @@ function setupEntryAndAdminUI() {
     }
   });
 
+  function formatChatTime(ms) {
+    try {
+      const d = new Date(ms || Date.now());
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function getUnreadChatCountForPlayer(p) {
+    if (!p || !Array.isArray(p.chatInbox) || p.chatInbox.length === 0) return 0;
+    const readMs = fbCtx.adminReadChatMs[p.id] || fbCtx.sessionStartMs - 60000;
+    return p.chatInbox.filter(m => m && (m.sentAtMs || 0) > readMs).length;
+  }
+
+  function markPlayerChatRead(playerId) {
+    const p = fbCtx.adminPlayersCache.find(item => item.id === playerId);
+    if (!p || !Array.isArray(p.chatInbox) || p.chatInbox.length === 0) return;
+    const maxMs = p.chatInbox.reduce((acc, m) => Math.max(acc, m?.sentAtMs || 0), 0);
+    if (maxMs > (fbCtx.adminReadChatMs[playerId] || 0)) {
+      fbCtx.adminReadChatMs[playerId] = maxMs;
+    }
+  }
+
+  function updateAdminChatToggleUI() {
+    const toggleBtn = document.getElementById('btn-admin-chat-toggle');
+    const pill = document.getElementById('admin-chat-status-pill');
+    if (toggleBtn) {
+      toggleBtn.textContent = fbCtx.adminChatEnabled ? '💬 CHAT: AKTIVAN' : '🔇 CHAT: ISKLJUČEN';
+      toggleBtn.classList.toggle('btn-accent', fbCtx.adminChatEnabled);
+      toggleBtn.classList.toggle('btn-danger', !fbCtx.adminChatEnabled);
+    }
+    if (pill) {
+      pill.textContent = fbCtx.adminChatEnabled ? '🟢 IGRAČI MOGU PISATI' : '🔴 CHAT PRIVREMENO ISKLJUČEN';
+      pill.classList.toggle('is-off', !fbCtx.adminChatEnabled);
+    }
+  }
+
+  function renderAdminChatThread() {
+    const threadEl = document.getElementById('admin-chat-thread');
+    const replyInp = document.getElementById('admin-chat-reply-input');
+    if (!threadEl) return;
+    threadEl.replaceChildren();
+
+    if (!fbCtx.selectedTargetId) {
+      const empty = document.createElement('div');
+      empty.className = 'admin-chat-empty';
+      empty.textContent = 'Odaberi igrača s lijeve strane za pregled poruka i dopisivanje.';
+      threadEl.appendChild(empty);
+      if (replyInp) replyInp.placeholder = 'Prvo odaberi igrača s lijeve strane...';
+      return;
+    }
+
+    if (fbCtx.selectedTargetId === '__ALL_ONLINE__') {
+      const empty = document.createElement('div');
+      empty.className = 'admin-chat-empty';
+      empty.textContent = '📢 Odabrani su SVI ONLINE IGRAČI — poruka ispod šalje se u chat svim aktivnim igračima.';
+      threadEl.appendChild(empty);
+      if (replyInp) replyInp.placeholder = 'Pošalji chat poruku svim online igračima...';
+      return;
+    }
+
+    const sel = fbCtx.adminPlayersCache.find(p => p.id === fbCtx.selectedTargetId);
+    const pName = sel?.nickname || fbCtx.selectedTargetId;
+    if (replyInp) replyInp.placeholder = `Odgovori igraču ${pName}...`;
+
+    const inbox = Array.isArray(sel?.chatInbox)
+      ? sel.chatInbox.map(m => ({ id: m.id, from: 'player', text: m.text, sentAtMs: m.sentAtMs || 0 }))
+      : [];
+    const replies = Array.isArray(fbCtx.adminChatHistory[fbCtx.selectedTargetId])
+      ? fbCtx.adminChatHistory[fbCtx.selectedTargetId]
+      : [];
+
+    const combined = [...inbox, ...replies].sort((a, b) => (a.sentAtMs || 0) - (b.sentAtMs || 0));
+    if (combined.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'admin-chat-empty';
+      empty.textContent = `Nema još poruka s igračem ${pName}. Možeš mu prvi poslati poruku ispod!`;
+      threadEl.appendChild(empty);
+      return;
+    }
+
+    combined.forEach(msg => {
+      const bubble = document.createElement('div');
+      bubble.className = `chat-msg-bubble ${msg.from === 'admin' ? 'from-admin' : 'from-player'}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'chat-msg-meta';
+      const who = document.createElement('span');
+      who.textContent = msg.from === 'admin' ? 'WUKS (TI)' : pName;
+      const tm = document.createElement('span');
+      tm.textContent = formatChatTime(msg.sentAtMs);
+      meta.append(who, tm);
+
+      const body = document.createElement('div');
+      body.textContent = String(msg.text || '');
+
+      bubble.append(meta, body);
+      threadEl.appendChild(bubble);
+    });
+    threadEl.scrollTop = threadEl.scrollHeight;
+  }
+
+  function showAdminIncomingMessageToast(playerObj, msgObj) {
+    const toast = document.getElementById('admin-incoming-toast');
+    const txt = document.getElementById('admin-incoming-text');
+    if (!toast || !txt) return;
+    fbCtx.adminIncomingToastPlayerId = playerObj.id;
+    txt.textContent = `📩 ${playerObj.nickname || playerObj.id}: "${msgObj.text}"`;
+    toast.classList.remove('hidden');
+    audio.init();
+    audio.playCamBlip();
+    if (fbCtx.adminIncomingToastTimer) clearTimeout(fbCtx.adminIncomingToastTimer);
+    fbCtx.adminIncomingToastTimer = setTimeout(() => {
+      toast.classList.add('hidden');
+    }, 9000);
+  }
+
+  document.getElementById('btn-dismiss-incoming-toast')?.addEventListener('click', () => {
+    document.getElementById('admin-incoming-toast')?.classList.add('hidden');
+  });
+
+  document.getElementById('btn-open-chat-from-toast')?.addEventListener('click', async () => {
+    document.getElementById('admin-incoming-toast')?.classList.add('hidden');
+    if (fbCtx.adminIncomingToastPlayerId) {
+      fbCtx.selectedTargetId = fbCtx.adminIncomingToastPlayerId;
+      markPlayerChatRead(fbCtx.selectedTargetId);
+    }
+    await window.openWuksAdminPanel();
+    renderAdminPlayersList();
+    renderAdminChatThread();
+    setTimeout(() => document.getElementById('admin-chat-reply-input')?.focus(), 80);
+  });
+
+  document.getElementById('btn-admin-chat-toggle')?.addEventListener('click', () => {
+    fbCtx.adminChatEnabled = !fbCtx.adminChatEnabled;
+    updateAdminChatToggleUI();
+    syncPlayerTelemetry(true);
+    setAdminFeedback(fbCtx.adminChatEnabled
+      ? '💬 Chat za igrače je UKLJUČEN — igrači sada vide gumb "PIŠI ADMINU".'
+      : '🔇 Chat za igrače je ISKLJUČEN — gumb za poruke je sakriven igračima.');
+  });
+
+  document.getElementById('admin-chat-reply-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!isCurrentUserWuks() || !fbCtx.adminUnlocked || !fbCtx.adminWriteKey) return;
+    const inp = document.getElementById('admin-chat-reply-input');
+    const text = (inp?.value || '').trim();
+    if (!text) return;
+    if (!fbCtx.selectedTargetId) {
+      setAdminFeedback('⚠️ Prvo klikni na igrača s lijeve strane za odgovor u chatu!', true);
+      return;
+    }
+
+    const msgId = `adm_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const sentAtMs = Date.now();
+    const targets = fbCtx.selectedTargetId === '__ALL_ONLINE__'
+      ? fbCtx.adminPlayersCache.filter(isPlayerCurrentlyOnline).map(p => p.id)
+      : [fbCtx.selectedTargetId];
+
+    targets.forEach(tid => {
+      if (!fbCtx.adminChatHistory[tid]) fbCtx.adminChatHistory[tid] = [];
+      fbCtx.adminChatHistory[tid].push({ id: msgId, from: 'admin', text, sentAtMs });
+      if (fbCtx.adminChatHistory[tid].length > 40) {
+        fbCtx.adminChatHistory[tid] = fbCtx.adminChatHistory[tid].slice(-40);
+      }
+    });
+
+    if (inp) inp.value = '';
+    renderAdminChatThread();
+    await dispatchTrollToTarget('admin_chat_reply', { id: msgId, text, sender: 'WUKS', sentAtMs }, `Chat odgovor: "${text}"`);
+  });
+
+  // --------------------------------------------------------------------------
+  // SCROLLABLE ADMIN LOG (CHAT PORUKE + POSLANE TROLL NAREDBE + ODGOVORI)
+  // --------------------------------------------------------------------------
+  const ADMIN_LOG_STORAGE_KEY = 'fnab_admin_activity_log_v1';
+
+  function loadAdminLogFromStorage() {
+    try {
+      const raw = localStorage.getItem(ADMIN_LOG_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) fbCtx.adminActivityLog = parsed.slice(-150);
+      }
+    } catch (_) { }
+  }
+
+  function saveAdminLogToStorage() {
+    try {
+      localStorage.setItem(ADMIN_LOG_STORAGE_KEY, JSON.stringify(fbCtx.adminActivityLog.slice(-150)));
+    } catch (_) { }
+  }
+
+  function appendAdminLog(entry) {
+    if (!entry || !entry.text) return;
+    const item = {
+      id: entry.id || `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      type: entry.type || 'troll', // 'chat_in' | 'chat_out' | 'troll' | 'question_ans' | 'spectate'
+      playerId: entry.playerId || null,
+      playerName: entry.playerName || '',
+      text: String(entry.text),
+      ts: entry.ts || Date.now()
+    };
+    if (fbCtx.adminActivityLog.some(x => x.id === item.id)) return;
+    fbCtx.adminActivityLog.push(item);
+    if (fbCtx.adminActivityLog.length > 150) {
+      fbCtx.adminActivityLog = fbCtx.adminActivityLog.slice(-150);
+    }
+    saveAdminLogToStorage();
+    renderAdminActivityLog();
+  }
+
+  function renderAdminActivityLog() {
+    const logEl = document.getElementById('admin-activity-log');
+    if (!logEl) return;
+    logEl.replaceChildren();
+
+    const filter = fbCtx.adminLogFilter || 'all';
+    const items = fbCtx.adminActivityLog.filter(item => {
+      if (filter === 'all') return true;
+      if (filter === 'chat') return item.type === 'chat_in' || item.type === 'chat_out';
+      if (filter === 'troll') return item.type === 'troll' || item.type === 'spectate';
+      if (filter === 'question') return item.type === 'question_ans';
+      return true;
+    });
+
+    if (items.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'admin-chat-empty';
+      empty.textContent = 'Još nema zabilježenih stavki za odabrani filter.';
+      logEl.appendChild(empty);
+      return;
+    }
+
+    const tagLabelMap = {
+      chat_in: 'CHAT',
+      chat_out: 'ODGOVOR',
+      troll: 'TROLL',
+      question_ans: 'ODG. PITANJE',
+      spectate: 'SPECTATE'
+    };
+
+    items.forEach(item => {
+      const row = document.createElement('div');
+      const canSelectPlayer = Boolean(item.playerId && item.playerId !== '__ALL_ONLINE__');
+      row.className = `admin-log-entry log-${item.type}` + (canSelectPlayer ? ' is-clickable' : '');
+      if (canSelectPlayer) {
+        row.title = `Klikni za odabir igrača ${item.playerName || item.playerId}`;
+        row.addEventListener('click', () => {
+          fbCtx.selectedTargetId = item.playerId;
+          markPlayerChatRead(item.playerId);
+          renderAdminPlayersList();
+          renderAdminChatThread();
+          setAdminFeedback(`🎯 Odabrana meta iz loga: ${item.playerName || item.playerId}`);
+        });
+      }
+
+      const tm = document.createElement('span');
+      tm.className = 'admin-log-time';
+      tm.textContent = formatChatTime(item.ts);
+
+      const tag = document.createElement('span');
+      tag.className = 'admin-log-tag';
+      tag.textContent = tagLabelMap[item.type] || 'INFO';
+
+      const body = document.createElement('span');
+      body.className = 'admin-log-body';
+      body.textContent = item.text;
+
+      row.append(tm, tag, body);
+      logEl.appendChild(row);
+    });
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  document.querySelectorAll('.admin-log-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.admin-log-filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      fbCtx.adminLogFilter = btn.dataset.logFilter || 'all';
+      renderAdminActivityLog();
+    });
+  });
+
+  document.getElementById('btn-clear-admin-log')?.addEventListener('click', () => {
+    fbCtx.adminActivityLog = [];
+    saveAdminLogToStorage();
+    renderAdminActivityLog();
+    setAdminFeedback('🧹 Admin log je očišćen.');
+  });
+
+  loadAdminLogFromStorage();
+  renderAdminActivityLog();
+
+  updateAdminChatToggleUI();
+
+  function renderSpectateChatThread() {
+    const spThread = document.getElementById('spectate-chat-thread');
+    if (!spThread || !fbCtx.spectatingTargetId) return;
+    spThread.replaceChildren();
+
+    const sel = fbCtx.adminPlayersCache.find(p => p.id === fbCtx.spectatingTargetId);
+    const pName = sel?.nickname || fbCtx.spectatingTargetId;
+    const inbox = Array.isArray(sel?.chatInbox)
+      ? sel.chatInbox.map(m => ({ id: m.id, from: 'player', text: m.text, sentAtMs: m.sentAtMs || 0 }))
+      : [];
+    const replies = Array.isArray(fbCtx.adminChatHistory[fbCtx.spectatingTargetId])
+      ? fbCtx.adminChatHistory[fbCtx.spectatingTargetId]
+      : [];
+    const combined = [...inbox, ...replies].sort((a, b) => (a.sentAtMs || 0) - (b.sentAtMs || 0));
+
+    if (combined.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'admin-chat-empty';
+      empty.textContent = `Nema poruka s ${pName}. Napiši mu poruku ispod!`;
+      spThread.appendChild(empty);
+      return;
+    }
+
+    combined.slice(-20).forEach(msg => {
+      const bubble = document.createElement('div');
+      bubble.className = `chat-msg-bubble ${msg.from === 'admin' ? 'from-admin' : 'from-player'}`;
+      const meta = document.createElement('div');
+      meta.className = 'chat-msg-meta';
+      const who = document.createElement('span');
+      who.textContent = msg.from === 'admin' ? 'WUKS (TI)' : pName;
+      const tm = document.createElement('span');
+      tm.textContent = formatChatTime(msg.sentAtMs);
+      meta.append(who, tm);
+      const body = document.createElement('div');
+      body.textContent = String(msg.text || '');
+      bubble.append(meta, body);
+      spThread.appendChild(bubble);
+    });
+    spThread.scrollTop = spThread.scrollHeight;
+  }
+
   function renderAdminPlayersList() {
     const listEl = document.getElementById('admin-players-list');
     const countEl = document.getElementById('admin-online-count');
@@ -15098,11 +15892,15 @@ function setupEntryAndAdminUI() {
     const targetLabel = document.getElementById('admin-target-label');
     const targetDetails = document.getElementById('admin-target-details');
     const resetPinBtn = document.getElementById('btn-reset-user-pin');
+    const spectateBtn = document.getElementById('btn-start-spectate');
 
     if (!listEl) return;
     listEl.replaceChildren();
 
     const sorted = [...fbCtx.adminPlayersCache].sort((a, b) => {
+      const aUnread = getUnreadChatCountForPlayer(a) > 0 ? 1 : 0;
+      const bUnread = getUnreadChatCountForPlayer(b) > 0 ? 1 : 0;
+      if (aUnread !== bUnread) return bUnread - aUnread;
       const aOn = isPlayerCurrentlyOnline(a) ? 1 : 0;
       const bOn = isPlayerCurrentlyOnline(b) ? 1 : 0;
       if (aOn !== bOn) return bOn - aOn;
@@ -15119,9 +15917,13 @@ function setupEntryAndAdminUI() {
       targetLabel.textContent = `📢 SVI ONLINE IGRAČI (${onlinePlayers.length})`;
       targetDetails.textContent = 'Troll komanda šalje se istovremeno svim aktivnim igračima.';
       resetPinBtn.classList.add('hidden');
+      spectateBtn?.classList.add('hidden');
     } else if (fbCtx.selectedTargetId) {
       const sel = fbCtx.adminPlayersCache.find(p => p.id === fbCtx.selectedTargetId);
       if (sel) {
+        if (adminDialog && adminDialog.open && fbCtx.adminUnlocked) {
+          markPlayerChatRead(sel.id);
+        }
         const isOn = isPlayerCurrentlyOnline(sel);
         targetLabel.textContent = `${sel.nickname || sel.id} ${isOn ? '(ONLINE)' : '(OFFLINE)'}`;
         const presetTxt = sel.preset === 'max471' ? 'Five Nights At Max471' : 'Default / Custom';
@@ -15130,11 +15932,16 @@ function setupEntryAndAdminUI() {
           : `Ekran: ${sel.screen || 'MENU'}`;
         targetDetails.textContent = `Preset: ${presetTxt} • ${stateTxt}`;
         resetPinBtn.classList.remove('hidden');
+        if (spectateBtn) {
+          const canSpectate = sel.id !== 'wuks' && isOn;
+          spectateBtn.classList.toggle('hidden', !canSpectate);
+        }
       }
     } else {
       targetLabel.textContent = 'Nije odabran igrač';
       targetDetails.textContent = 'Klikni na igrača s lijeve strane za slanje troll komandi.';
       resetPinBtn.classList.add('hidden');
+      spectateBtn?.classList.add('hidden');
     }
 
     const filtered = sorted.filter(p => {
@@ -15149,11 +15956,13 @@ function setupEntryAndAdminUI() {
         ? 'Nema pronađenih igrača.'
         : 'Konekcija nije aktivna — provjeri internet vezu.';
       listEl.appendChild(empty);
+      renderAdminChatThread();
       return;
     }
 
     filtered.forEach(p => {
       const isOn = isPlayerCurrentlyOnline(p);
+      const unreadCount = getUnreadChatCountForPlayer(p);
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'admin-player-item' + (fbCtx.selectedTargetId === p.id ? ' selected' : '');
@@ -15163,6 +15972,12 @@ function setupEntryAndAdminUI() {
 
       const nameWrap = document.createElement('span');
       nameWrap.textContent = `${isOn ? '🟢' : '⚫'} ${p.nickname || p.id}`;
+      if (unreadCount > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'ap-unread-badge';
+        badge.textContent = `💬 ${unreadCount}`;
+        nameWrap.appendChild(badge);
+      }
 
       const presetTag = document.createElement('span');
       presetTag.className = 'ap-preset-tag';
@@ -15182,12 +15997,16 @@ function setupEntryAndAdminUI() {
       item.append(topRow, metaRow);
       item.addEventListener('click', () => {
         fbCtx.selectedTargetId = p.id;
+        markPlayerChatRead(p.id);
         renderAdminPlayersList();
+        renderAdminChatThread();
         setAdminFeedback(`🎯 Odabrana meta: ${p.nickname || p.id}`);
       });
 
       listEl.appendChild(item);
     });
+
+    renderAdminChatThread();
   }
 
   function startAdminPlayersWatcher() {
@@ -15215,6 +16034,77 @@ function setupEntryAndAdminUI() {
       if (docs.length > 0) {
         fbCtx.adminPlayersCache = docs;
       }
+
+      // Provjeri pristigle nove chat poruke i odgovore na pitanja od igrača prema Wuksu
+      if (isCurrentUserWuks()) {
+        docs.forEach(p => {
+          if (p.id === 'wuks') return;
+
+          if (Array.isArray(p.chatInbox)) {
+            p.chatInbox.forEach(m => {
+              if (!m || !m.id) return;
+              const seenKey = `${p.id}:${m.id}`;
+              if (fbCtx.adminSeenMsgIds.has(seenKey)) return;
+              fbCtx.adminSeenMsgIds.add(seenKey);
+
+              // Upiši svaku pristiglu poruku u Admin Log
+              appendAdminLog({
+                id: `chatin_${seenKey}`,
+                type: 'chat_in',
+                playerId: p.id,
+                playerName: p.nickname || p.id,
+                text: `${p.nickname || p.id}: "${m.text}"`,
+                ts: m.sentAtMs || Date.now()
+              });
+
+              // Samo svježe poruke poslane tijekom ove sesije aktiviraju zvučnu / toast obavijest
+              if ((m.sentAtMs || 0) >= fbCtx.sessionStartMs - 3000) {
+                const panelOpenOnSamePlayer = Boolean(
+                  (adminDialog && adminDialog.open && fbCtx.adminUnlocked && fbCtx.selectedTargetId === p.id) ||
+                  (state.spectateMode && fbCtx.spectatingTargetId === p.id)
+                );
+                if (panelOpenOnSamePlayer) {
+                  markPlayerChatRead(p.id);
+                  audio.init();
+                  audio.playCamBlip();
+                } else {
+                  showAdminIncomingMessageToast(p, m);
+                }
+              }
+            });
+          }
+
+          // Evidentiraj odgovor igrača na Custom Pitanje u Admin Logu
+          if (p.lastQuestionAnswer && p.lastQuestionAnswer.id) {
+            const ans = p.lastQuestionAnswer;
+            const ansKey = `${p.id}:${ans.id}:${ans.answeredAtMs || 0}`;
+            if (!fbCtx.adminSeenAnswerIds.has(ansKey)) {
+              fbCtx.adminSeenAnswerIds.add(ansKey);
+              if ((ans.answeredAtMs || 0) >= fbCtx.sessionStartMs - 10000) {
+                appendAdminLog({
+                  id: `qans_${ansKey}`,
+                  type: 'question_ans',
+                  playerId: p.id,
+                  playerName: p.nickname || p.id,
+                  text: `${p.nickname || p.id} odgovorio "${ans.chosenLabel}" (${ans.isCorrect ? 'TOČNO ✅' : 'KRIVO ❌'}) na: "${ans.question}"`,
+                  ts: ans.answeredAtMs || Date.now()
+                });
+                setAdminFeedback(`❓ ${p.nickname || p.id} je odgovorio "${ans.chosenLabel}" (${ans.isCorrect ? 'TOČNO' : 'KRIVO'})!`);
+              }
+            }
+          }
+        });
+      }
+
+      // Ako admin trenutno spectatea igrača, ažuriraj prikaz uživo čim stigne novi snapshot!
+      if (state.spectateMode && fbCtx.spectatingTargetId) {
+        const spTarget = docs.find(d => d.id === fbCtx.spectatingTargetId);
+        if (spTarget && typeof window.applySpectatePlayerDoc === 'function') {
+          window.applySpectatePlayerDoc(spTarget);
+        }
+        renderSpectateChatThread();
+      }
+
       if (!fbCtx.selectedTargetId && state.playerProfile) {
         fbCtx.selectedTargetId = state.playerProfile.id;
       }
@@ -15342,6 +16232,13 @@ function setupEntryAndAdminUI() {
         ? `SVIM ONLINE IGRAČIMA (${targetIds.length})`
         : (fbCtx.adminPlayersCache.find(p => p.id === fbCtx.selectedTargetId)?.nickname || fbCtx.selectedTargetId);
       setAdminFeedback(`🚀 Poslano [${description}] -> ${targetName}!`);
+      appendAdminLog({
+        type: type === 'admin_chat_reply' ? 'chat_out' : 'troll',
+        playerId: fbCtx.selectedTargetId,
+        playerName: targetName,
+        text: `${type === 'admin_chat_reply' ? 'Odgovor' : 'Poslano'} -> ${targetName}: ${description}`,
+        ts: Date.now()
+      });
     } catch (err) {
       if (state.playerProfile && targetIds.includes(state.playerProfile.id)) {
         executeIncomingTrollCommand({ type, payload, sentAtMs: Date.now() });
@@ -15396,13 +16293,406 @@ function setupEntryAndAdminUI() {
     dispatchTrollToTarget('lethal_jumpscare', payload, `Pravi Jumpscare (${payload.charId})`);
   });
 
-  // Brze 1-klik Troll opcije
+  // Brze 1-klik Troll opcije (radi i za Admin Panel i za Spectate Troll Modal!)
   document.querySelectorAll('.troll-qbtn').forEach(btn => {
     btn.addEventListener('click', () => {
       const action = btn.dataset.troll;
       const label = btn.textContent.trim();
       dispatchTrollToTarget('quick_troll', { action }, label);
     });
+  });
+
+  // Custom Poziv s Pitanjem (Admin Panel)
+  document.getElementById('btn-send-custom-question')?.addEventListener('click', () => {
+    const title = (document.getElementById('troll-q-title')?.value || '').trim() || '☎️ JAVI SE WUKSU NA TELEFON';
+    const question = (document.getElementById('troll-q-text')?.value || '').trim();
+    if (!question) {
+      setAdminFeedback('⚠️ Upiši tekst pitanja koje želiš postaviti igraču!', true);
+      document.getElementById('troll-q-text')?.focus();
+      return;
+    }
+    const opt1 = (document.getElementById('troll-q-opt1')?.value || '').trim() || '✅ DA';
+    const opt2 = (document.getElementById('troll-q-opt2')?.value || '').trim() || '❌ NE';
+    const correct = document.getElementById('troll-q-correct')?.value || '1';
+    const reward = document.getElementById('troll-q-reward')?.value || 'power_15';
+    const penalty = document.getElementById('troll-q-penalty')?.value || 'power_15';
+    const id = `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    dispatchTrollToTarget(
+      'custom_question_call',
+      { id, title, question, opt1, opt2, correct, reward, penalty },
+      `Custom Pitanje: "${question}" (${opt1} / ${opt2})`
+    );
+  });
+
+  // --------------------------------------------------------------------------
+  // ADMIN LIVE SPECTATE SUSTAV (NULTI FIREBASE OVERHEAD KAD SE NE SPECTATEA)
+  // --------------------------------------------------------------------------
+  const spectateBarEl = document.getElementById('spectate-hud-bar');
+  const spectateNameEl = document.getElementById('spectate-player-name');
+  const spectateTelemetryEl = document.getElementById('spectate-telemetry-pill');
+  const spectateStatusBannerEl = document.getElementById('spectate-status-banner');
+  const spectateTrollDialog = document.getElementById('spectate-troll-dialog');
+
+  async function publishWuksSpectateLease(targetId) {
+    if (!isCurrentUserWuks() || !state.playerProfile?.playerWriteKey || !fbCtx.ready || !fbCtx.db) return;
+    fbCtx.spectatingTargetId = targetId || null;
+    fbCtx.spectatingUntilMs = targetId ? (Date.now() + 30000) : 0;
+    try {
+      const { serverTimestamp } = fbCtx.fns;
+      await writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
+        nickname: state.playerProfile.nickname,
+        lockHash: state.playerProfile.lockHash,
+        adminChatEnabled: fbCtx.adminChatEnabled,
+        spectatingTargetId: fbCtx.spectatingTargetId,
+        spectatingUntilMs: fbCtx.spectatingUntilMs,
+        online: true,
+        lastSeenMs: Date.now(),
+        lastSeen: serverTimestamp()
+      }, true);
+    } catch (_) { }
+  }
+
+  async function applySpectatePlayerDoc(pDoc) {
+    if (!state.spectateMode || !pDoc) return;
+    const f = pDoc.spectateFrame || null;
+    const pName = pDoc.nickname || pDoc.id;
+    if (spectateNameEl) spectateNameEl.textContent = pName;
+
+    const targetPreset = (f?.preset || pDoc.preset) === 'max471' ? 'max471' : 'default';
+    if (state.activePreset !== targetPreset) {
+      await applyGamePreset(targetPreset);
+    }
+
+    const pScreen = f?.screen || pDoc.screen || 'MENU';
+    const isPlaying = pScreen === 'PLAYING';
+
+    if (spectateStatusBannerEl) {
+      if (!isPlayerCurrentlyOnline(pDoc)) {
+        spectateStatusBannerEl.textContent = `⚫ ${pName} je trenutno OFFLINE.`;
+        spectateStatusBannerEl.classList.remove('hidden');
+      } else if (!isPlaying) {
+        spectateStatusBannerEl.textContent = `📺 ${pName} je trenutno na ekranu: ${pScreen} (čim pokrene noć, prikazat će se uživo!)`;
+        spectateStatusBannerEl.classList.remove('hidden');
+      } else if (!f || (Date.now() - (f.ts || 0)) > 15000) {
+        spectateStatusBannerEl.textContent = `📡 Spajanje na prijenos uživo igrača ${pName}...`;
+        spectateStatusBannerEl.classList.remove('hidden');
+      } else {
+        spectateStatusBannerEl.classList.add('hidden');
+      }
+    }
+
+    if (isPlaying && f) {
+      state.screen = 'PLAYING';
+      state.selectedNight = f.selectedNight ?? pDoc.selectedNight ?? 1;
+      state.currentHour = f.currentHour ?? pDoc.currentHour ?? 0;
+      state.power = typeof f.power === 'number' ? f.power : (pDoc.power ?? 100);
+      state.usageLevel = f.usageLevel ?? 1;
+      state.powerOut = Boolean(f.powerOut);
+      state.tapeCharge = typeof f.tapeCharge === 'number' ? f.tapeCharge : 100;
+      state.windingTape = Boolean(f.windingTape);
+      state.spectateTargetPanX = typeof f.panX === 'number' ? f.panX : 260;
+      state.camOpen = Boolean(f.camOpen);
+      state.currentCam = f.currentCam || '1A';
+      state.leftDoorClosed = Boolean(f.leftDoorClosed);
+      state.rightDoorClosed = Boolean(f.rightDoorClosed);
+      state.leftLightOn = Boolean(f.leftLightOn);
+      state.rightLightOn = Boolean(f.rightLightOn);
+      if (f.entities) {
+        state.entities.mudja.loc = f.entities.mudja || '1A';
+        state.entities.baka.loc = f.entities.baka || '1A';
+        state.entities.choda.loc = f.entities.choda || '1A';
+        state.entities.omco.stage = f.entities.omcoStage ?? 0;
+        state.entities.omco.sprinting = Boolean(f.entities.omcoSprinting);
+        state.entities.omco.sprintTimer = f.entities.omcoSprintTimer ?? 0;
+        state.entities.puppet.released = Boolean(f.entities.puppetReleased);
+      }
+      if (f.goldenFreddy) {
+        state.goldenFreddy.inOffice = Boolean(f.goldenFreddy.inOffice);
+        state.goldenFreddy.posterActive = Boolean(f.goldenFreddy.posterActive);
+      }
+
+      document.getElementById('hud-layer')?.classList.remove('hidden');
+      document.getElementById('hud-night').textContent = state.selectedNight === 6 ? 'CUSTOM NIGHT' : `NOĆ ${state.selectedNight}`;
+      document.getElementById('hud-clock').textContent = `${state.currentHour === 0 ? 12 : state.currentHour}:00 AM`;
+      updateHUD();
+    } else if (isPlaying) {
+      state.screen = 'PLAYING';
+      state.selectedNight = pDoc.selectedNight ?? 1;
+      state.currentHour = pDoc.currentHour ?? 0;
+      state.power = pDoc.power ?? 100;
+      state.camOpen = Boolean(pDoc.camOpen);
+      document.getElementById('hud-layer')?.classList.remove('hidden');
+      updateHUD();
+    } else {
+      state.screen = 'PLAYING';
+      state.camOpen = false;
+      state.monitorAnim = 0;
+      document.getElementById('hud-layer')?.classList.add('hidden');
+    }
+
+    if (spectateTelemetryEl) {
+      const hr = (f?.currentHour ?? pDoc.currentHour ?? 0) === 0 ? 12 : (f?.currentHour ?? pDoc.currentHour);
+      const pwr = Math.ceil(f?.power ?? pDoc.power ?? 100);
+      const viewLabel = isPlaying
+        ? (state.camOpen ? `📹 CAM ${state.currentCam}` : '🏢 URED')
+        : `📺 ${pScreen}`;
+      const doorsLabel = isPlaying
+        ? ` • L:${state.leftDoorClosed ? '🔒' : '🔓'} D:${state.rightDoorClosed ? '🔒' : '🔓'}`
+        : '';
+      spectateTelemetryEl.textContent = `Noć ${f?.selectedNight ?? pDoc.selectedNight ?? 1} • ${hr}:00 AM • ⚡${pwr}% • ${viewLabel}${doorsLabel}`;
+    }
+  }
+
+  window.applySpectatePlayerDoc = applySpectatePlayerDoc;
+
+  async function startAdminSpectate(targetId) {
+    if (!isCurrentUserWuks() || !fbCtx.adminUnlocked || !targetId || targetId === '__ALL_ONLINE__' || targetId === 'wuks') return;
+    if (state.cleanView && typeof window.cleanView === 'function') {
+      window.cleanView(false);
+    }
+
+    if (!state.spectateMode) {
+      state.spectateBackup = {
+        screen: state.screen,
+        activePreset: state.activePreset,
+        selectedNight: state.selectedNight,
+        currentHour: state.currentHour,
+        power: state.power,
+        usageLevel: state.usageLevel,
+        powerOut: state.powerOut,
+        panX: state.panX,
+        camOpen: state.camOpen,
+        monitorAnim: state.monitorAnim,
+        monitorState: state.monitorState,
+        currentCam: state.currentCam,
+        tapeCharge: state.tapeCharge,
+        windingTape: state.windingTape,
+        leftDoorClosed: state.leftDoorClosed,
+        rightDoorClosed: state.rightDoorClosed,
+        leftLightOn: state.leftLightOn,
+        rightLightOn: state.rightLightOn,
+        entities: JSON.parse(JSON.stringify(state.entities)),
+        goldenFreddy: JSON.parse(JSON.stringify(state.goldenFreddy))
+      };
+    }
+
+    state.spectateMode = true;
+    fbCtx.selectedTargetId = targetId;
+
+    if (adminDialog && adminDialog.open) adminDialog.close();
+    stopTitleScreenVideo();
+    document.getElementById('menu-screen')?.classList.add('hidden');
+    document.getElementById('cam-toggle-bar')?.classList.add('hidden');
+    document.getElementById('phone-box')?.classList.add('hidden');
+    if (typeof audio !== 'undefined' && audio.updateContinuousAudio) {
+      audio.updateContinuousAudio(false, false, false, false);
+    }
+
+    spectateBarEl?.classList.remove('hidden');
+
+    const pDoc = fbCtx.adminPlayersCache.find(p => p.id === targetId);
+    const pName = pDoc?.nickname || targetId;
+    if (spectateNameEl) spectateNameEl.textContent = pName;
+    const modalTargetEl = document.getElementById('spectate-modal-target');
+    if (modalTargetEl) modalTargetEl.textContent = pName;
+
+    appendAdminLog({
+      type: 'spectate',
+      playerId: targetId,
+      playerName: pName,
+      text: `Pokrenut Spectate uživo -> ${pName}`,
+      ts: Date.now()
+    });
+
+    await publishWuksSpectateLease(targetId);
+    if (fbCtx.spectateLeaseTimer) clearInterval(fbCtx.spectateLeaseTimer);
+    fbCtx.spectateLeaseTimer = setInterval(() => {
+      if (state.spectateMode && fbCtx.spectatingTargetId) {
+        publishWuksSpectateLease(fbCtx.spectatingTargetId);
+      }
+    }, 10000);
+
+    if (pDoc) {
+      await applySpectatePlayerDoc(pDoc);
+    }
+    renderSpectateChatThread();
+  }
+
+  async function stopAdminSpectate(reopenAdmin = false) {
+    const prevTarget = fbCtx.spectatingTargetId;
+    if (fbCtx.spectateLeaseTimer) {
+      clearInterval(fbCtx.spectateLeaseTimer);
+      fbCtx.spectateLeaseTimer = null;
+    }
+    if (spectateTrollDialog && spectateTrollDialog.open) {
+      spectateTrollDialog.close();
+    }
+    spectateBarEl?.classList.add('hidden');
+    spectateStatusBannerEl?.classList.add('hidden');
+
+    state.spectateMode = false;
+    await publishWuksSpectateLease(null);
+
+    if (prevTarget) {
+      const pDoc = fbCtx.adminPlayersCache.find(p => p.id === prevTarget);
+      appendAdminLog({
+        type: 'spectate',
+        playerId: prevTarget,
+        playerName: pDoc?.nickname || prevTarget,
+        text: `Završen Spectate -> ${pDoc?.nickname || prevTarget}`,
+        ts: Date.now()
+      });
+    }
+
+    const b = state.spectateBackup;
+    state.spectateBackup = null;
+    if (b) {
+      if (state.activePreset !== b.activePreset) {
+        await applyGamePreset(b.activePreset);
+      }
+      state.screen = b.screen;
+      state.selectedNight = b.selectedNight;
+      state.currentHour = b.currentHour;
+      state.power = b.power;
+      state.usageLevel = b.usageLevel;
+      state.powerOut = b.powerOut;
+      state.panX = b.panX;
+      state.camOpen = b.camOpen;
+      state.monitorAnim = b.monitorAnim;
+      state.monitorState = b.monitorState;
+      state.currentCam = b.currentCam;
+      state.tapeCharge = b.tapeCharge;
+      state.windingTape = b.windingTape;
+      state.leftDoorClosed = b.leftDoorClosed;
+      state.rightDoorClosed = b.rightDoorClosed;
+      state.leftLightOn = b.leftLightOn;
+      state.rightLightOn = b.rightLightOn;
+      state.entities = b.entities;
+      state.goldenFreddy = b.goldenFreddy;
+    } else {
+      state.screen = 'MENU';
+    }
+
+    document.getElementById('cam-toggle-bar')?.classList.remove('hidden');
+    if (state.screen === 'MENU') {
+      document.getElementById('menu-screen')?.classList.remove('hidden');
+      document.getElementById('hud-layer')?.classList.add('hidden');
+      syncTitleScreenVideo();
+    } else if (state.screen === 'PLAYING') {
+      document.getElementById('menu-screen')?.classList.add('hidden');
+      document.getElementById('hud-layer')?.classList.remove('hidden');
+      updateHUD();
+    }
+
+    if (reopenAdmin && typeof window.openWuksAdminPanel === 'function') {
+      window.openWuksAdminPanel();
+    }
+  }
+
+  window.stopAdminSpectate = stopAdminSpectate;
+
+  function openSpectateTrollModal(focusChat = false) {
+    if (!state.spectateMode || !spectateTrollDialog) return;
+    const pDoc = fbCtx.adminPlayersCache.find(p => p.id === fbCtx.spectatingTargetId);
+    const modalTargetEl = document.getElementById('spectate-modal-target');
+    if (modalTargetEl) modalTargetEl.textContent = pDoc?.nickname || fbCtx.spectatingTargetId || '-';
+    renderSpectateChatThread();
+    if (!spectateTrollDialog.open) {
+      spectateTrollDialog.showModal();
+    }
+    if (focusChat) {
+      setTimeout(() => document.getElementById('spectate-chat-input')?.focus(), 60);
+    }
+  }
+
+  window.openSpectateTrollModal = openSpectateTrollModal;
+
+  document.getElementById('btn-start-spectate')?.addEventListener('click', () => {
+    if (fbCtx.selectedTargetId && fbCtx.selectedTargetId !== '__ALL_ONLINE__' && fbCtx.selectedTargetId !== 'wuks') {
+      startAdminSpectate(fbCtx.selectedTargetId);
+    }
+  });
+
+  document.getElementById('btn-spectate-open-trolls')?.addEventListener('click', () => {
+    openSpectateTrollModal(false);
+  });
+
+  document.getElementById('btn-spectate-open-chat')?.addEventListener('click', () => {
+    openSpectateTrollModal(true);
+  });
+
+  document.getElementById('btn-spectate-exit')?.addEventListener('click', () => {
+    stopAdminSpectate(true);
+  });
+
+  document.getElementById('btn-close-spectate-trolls')?.addEventListener('click', () => {
+    if (spectateTrollDialog?.open) spectateTrollDialog.close();
+  });
+
+  // Spectate Modal akcije (Chat, Tekst/Poziv, Jumpscare, Custom Pitanje)
+  document.getElementById('spectate-chat-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!fbCtx.spectatingTargetId) return;
+    const inp = document.getElementById('spectate-chat-input');
+    const text = (inp?.value || '').trim();
+    if (!text) return;
+    fbCtx.selectedTargetId = fbCtx.spectatingTargetId;
+    const msgId = `adm_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const sentAtMs = Date.now();
+    if (!fbCtx.adminChatHistory[fbCtx.spectatingTargetId]) fbCtx.adminChatHistory[fbCtx.spectatingTargetId] = [];
+    fbCtx.adminChatHistory[fbCtx.spectatingTargetId].push({ id: msgId, from: 'admin', text, sentAtMs });
+    if (inp) inp.value = '';
+    renderSpectateChatThread();
+    renderAdminChatThread();
+    await dispatchTrollToTarget('admin_chat_reply', { id: msgId, text, sender: 'WUKS', sentAtMs }, `Chat odgovor: "${text}"`);
+  });
+
+  document.getElementById('btn-sp-send-text')?.addEventListener('click', () => {
+    const text = (document.getElementById('sp-troll-text')?.value || '').trim();
+    if (!text) {
+      setAdminFeedback('⚠️ Upiši tekst poruke za igrača!', true);
+      return;
+    }
+    const style = document.getElementById('sp-troll-style')?.value || 'horror';
+    dispatchTrollToTarget('custom_text', { text, style, duration: 7, caller: 'WUKS' }, `Tekst: "${text}"`);
+  });
+
+  document.getElementById('btn-sp-send-phone')?.addEventListener('click', () => {
+    const text = (document.getElementById('sp-troll-text')?.value || '').trim();
+    if (!text) {
+      setAdminFeedback('⚠️ Upiši tekst za telefonski poziv!', true);
+      return;
+    }
+    dispatchTrollToTarget('phone_call', { text, caller: 'WUKS' }, `Poziv od WUKS`);
+  });
+
+  document.getElementById('btn-sp-fake-js')?.addEventListener('click', () => {
+    const charId = document.getElementById('sp-js-char')?.value || 'mudja';
+    const cry = (document.getElementById('sp-js-cry')?.value || '').trim();
+    dispatchTrollToTarget('fake_jumpscare', { charId, cry, customImgSrc: '' }, `Fake Jumpscare (${charId})`);
+  });
+
+  document.getElementById('btn-sp-lethal-js')?.addEventListener('click', () => {
+    const charId = document.getElementById('sp-js-char')?.value || 'mudja';
+    const cry = (document.getElementById('sp-js-cry')?.value || '').trim();
+    dispatchTrollToTarget('lethal_jumpscare', { charId, cry, customImgSrc: '' }, `Pravi Jumpscare (${charId})`);
+  });
+
+  document.getElementById('btn-sp-send-question')?.addEventListener('click', () => {
+    const question = (document.getElementById('sp-q-text')?.value || '').trim();
+    if (!question) {
+      setAdminFeedback('⚠️ Upiši tekst custom pitanja!', true);
+      return;
+    }
+    const opt1 = (document.getElementById('sp-q-opt1')?.value || '').trim() || '✅ DA';
+    const opt2 = (document.getElementById('sp-q-opt2')?.value || '').trim() || '❌ NE';
+    const correct = document.getElementById('sp-q-correct')?.value || '1';
+    const id = `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    dispatchTrollToTarget(
+      'custom_question_call',
+      { id, title: '☎️ JAVI SE WUKSU NA TELEFON', question, opt1, opt2, correct, reward: 'power_15', penalty: 'power_15' },
+      `Custom Pitanje: "${question}" (${opt1} / ${opt2})`
+    );
   });
 
   // Odgovori na Wuks telefonski event (DA / NE)
@@ -15413,14 +16703,384 @@ function setupEntryAndAdminUI() {
     resolveWuksJaroslavaCall(false);
   });
 
+  // --------------------------------------------------------------------------
+  // NESMETANI IGRAČ -> ADMIN CHAT (AKTIVAN DOK JE WUKS ONLINE I CHAT UKLJUČEN)
+  // --------------------------------------------------------------------------
+  const chatDockEl = document.getElementById('admin-chat-dock');
+  const chatFabBtn = document.getElementById('admin-chat-fab');
+  const chatPanelEl = document.getElementById('admin-chat-panel');
+  const chatCloseBtn = document.getElementById('btn-close-admin-chat');
+  const chatFormEl = document.getElementById('player-chat-form');
+  const chatInputEl = document.getElementById('player-chat-input');
+  const chatMsgsEl = document.getElementById('player-chat-messages');
+  const chatFeedbackEl = document.getElementById('player-chat-feedback');
+  const chatUnreadBadgeEl = document.getElementById('admin-chat-unread-badge');
+  const chatToastEl = document.getElementById('admin-chat-toast');
+
+  function supportsNativePopover(el) {
+    return Boolean(el && typeof el.showPopover === 'function' && typeof el.hidePopover === 'function');
+  }
+
+  function isAdminAvailableForPlayerChat() {
+    if (!state.playerProfile || isCurrentUserWuks()) return false;
+    if (!fbCtx.wuksStatusData) return false;
+    return isPlayerCurrentlyOnline(fbCtx.wuksStatusData) && fbCtx.wuksStatusData.adminChatEnabled !== false;
+  }
+
+  function renderPlayerChatMessages() {
+    if (!chatMsgsEl) return;
+    chatMsgsEl.replaceChildren();
+    if (fbCtx.playerChatLog.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'player-chat-empty';
+      empty.textContent = 'Admin Wuks je aktivan! Napiši poruku ispod — igra ostaje potpuno aktivna.';
+      chatMsgsEl.appendChild(empty);
+      return;
+    }
+
+    fbCtx.playerChatLog.forEach(msg => {
+      const bubble = document.createElement('div');
+      bubble.className = `chat-msg-bubble ${msg.from === 'admin' ? 'from-admin' : 'from-player'}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'chat-msg-meta';
+      const who = document.createElement('span');
+      who.textContent = msg.from === 'admin' ? (msg.sender || 'WUKS (ADMIN)') : 'TI';
+      const tm = document.createElement('span');
+      tm.textContent = formatChatTime(msg.sentAtMs);
+      meta.append(who, tm);
+
+      const body = document.createElement('div');
+      body.textContent = String(msg.text || '');
+
+      bubble.append(meta, body);
+      chatMsgsEl.appendChild(bubble);
+    });
+    chatMsgsEl.scrollTop = chatMsgsEl.scrollHeight;
+  }
+
+  function updatePlayerChatUnreadUI() {
+    if (!chatUnreadBadgeEl) return;
+    if (fbCtx.playerChatUnread > 0) {
+      chatUnreadBadgeEl.textContent = String(Math.min(99, fbCtx.playerChatUnread));
+      chatUnreadBadgeEl.classList.remove('hidden');
+    } else {
+      chatUnreadBadgeEl.classList.add('hidden');
+    }
+  }
+
+  function openPlayerAdminChat() {
+    if (!chatPanelEl) return;
+    fbCtx.playerChatOpen = true;
+    fbCtx.playerChatUnread = 0;
+    updatePlayerChatUnreadUI();
+    chatToastEl?.classList.add('hidden');
+
+    if (supportsNativePopover(chatPanelEl)) {
+      try { chatPanelEl.showPopover(); } catch (_) { chatPanelEl.classList.add('is-open'); }
+    } else {
+      chatPanelEl.classList.add('is-open');
+    }
+    chatFabBtn?.setAttribute('aria-expanded', 'true');
+    renderPlayerChatMessages();
+    setTimeout(() => chatInputEl?.focus(), 40);
+  }
+
+  function closePlayerAdminChat() {
+    if (!chatPanelEl) return;
+    fbCtx.playerChatOpen = false;
+    if (supportsNativePopover(chatPanelEl)) {
+      try { chatPanelEl.hidePopover(); } catch (_) { }
+    }
+    chatPanelEl.classList.remove('is-open');
+    chatFabBtn?.setAttribute('aria-expanded', 'false');
+    chatInputEl?.blur();
+  }
+
+  window.closePlayerAdminChat = closePlayerAdminChat;
+
+  function syncPlayerAdminChatVisibility() {
+    const active = isAdminAvailableForPlayerChat();
+    if (chatDockEl) {
+      chatDockEl.classList.toggle('hidden', !active);
+    }
+    if (!active && fbCtx.playerChatOpen) {
+      if (chatFeedbackEl) {
+        chatFeedbackEl.textContent = 'Admin Wuks trenutno nije aktivan.';
+      }
+      closePlayerAdminChat();
+    }
+  }
+
+  chatFabBtn?.addEventListener('click', () => {
+    if (fbCtx.playerChatOpen) closePlayerAdminChat();
+    else openPlayerAdminChat();
+  });
+
+  chatCloseBtn?.addEventListener('click', () => {
+    closePlayerAdminChat();
+  });
+
+  chatToastEl?.addEventListener('click', () => {
+    openPlayerAdminChat();
+  });
+
+  chatFormEl?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!state.playerProfile || !state.playerProfile.playerWriteKey) return;
+    const text = (chatInputEl?.value || '').trim();
+    if (!text) return;
+
+    const now = Date.now();
+    if (now - fbCtx.playerChatLastSentMs < 1400) {
+      if (chatFeedbackEl) chatFeedbackEl.textContent = '⏳ Pričekaj sekundu prije slanja sljedeće poruke.';
+      return;
+    }
+
+    if (!isAdminAvailableForPlayerChat()) {
+      if (chatFeedbackEl) chatFeedbackEl.textContent = '⚠️ Admin Wuks trenutno nije aktivan.';
+      return;
+    }
+
+    fbCtx.playerChatLastSentMs = now;
+    const msgId = `pl_${now}_${Math.random().toString(36).slice(2, 7)}`;
+    const newMsg = { id: msgId, from: 'player', text, sentAtMs: now };
+    fbCtx.playerChatLog.push(newMsg);
+    if (fbCtx.playerChatLog.length > 40) {
+      fbCtx.playerChatLog = fbCtx.playerChatLog.slice(-40);
+    }
+
+    if (chatInputEl) {
+      chatInputEl.value = '';
+      // Na mobitelu odmah spusti tipkovnicu nakon slanja da ne prekriva igru
+      if (state.inputMode === 'touch') {
+        chatInputEl.blur();
+      }
+    }
+    if (chatFeedbackEl) chatFeedbackEl.textContent = '';
+    renderPlayerChatMessages();
+
+    // Zapiši zadnjih 25 poruka igrača u vlastiti Firestore dokument (radi s postojećim sigurnosnim pravilima!)
+    const inboxPayload = fbCtx.playerChatLog
+      .filter(m => m.from === 'player')
+      .slice(-25)
+      .map(m => ({ id: m.id, text: m.text, sentAtMs: m.sentAtMs }));
+
+    try {
+      await writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
+        nickname: state.playerProfile.nickname,
+        lockHash: state.playerProfile.lockHash,
+        chatInbox: inboxPayload,
+        lastChatMs: now,
+        online: true,
+        lastSeenMs: now
+      }, true);
+    } catch (_) {
+      if (chatFeedbackEl) chatFeedbackEl.textContent = '⚠️ Poruka nije stigla do poslužitelja — provjeri vezu.';
+    }
+  });
+
+  window.receiveAdminChatReply = function (payload = {}) {
+    const text = String(payload.text || '').trim();
+    if (!text) return;
+    const id = payload.id || `adm_${Date.now()}`;
+    if (fbCtx.playerChatLog.some(m => m.id === id)) return;
+
+    fbCtx.playerChatLog.push({
+      id,
+      from: 'admin',
+      sender: payload.sender || 'WUKS (ADMIN)',
+      text,
+      sentAtMs: payload.sentAtMs || Date.now()
+    });
+    if (fbCtx.playerChatLog.length > 40) {
+      fbCtx.playerChatLog = fbCtx.playerChatLog.slice(-40);
+    }
+
+    renderPlayerChatMessages();
+    audio.init();
+    audio.playCamBlip();
+
+    if (!fbCtx.playerChatOpen) {
+      fbCtx.playerChatUnread++;
+      updatePlayerChatUnreadUI();
+      if (chatToastEl) {
+        chatToastEl.textContent = `💬 WUKS: "${text}"`;
+        chatToastEl.classList.remove('hidden');
+        if (fbCtx.playerChatToastTimer) clearTimeout(fbCtx.playerChatToastTimer);
+        fbCtx.playerChatToastTimer = setTimeout(() => {
+          chatToastEl.classList.add('hidden');
+        }, 6500);
+      }
+    }
+  };
+
+  function isMeCurrentlySpectated() {
+    if (!state.playerProfile || isCurrentUserWuks() || !fbCtx.wuksStatusData) return false;
+    return (
+      fbCtx.wuksStatusData.spectatingTargetId === state.playerProfile.id &&
+      (fbCtx.wuksStatusData.spectatingUntilMs || 0) > Date.now() &&
+      isPlayerCurrentlyOnline(fbCtx.wuksStatusData)
+    );
+  }
+
+  async function pushPlayerSpectateFrame(force = false) {
+    if (!isMeCurrentlySpectated() || !state.playerProfile?.playerWriteKey || !fbCtx.ready || !fbCtx.db) {
+      if (fbCtx.playerSpectateStreamTimer) {
+        clearInterval(fbCtx.playerSpectateStreamTimer);
+        fbCtx.playerSpectateStreamTimer = null;
+      }
+      return;
+    }
+
+    const frame = {
+      screen: state.screen,
+      preset: state.activePreset,
+      selectedNight: state.selectedNight,
+      currentHour: state.currentHour,
+      power: Math.round(state.power * 10) / 10,
+      usageLevel: state.usageLevel,
+      powerOut: Boolean(state.powerOut),
+      tapeCharge: Math.round(state.tapeCharge),
+      windingTape: Boolean(state.windingTape),
+      panX: Math.round(state.panX),
+      camOpen: Boolean(state.camOpen),
+      currentCam: state.currentCam,
+      leftDoorClosed: Boolean(state.leftDoorClosed),
+      rightDoorClosed: Boolean(state.rightDoorClosed),
+      leftLightOn: Boolean(state.leftLightOn),
+      rightLightOn: Boolean(state.rightLightOn),
+      entities: {
+        mudja: state.entities.mudja.loc,
+        baka: state.entities.baka.loc,
+        choda: state.entities.choda.loc,
+        omcoStage: state.entities.omco.stage,
+        omcoSprinting: Boolean(state.entities.omco.sprinting),
+        omcoSprintTimer: Math.round((state.entities.omco.sprintTimer || 0) * 100) / 100,
+        puppetReleased: Boolean(state.entities.puppet.released)
+      },
+      goldenFreddy: {
+        inOffice: Boolean(state.goldenFreddy.inOffice),
+        posterActive: Boolean(state.goldenFreddy.posterActive)
+      }
+    };
+
+    const hash = JSON.stringify(frame);
+    const now = Date.now();
+    if (!force && hash === fbCtx.lastSpectateFrameHash && (now - fbCtx.lastSpectateFrameSentMs) < 4000) {
+      return;
+    }
+    fbCtx.lastSpectateFrameHash = hash;
+    fbCtx.lastSpectateFrameSentMs = now;
+    frame.ts = now;
+
+    try {
+      await writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
+        nickname: state.playerProfile.nickname,
+        lockHash: state.playerProfile.lockHash,
+        spectateFrame: frame,
+        screen: state.screen,
+        preset: state.activePreset,
+        selectedNight: state.selectedNight,
+        currentHour: state.currentHour,
+        power: Math.ceil(state.power),
+        camOpen: Boolean(state.camOpen),
+        online: true,
+        lastSeenMs: now
+      }, true);
+    } catch (_) { }
+  }
+
+  function syncPlayerSpectateStream() {
+    if (isMeCurrentlySpectated()) {
+      if (!fbCtx.playerSpectateStreamTimer) {
+        pushPlayerSpectateFrame(true);
+        fbCtx.playerSpectateStreamTimer = setInterval(() => {
+          pushPlayerSpectateFrame(false);
+        }, 680);
+      }
+    } else if (fbCtx.playerSpectateStreamTimer) {
+      clearInterval(fbCtx.playerSpectateStreamTimer);
+      fbCtx.playerSpectateStreamTimer = null;
+      fbCtx.lastSpectateFrameHash = '';
+    }
+  }
+
+  function syncAdminChatPresenceHooks() {
+    if (fbCtx.wuksStatusUnsub) {
+      fbCtx.wuksStatusUnsub();
+      fbCtx.wuksStatusUnsub = null;
+    }
+    if (fbCtx.wuksFreshnessTimer) {
+      clearInterval(fbCtx.wuksFreshnessTimer);
+      fbCtx.wuksFreshnessTimer = null;
+    }
+
+    if (!state.playerProfile) {
+      syncPlayerAdminChatVisibility();
+      syncPlayerSpectateStream();
+      return;
+    }
+
+    // Ako je prijavljen sam Wuks, odmah slušaj poruke igrača u pozadini da dobije obavijest i kad mu je Admin Panel zatvoren
+    if (isCurrentUserWuks()) {
+      syncPlayerAdminChatVisibility();
+      syncPlayerSpectateStream();
+      if (fbCtx.ready && fbCtx.db) {
+        startAdminPlayersWatcher();
+      }
+      return;
+    }
+
+    if (!fbCtx.ready || !fbCtx.db) {
+      syncPlayerAdminChatVisibility();
+      syncPlayerSpectateStream();
+      return;
+    }
+
+    const { doc, onSnapshot } = fbCtx.fns;
+    fbCtx.wuksStatusUnsub = onSnapshot(doc(fbCtx.db, 'players', 'wuks'), snap => {
+      fbCtx.wuksStatusData = snap.exists() ? snap.data() : null;
+      syncPlayerAdminChatVisibility();
+      syncPlayerSpectateStream();
+    }, () => { });
+
+    // Svakih 10 sekundi provjeri je li Wuks još unutar online vremenskog okvira i je li spectate još aktivan
+    fbCtx.wuksFreshnessTimer = setInterval(() => {
+      syncPlayerAdminChatVisibility();
+      syncPlayerSpectateStream();
+    }, 10000);
+  }
+
+  window.syncAdminChatPresenceHooks = syncAdminChatPresenceHooks;
+
   // Automatska obnova spremljene sesije iz localStorage / Cookieja (bez ponovnog upisivanja PIN-a)
   async function restoreSavedPlayerSession() {
+    if (window.__FNAB_LOADER__) {
+      window.__FNAB_LOADER__.set(66, 'Inicijalizacija sustava i profila...');
+    }
+
     const saved = readAuthSession();
     if (!saved) {
       updateAuthMenuButtons();
-      initFirestoreConnection();
+      if (window.__FNAB_LOADER__) {
+        window.__FNAB_LOADER__.set(82, 'Spajanje na poslužitelj...');
+      }
+      // Ne blokiraj učitavanje zauvijek ako je poslužitelj usporen
+      await Promise.race([
+        initFirestoreConnection(),
+        new Promise(resolve => setTimeout(resolve, 3500))
+      ]);
+      if (window.__FNAB_LOADER__) {
+        window.__FNAB_LOADER__.finish('Sustav spreman!');
+        await new Promise(resolve => setTimeout(resolve, 320));
+      }
       openEntryModal(false);
       return;
+    }
+
+    if (window.__FNAB_LOADER__) {
+      window.__FNAB_LOADER__.set(76, `Učitavanje profila (${saved.nickname})...`);
     }
 
     // Odmah primijeni profil i preset da korisnik ne čeka
@@ -15438,7 +17098,15 @@ function setupEntryAndAdminUI() {
     if (playerNameEl) playerNameEl.textContent = saved.nickname;
     updateAuthMenuButtons();
 
-    await initFirestoreConnection();
+    if (window.__FNAB_LOADER__) {
+      window.__FNAB_LOADER__.set(90, 'Sinkronizacija s poslužiteljem...');
+    }
+
+    await Promise.race([
+      initFirestoreConnection(),
+      new Promise(resolve => setTimeout(resolve, 4000))
+    ]);
+
     if (fbCtx.ready && fbCtx.db) {
       try {
         const { doc, getDoc, serverTimestamp } = fbCtx.fns;
@@ -15447,6 +17115,7 @@ function setupEntryAndAdminUI() {
         if (snap.exists()) {
           const existing = snap.data();
           if (existing.lockHash && existing.lockHash !== saved.lockHash) {
+            if (window.__FNAB_LOADER__) window.__FNAB_LOADER__.finish('Potrebna ponovna prijava');
             await logoutCurrentPlayer('⚠️ PIN za ovaj profil je promijenjen — prijavi se ponovno.');
             return;
           }
@@ -15456,6 +17125,14 @@ function setupEntryAndAdminUI() {
               p.classList.toggle('active', +p.dataset.night === state.selectedNight);
             });
             document.getElementById('btn-start-night').textContent = `▶ POKRENI SMJENU (NOĆ ${state.selectedNight})`;
+          }
+          if (Array.isArray(existing.chatInbox) && existing.chatInbox.length > 0 && fbCtx.playerChatLog.length === 0) {
+            fbCtx.playerChatLog = existing.chatInbox.slice(-20).map(m => ({
+              id: m.id,
+              from: 'player',
+              text: m.text,
+              sentAtMs: m.sentAtMs || 0
+            }));
           }
           await writeOwnPlayerDoc(saved.id, saved.playerWriteKey, {
             nickname: existing.nickname || saved.nickname,
@@ -15489,6 +17166,11 @@ function setupEntryAndAdminUI() {
     subscribeToPlayerCommands(saved.id);
     startPlayerTelemetryLoop();
     syncPlayerTelemetry(true);
+    syncAdminChatPresenceHooks();
+
+    if (window.__FNAB_LOADER__) {
+      window.__FNAB_LOADER__.finish('CCTV sustav spreman!');
+    }
 
     // Ako je URL otvoren s ?dev=1, automatski pokreni Dev Inspektor Soba
     try {
@@ -15501,7 +17183,150 @@ function setupEntryAndAdminUI() {
   restoreSavedPlayerSession();
 }
 
+// ----------------------------------------------------------------------------
+// 12B. MOBILNA OPTIMIZACIJA: OBAVEZNA LANDSCAPE ORIJENTACIJA & FULLSCREEN
+// ----------------------------------------------------------------------------
+function setupMobileLandscapeSupport() {
+  const rotateDialog = document.getElementById('rotate-device-dialog');
+  const rotateFsBtn = document.getElementById('btn-rotate-fullscreen');
+  const rotateHintEl = document.getElementById('rotate-dialog-hint');
+  const menuFsBtn = document.getElementById('btn-mobile-fullscreen');
+  const camToggleEl = document.getElementById('cam-toggle-bar');
+  const controlsToggleBtn = document.getElementById('btn-toggle-controls-mobile');
+  const controlsCardEl = document.getElementById('menu-controls-card');
+
+  controlsToggleBtn?.addEventListener('click', () => {
+    if (!controlsCardEl) return;
+    const isOpen = controlsCardEl.classList.toggle('mobile-open');
+    controlsToggleBtn.setAttribute('aria-expanded', String(isOpen));
+    controlsToggleBtn.textContent = isOpen ? '📋 SAKRIJ UPUTE ▴' : '📋 UPUTE ▾';
+  });
+
+  function isMobileTouchDevice() {
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const touchCapable = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    const mobileUA = /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+    const smallShortEdge = Math.min(window.screen?.width || window.innerWidth, window.screen?.height || window.innerHeight) <= 920;
+    return (coarse && smallShortEdge) || (mobileUA && touchCapable);
+  }
+
+  function isPortraitViewport() {
+    return window.innerHeight > window.innerWidth;
+  }
+
+  function applyTouchHints() {
+    if (!isMobileTouchDevice()) return;
+    if (camToggleEl && !camToggleEl.dataset.mobileUpdated) {
+      camToggleEl.textContent = '[ DODIRNI ] CCTV MONITOR';
+      camToggleEl.dataset.mobileUpdated = '1';
+    }
+    if (menuFsBtn) {
+      menuFsBtn.classList.remove('hidden');
+    }
+    const controlsCard = document.querySelector('.controls-card');
+    if (controlsCard && !controlsCard.dataset.mobileHintAdded) {
+      const p = document.createElement('p');
+      p.innerHTML = '• <b>MOBITEL (DODIR)</b>: Povuci prstom lijevo/desno za pogled po uredu, dodirni gumbe vrata/svjetla i drži CAM 5 za traku!';
+      controlsCard.insertBefore(p, controlsCard.children[1] || null);
+      controlsCard.dataset.mobileHintAdded = '1';
+    }
+  }
+
+  function syncMobileRotateLock() {
+    applyTouchHints();
+    if (!rotateDialog) return;
+
+    const shouldForceLandscape = isMobileTouchDevice() && isPortraitViewport();
+    if (shouldForceLandscape) {
+      state.pausedForRotate = true;
+      // Uvijek otvori rotateDialog na samom vrhu top-layera (čak i iznad entry-dialoga)
+      if (rotateDialog.open) {
+        rotateDialog.close();
+      }
+      try {
+        rotateDialog.showModal();
+      } catch (_) { }
+    } else {
+      state.pausedForRotate = false;
+      if (rotateDialog.open) {
+        rotateDialog.close();
+      }
+    }
+  }
+
+  window.syncMobileRotateLock = syncMobileRotateLock;
+
+  if (rotateDialog) {
+    rotateDialog.addEventListener('cancel', e => {
+      if (isMobileTouchDevice() && isPortraitViewport()) {
+        e.preventDefault();
+      }
+    });
+  }
+
+  async function requestFullscreenAndLandscape() {
+    const docEl = document.documentElement;
+    try {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      }
+    } catch (_) { }
+
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        await screen.orientation.lock('landscape');
+      }
+    } catch (_) {
+      if (rotateHintEl) {
+        rotateHintEl.textContent = '📱 Okreni mobitel bočno (uključi automatsku rotaciju na uređaju ako se zaslon ne okrene sam).';
+      }
+    }
+
+    setTimeout(syncMobileRotateLock, 180);
+  }
+
+  rotateFsBtn?.addEventListener('click', () => {
+    requestFullscreenAndLandscape();
+  });
+
+  menuFsBtn?.addEventListener('click', async () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (_) { }
+    } else {
+      await requestFullscreenAndLandscape();
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (menuFsBtn) {
+      menuFsBtn.textContent = document.fullscreenElement ? '⛶ IZLAZ' : '⛶ PUNI ZASLON';
+    }
+    syncMobileRotateLock();
+  });
+
+  window.addEventListener('resize', syncMobileRotateLock);
+  window.addEventListener('orientationchange', () => {
+    setTimeout(syncMobileRotateLock, 120);
+  });
+  if (window.matchMedia) {
+    const orientMq = window.matchMedia('(orientation: portrait)');
+    if (typeof orientMq.addEventListener === 'function') {
+      orientMq.addEventListener('change', syncMobileRotateLock);
+    }
+  }
+
+  syncMobileRotateLock();
+}
+
 setupEntryAndAdminUI();
+setupMobileLandscapeSupport();
 
 // ----------------------------------------------------------------------------
 // 13. POKRETANJE GLAVNE PETLJE IGRE
@@ -15516,7 +17341,7 @@ function gameLoop(timestamp) {
   renderScreen();
 
   telemetryCheckAccum += dt;
-  if (telemetryCheckAccum >= 1.5) {
+  if (telemetryCheckAccum >= 2.5) {
     telemetryCheckAccum = 0;
     syncPlayerTelemetry(false);
   }
