@@ -2582,7 +2582,7 @@ async function applyGamePreset(presetKey) {
     const creatorBtn = document.getElementById('btn-custom-creator');
     if (creatorBtn) {
       creatorBtn.disabled = true;
-      creatorBtn.textContent = '🎭 PRESET: FIVE NIGHTS AT MAX471 (AKTIVAN)';
+      creatorBtn.textContent = '🎭 VERZIJA: FIVE NIGHTS AT MAX471 (AKTIVNA)';
     }
   } else {
     charConfigs.forEach(c => {
@@ -2608,7 +2608,7 @@ async function applyGamePreset(presetKey) {
 
   const presetBadgeEl = document.getElementById('menu-preset-name');
   if (presetBadgeEl) {
-    presetBadgeEl.textContent = normalized === 'max471' ? 'Five Nights At Max471' : 'Default / Custom';
+    presetBadgeEl.textContent = normalized === 'max471' ? 'Five Nights At Max471' : 'Klasična / Vlastita';
   }
 
   const hintFoxy = document.getElementById('hint-foxy-name');
@@ -15020,12 +15020,62 @@ function setupEntryAndAdminUI() {
   const dialogLogoutBtn = document.getElementById('btn-dialog-logout');
   const menuLogoutBtn = document.getElementById('btn-logout-player');
   const submitEntryBtn = document.getElementById('btn-submit-entry');
+  const entryLoadingOverlay = document.getElementById('entry-loading-overlay');
+  const entryLoadingTitle = document.getElementById('entry-loading-title');
+  const entryLoadingSub = document.getElementById('entry-loading-sub');
+  const selectedVersionBar = document.getElementById('entry-selected-version-bar');
+  const selectedVersionName = document.getElementById('entry-selected-version-name');
+
+  function syncSelectedVersionUI() {
+    const chosen = entryForm.querySelector('input[name="preset"]:checked')?.value === 'max471' ? 'max471' : 'default';
+    const defPill = entryForm.querySelector('[data-version-pill="default"]');
+    const maxPill = entryForm.querySelector('[data-version-pill="max471"]');
+    if (defPill) defPill.textContent = chosen === 'default' ? '✔ ODABRANO' : '👆 KLIKNI ZA ODABIR';
+    if (maxPill) maxPill.textContent = chosen === 'max471' ? '✔ ODABRANO' : '👆 KLIKNI ZA ODABIR';
+
+    if (selectedVersionBar) {
+      selectedVersionBar.classList.toggle('is-max471', chosen === 'max471');
+    }
+    if (selectedVersionName) {
+      selectedVersionName.textContent = chosen === 'max471'
+        ? 'Five Nights At Max471 🔥'
+        : 'Five Nights at Balkan (Klasična)';
+    }
+    if (submitEntryBtn && !submitEntryBtn.classList.contains('is-loading')) {
+      submitEntryBtn.textContent = chosen === 'max471'
+        ? '▶ UĐI U: FIVE NIGHTS AT MAX471 🔥'
+        : '▶ UĐI U: FIVE NIGHTS AT BALKAN';
+    }
+  }
+
+  function setEntryLoading(active, titleMsg = 'PRIJAVA U TIJEKU...', subMsg = 'Povezivanje s poslužiteljem...') {
+    if (entryLoadingOverlay) {
+      entryLoadingOverlay.classList.toggle('hidden', !active);
+    }
+    if (active) {
+      if (entryLoadingTitle) entryLoadingTitle.textContent = titleMsg;
+      if (entryLoadingSub) entryLoadingSub.textContent = subMsg;
+      if (submitEntryBtn) {
+        submitEntryBtn.disabled = true;
+        submitEntryBtn.classList.add('is-loading');
+        submitEntryBtn.textContent = `⏳ ${titleMsg}`;
+      }
+    } else if (submitEntryBtn) {
+      submitEntryBtn.disabled = false;
+      submitEntryBtn.classList.remove('is-loading');
+      syncSelectedVersionUI();
+    }
+  }
+
+  entryForm.querySelectorAll('input[name="preset"]').forEach(radio => {
+    radio.addEventListener('change', syncSelectedVersionUI);
+  });
 
   // Spriječi zatvaranje na Esc ako korisnik još nije prijavljen prilikom ulaska u igru
   entryDialog.addEventListener('cancel', e => {
     if (!state.playerProfile) {
       e.preventDefault();
-      entryStatus.textContent = '⚠️ Za ulazak u igru upiši svoj Nickname, kratki PIN i odaberi preset.';
+      entryStatus.textContent = '⚠️ Za ulazak u igru upiši svoj Nickname, kratki PIN i odaberi verziju igre.';
       entryStatus.className = 'form-status-msg is-error';
     }
   });
@@ -15061,13 +15111,14 @@ function setupEntryAndAdminUI() {
   }
 
   function openEntryModal(allowCancel = false) {
+    setEntryLoading(false);
     if (allowCancel && state.playerProfile) {
       cancelEntryBtn.classList.remove('hidden');
       if (dialogLogoutBtn) dialogLogoutBtn.classList.remove('hidden');
       entryDialog.setAttribute('closedby', 'closerequest');
       nickInput.value = state.playerProfile.nickname;
       pinInput.value = '';
-      pinInput.placeholder = 'Prijavljen si (ostavi prazno za promjenu preseta)';
+      pinInput.placeholder = 'Prijavljen si (ostavi prazno za promjenu verzije igre)';
       document.getElementById(state.activePreset === 'max471' ? 'preset-max471' : 'preset-default').checked = true;
     } else {
       cancelEntryBtn.classList.add('hidden');
@@ -15086,6 +15137,8 @@ function setupEntryAndAdminUI() {
         }
       } catch (_) { }
     }
+
+    syncSelectedVersionUI();
 
     if (!entryDialog.open) {
       entryDialog.showModal();
@@ -15212,8 +15265,9 @@ function setupEntryAndAdminUI() {
       return;
     }
 
-    submitEntryBtn.disabled = true;
-    entryStatus.textContent = '⏳ Provjera profila i učitavanje preseta...';
+    const versionTitle = chosenPreset === 'max471' ? 'Five Nights At Max471' : 'Five Nights at Balkan';
+    setEntryLoading(true, 'PRIJAVLJIVANJE...', 'Povezivanje s poslužiteljem i provjera profila...');
+    entryStatus.textContent = `⏳ Provjera profila i priprema verzije ${versionTitle}...`;
     entryStatus.className = 'form-status-msg';
 
     const playerWriteKey = reusingActiveSession
@@ -15226,139 +15280,149 @@ function setupEntryAndAdminUI() {
       ? null
       : sha256Hex(`fnab_pin_v1:${playerId}:${rawPin}`);
 
-    await initFirestoreConnection();
+    try {
+      await initFirestoreConnection();
 
-    let restoredNight = null;
+      let restoredNight = null;
 
-    if (fbCtx.ready && fbCtx.db) {
-      try {
-        const { doc, getDoc, serverTimestamp } = fbCtx.fns;
-        const pRef = doc(fbCtx.db, 'players', playerId);
-        const snap = await getDoc(pRef);
+      if (fbCtx.ready && fbCtx.db) {
+        try {
+          setEntryLoading(true, 'PROVJERA PROFILA...', `Provjeravamo nickname "${rawNick}"...`);
+          const { doc, getDoc, serverTimestamp } = fbCtx.fns;
+          const pRef = doc(fbCtx.db, 'players', playerId);
+          const snap = await getDoc(pRef);
 
-        if (snap.exists()) {
-          const existing = snap.data();
-          const hasLock = Boolean(existing.lockHash);
-          const validOwner = hasLock
-            ? (existing.lockHash === lockHash)
-            : (!existing.pinHash || existing.pinHash === legacyPinHash);
+          if (snap.exists()) {
+            const existing = snap.data();
+            const hasLock = Boolean(existing.lockHash);
+            const validOwner = hasLock
+              ? (existing.lockHash === lockHash)
+              : (!existing.pinHash || existing.pinHash === legacyPinHash);
 
-          if (!validOwner) {
-            pinInput.setAttribute('aria-invalid', 'true');
-            entryStatus.textContent = `❌ Nickname "${existing.nickname || rawNick}" već postoji, a uneseni PIN nije točan!`;
+            if (!validOwner) {
+              pinInput.setAttribute('aria-invalid', 'true');
+              entryStatus.textContent = `❌ Nickname "${existing.nickname || rawNick}" već postoji, a uneseni PIN nije točan!`;
+              entryStatus.className = 'form-status-msg is-error';
+              setEntryLoading(false);
+              pinInput.focus();
+              return;
+            }
+            if (existing.selectedNight >= 1 && existing.selectedNight <= 5) {
+              restoredNight = existing.selectedNight;
+            }
+            setEntryLoading(true, 'PRIJAVA U TIJEKU...', `Dobrodošao natrag, ${existing.nickname || rawNick}!`);
+            await writeOwnPlayerDoc(playerId, playerWriteKey, {
+              nickname: existing.nickname || rawNick,
+              lockHash,
+              preset: chosenPreset,
+              online: true,
+              screen: state.screen,
+              lastSeenMs: Date.now(),
+              lastSeen: serverTimestamp()
+            }, true);
+          } else {
+            setEntryLoading(true, 'REGISTRACIJA PROFILA...', `Kreiranje novog profila "${rawNick}"...`);
+            await writeOwnPlayerDoc(playerId, playerWriteKey, {
+              nickname: rawNick,
+              lockHash,
+              preset: chosenPreset,
+              online: true,
+              screen: 'MENU',
+              selectedNight: state.selectedNight,
+              currentHour: 0,
+              power: 100,
+              camOpen: false,
+              lastSeenMs: Date.now(),
+              lastSeen: serverTimestamp(),
+              createdAt: serverTimestamp()
+            }, false);
+          }
+          updateFirestoreStatusUI('connected');
+        } catch (err) {
+          if (err && (err.code === 'permission-denied' || String(err.message || '').includes('Missing or insufficient permissions'))) {
+            updateFirestoreStatusUI('permission-denied');
+            entryStatus.textContent = '❌ Poslužitelj je odbio spremanje profila (provjeri sigurnosna pravila ili PIN).';
             entryStatus.className = 'form-status-msg is-error';
-            submitEntryBtn.disabled = false;
+            setEntryLoading(false);
+            return;
+          }
+        }
+      } else {
+        // Lokalni fallback ako nema interneta
+        try {
+          const localUsers = JSON.parse(localStorage.getItem('fnab_local_pins') || '{}');
+          if (localUsers[playerId] && localUsers[playerId] !== lockHash) {
+            pinInput.setAttribute('aria-invalid', 'true');
+            entryStatus.textContent = '❌ Taj nickname već postoji lokalno s drugim PIN-om!';
+            entryStatus.className = 'form-status-msg is-error';
+            setEntryLoading(false);
             pinInput.focus();
             return;
           }
-          if (existing.selectedNight >= 1 && existing.selectedNight <= 5) {
-            restoredNight = existing.selectedNight;
-          }
-          await writeOwnPlayerDoc(playerId, playerWriteKey, {
-            nickname: existing.nickname || rawNick,
-            lockHash,
-            preset: chosenPreset,
-            online: true,
-            screen: state.screen,
-            lastSeenMs: Date.now(),
-            lastSeen: serverTimestamp()
-          }, true);
-        } else {
-          await writeOwnPlayerDoc(playerId, playerWriteKey, {
-            nickname: rawNick,
-            lockHash,
-            preset: chosenPreset,
-            online: true,
-            screen: 'MENU',
-            selectedNight: state.selectedNight,
-            currentHour: 0,
-            power: 100,
-            camOpen: false,
-            lastSeenMs: Date.now(),
-            lastSeen: serverTimestamp(),
-            createdAt: serverTimestamp()
-          }, false);
-        }
-        updateFirestoreStatusUI('connected');
-      } catch (err) {
-        if (err && (err.code === 'permission-denied' || String(err.message || '').includes('Missing or insufficient permissions'))) {
-          updateFirestoreStatusUI('permission-denied');
-          entryStatus.textContent = '❌ Poslužitelj je odbio spremanje profila (provjeri sigurnosna pravila ili PIN).';
-          entryStatus.className = 'form-status-msg is-error';
-          submitEntryBtn.disabled = false;
-          return;
+          localUsers[playerId] = lockHash;
+          localStorage.setItem('fnab_local_pins', JSON.stringify(localUsers));
+        } catch (_) { }
+      }
+
+      // Uspješna prijava i učitavanje odabrane verzije igre
+      setEntryLoading(true, 'UČITAVANJE VERZIJE...', `Pokretanje verzije: ${versionTitle}...`);
+      await applyGamePreset(chosenPreset);
+
+      state.playerProfile = {
+        id: playerId,
+        nickname: rawNick,
+        playerWriteKey,
+        lockHash,
+        preset: chosenPreset
+      };
+      fbCtx.sessionStartMs = Date.now();
+
+      // Ako se korisnik prebacio na bilo koji nickname koji NIJE Wuks, zaključaj admin sesiju
+      if (!isCurrentUserWuks()) {
+        fbCtx.adminUnlocked = false;
+        fbCtx.adminWriteKey = null;
+        if (fbCtx.adminPlayersUnsub) {
+          fbCtx.adminPlayersUnsub();
+          fbCtx.adminPlayersUnsub = null;
         }
       }
-    } else {
-      // Lokalni fallback ako nema interneta
-      try {
-        const localUsers = JSON.parse(localStorage.getItem('fnab_local_pins') || '{}');
-        if (localUsers[playerId] && localUsers[playerId] !== lockHash) {
-          pinInput.setAttribute('aria-invalid', 'true');
-          entryStatus.textContent = '❌ Taj nickname već postoji lokalno s drugim PIN-om!';
-          entryStatus.className = 'form-status-msg is-error';
-          submitEntryBtn.disabled = false;
-          pinInput.focus();
-          return;
-        }
-        localUsers[playerId] = lockHash;
-        localStorage.setItem('fnab_local_pins', JSON.stringify(localUsers));
-      } catch (_) { }
-    }
 
-    // Uspješna prijava i primjena preseta
-    await applyGamePreset(chosenPreset);
-
-    state.playerProfile = {
-      id: playerId,
-      nickname: rawNick,
-      playerWriteKey,
-      lockHash,
-      preset: chosenPreset
-    };
-    fbCtx.sessionStartMs = Date.now();
-
-    // Ako se korisnik prebacio na bilo koji nickname koji NIJE Wuks, zaključaj admin sesiju
-    if (!isCurrentUserWuks()) {
-      fbCtx.adminUnlocked = false;
-      fbCtx.adminWriteKey = null;
-      if (fbCtx.adminPlayersUnsub) {
-        fbCtx.adminPlayersUnsub();
-        fbCtx.adminPlayersUnsub = null;
+      if (restoredNight) {
+        state.selectedNight = restoredNight;
+        document.querySelectorAll('.night-pill').forEach(p => {
+          p.classList.toggle('active', +p.dataset.night === state.selectedNight);
+        });
+        document.getElementById('btn-start-night').textContent = `▶ POKRENI SMJENU (NOĆ ${state.selectedNight})`;
       }
-    }
 
-    if (restoredNight) {
-      state.selectedNight = restoredNight;
-      document.querySelectorAll('.night-pill').forEach(p => {
-        p.classList.toggle('active', +p.dataset.night === state.selectedNight);
+      const playerNameEl = document.getElementById('menu-player-name');
+      if (playerNameEl) playerNameEl.textContent = rawNick;
+      updateAuthMenuButtons();
+
+      saveAuthSession({
+        id: playerId,
+        nickname: rawNick,
+        playerWriteKey,
+        lockHash,
+        preset: chosenPreset
       });
-      document.getElementById('btn-start-night').textContent = `▶ POKRENI SMJENU (NOĆ ${state.selectedNight})`;
+
+      subscribeToPlayerCommands(playerId);
+      startPlayerTelemetryLoop();
+      syncPlayerTelemetry(true);
+      if (typeof window.syncAdminChatPresenceHooks === 'function') {
+        window.syncAdminChatPresenceHooks();
+      }
+
+      entryStatus.textContent = `✅ Dobrodošao, ${rawNick}! (${versionTitle})`;
+      entryStatus.className = 'form-status-msg is-ok';
+      setEntryLoading(false);
+      entryDialog.close();
+    } catch (_) {
+      setEntryLoading(false);
+      entryStatus.textContent = '❌ Došlo je do greške pri prijavi. Pokušaj ponovno.';
+      entryStatus.className = 'form-status-msg is-error';
     }
-
-    const playerNameEl = document.getElementById('menu-player-name');
-    if (playerNameEl) playerNameEl.textContent = rawNick;
-    updateAuthMenuButtons();
-
-    saveAuthSession({
-      id: playerId,
-      nickname: rawNick,
-      playerWriteKey,
-      lockHash,
-      preset: chosenPreset
-    });
-
-    subscribeToPlayerCommands(playerId);
-    startPlayerTelemetryLoop();
-    syncPlayerTelemetry(true);
-    if (typeof window.syncAdminChatPresenceHooks === 'function') {
-      window.syncAdminChatPresenceHooks();
-    }
-
-    entryStatus.textContent = `✅ Dobrodošao, ${rawNick}!`;
-    entryStatus.className = 'form-status-msg is-ok';
-    submitEntryBtn.disabled = false;
-    entryDialog.close();
   });
 
   // --------------------------------------------------------------------------

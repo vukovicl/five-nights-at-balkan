@@ -336,13 +336,13 @@
               <span class="online-dot" id="firestore-status-dot" title="Status konekcije"></span>
               <span>IGRAČ: <strong id="menu-player-name">Gost</strong></span>
             </div>
-            <div class="player-preset-line">PRESET: <strong id="menu-preset-name">Default</strong></div>
+            <div class="player-preset-line">VERZIJA: <strong id="menu-preset-name">Klasična</strong></div>
           </div>
           <div class="player-top-actions">
             <button type="button" class="btn btn-compact hidden" id="btn-mobile-fullscreen"
               title="Puni zaslon (Fullscreen)">⛶ PUNI ZASLON</button>
-            <button type="button" class="btn btn-compact" id="btn-change-preset" title="Promijeni Preset">🔄
-              PRESET</button>
+            <button type="button" class="btn btn-compact" id="btn-change-preset" title="Promijeni verziju igre">🎮
+              VERZIJA</button>
             <button type="button" class="btn btn-compact btn-danger hidden" id="btn-logout-player"
               title="Odjavi se s profila">🚪 ODJAVA</button>
             <button type="button" class="btn btn-compact btn-admin-lock hidden" id="btn-open-admin"
@@ -586,13 +586,25 @@
     </div>
   </div>
 
-  <!-- NATIVE MODAL DIALOG: ULAZ U IGRU (NICKNAME + PIN + ODABIR PRESETA) -->
+  <!-- NATIVE MODAL DIALOG: ULAZ U IGRU (NICKNAME + PIN + ODABIR VERZIJE IGRE) -->
   <dialog id="entry-dialog" class="crt-dialog" aria-labelledby="entry-dialog-title" closedby="none">
     <div class="crt-dialog-inner entry-dialog-box">
+      <!-- LOADING OVERLAY TIJEKOM PRIJAVE / REGISTRACIJE / UČITAVANJA VERZIJE -->
+      <div id="entry-loading-overlay" class="entry-loading-overlay hidden" role="status" aria-live="polite">
+        <div class="entry-loading-card">
+          <div class="entry-spinner" aria-hidden="true"></div>
+          <div id="entry-loading-title" class="entry-loading-title">PRIJAVA U TIJEKU...</div>
+          <div id="entry-loading-sub" class="entry-loading-sub">Povezivanje s poslužiteljem i provjera profila...</div>
+          <div class="entry-loading-bar-track">
+            <div class="entry-loading-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="crt-dialog-header">
         <div>
-          <h1 id="entry-dialog-title" class="crt-dialog-title">🛡️ PRIJAVA NOĆNOG MODERATORA &amp; ODABIR PRESETA</h1>
-          <p class="crt-dialog-sub">Upiši svoj Nickname i kratki PIN za prijavu/povratak te odaberi preset s kojim želiš
+          <h1 id="entry-dialog-title" class="crt-dialog-title">🛡️ PRIJAVA &amp; ODABIR VERZIJE IGRE</h1>
+          <p class="crt-dialog-sub">1. Upiši svoj Nickname i kratki PIN • 2. Klikni na karticu verzije igre koju želiš
             igrati!</p>
         </div>
         <button type="button" class="btn btn-compact hidden" id="btn-cancel-entry">✕ ZATVORI</button>
@@ -627,29 +639,37 @@
         </div>
 
         <fieldset class="preset-fieldset">
-          <legend>ODABERI PRESET IGRE: <span aria-hidden="true">*</span></legend>
+          <legend>🎮 ODABERI VERZIJU IGRE (KLIKNI NA KARTICU): <span aria-hidden="true">*</span></legend>
           <div class="preset-cards-row">
             <div class="preset-option-wrap">
               <input type="radio" id="preset-default" name="preset" value="default" checked>
               <label for="preset-default" class="preset-card-label">
-                <span class="preset-card-badge">KLASIČNI / VLASTITI</span>
+                <div class="preset-card-top">
+                  <span class="preset-card-badge">KLASIČNA VERZIJA</span>
+                  <span class="preset-select-pill" data-version-pill="default">✔ ODABRANO</span>
+                </div>
                 <span class="preset-card-title">Five Nights at Balkan</span>
-                <span class="preset-card-desc">Default postavka (Šef Muđa, Baka, Choda, Omčo, Tajni Donator, Zlatni
-                  Muđa) + otključan Custom Streamer Creator gdje možeš sam staviti vlastite likove!</span>
+                <span class="preset-card-desc">Klasična verzija (Šef Muđa, Baka, Choda, Omčo, Tajni Donator, Zlatni
+                  Muđa) + otključan Custom Streamer Creator za vlastite slike i imena!</span>
               </label>
             </div>
 
             <div class="preset-option-wrap">
               <input type="radio" id="preset-max471" name="preset" value="max471">
               <label for="preset-max471" class="preset-card-label preset-card-max">
-                <span class="preset-card-badge badge-max">🔥 SPECIAL PRESET</span>
+                <div class="preset-card-top">
+                  <span class="preset-card-badge badge-max">🔥 POSEBNA VERZIJA</span>
+                  <span class="preset-select-pill" data-version-pill="max471">👆 KLIKNI ZA ODABIR</span>
+                </div>
                 <span class="preset-card-title">Five Nights At Max471</span>
-                <span class="preset-card-desc">Mijenja naslov i likove igre u Max471 ekipu: <strong>Max471</strong>
-                  (Freddy), <strong>Foxara</strong> (Bonnie), <strong>Jaroslava</strong> (Chica), <strong>Dex
-                    Rock</strong> (Foxy), <strong>Elena</strong> (Puppet) i <strong>Fiqo</strong> (Golden
-                  Freddy)!</span>
+                <span class="preset-card-desc">Max471 verzija s realističnim likovima i video animacijama:
+                  <strong>Max471</strong>, <strong>Foxara</strong>, <strong>Jaroslava</strong>, <strong>Dex
+                    Rock</strong>, <strong>Elena</strong> i <strong>Fiqo</strong>!</span>
               </label>
             </div>
+          </div>
+          <div id="entry-selected-version-bar" class="entry-selected-version-bar">
+            🎯 TRENUTNO ODABRANA VERZIJA: <strong id="entry-selected-version-name">Five Nights at Balkan (Klasična)</strong>
           </div>
         </fieldset>
 
@@ -670,8 +690,7 @@
           </div>
           <div style="display:flex; gap:10px; align-items:center;">
             <button type="button" class="btn btn-compact btn-danger hidden" id="btn-dialog-logout">🚪 ODJAVI SE</button>
-            <button type="submit" class="btn btn-accent btn-submit-entry" id="btn-submit-entry">▶ POTVRDI I UĐI U
-              IGRU</button>
+            <button type="submit" class="btn btn-accent btn-submit-entry" id="btn-submit-entry">▶ UĐI U: FIVE NIGHTS AT BALKAN</button>
           </div>
         </div>
       </form>

@@ -863,12 +863,10 @@
 
   .preset-option-wrap input[type="radio"] {
     position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 18px;
-    height: 18px;
-    accent-color: var(--crt-green);
-    cursor: pointer;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
   }
 
   .preset-card-label {
@@ -876,28 +874,175 @@
     flex-direction: column;
     gap: 6px;
     width: 100%;
-    background: #131722;
-    border: 2px solid #363d4d;
-    padding: 14px 16px;
+    background: #111520;
+    border: 2px solid #2f3647;
+    padding: 13px 15px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    opacity: 0.72;
+    transition: all 0.18s ease;
   }
 
   .preset-card-label:hover {
-    border-color: #778299;
-    background: #181d2b;
+    border-color: #8895b0;
+    background: #171c2b;
+    opacity: 0.96;
+  }
+
+  .preset-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .preset-select-pill {
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    padding: 3px 8px;
+    border: 1px solid #495368;
+    background: #1a2030;
+    color: #9ba8c2;
+    transition: all 0.15s ease;
   }
 
   .preset-option-wrap input[type="radio"]:checked + .preset-card-label {
+    opacity: 1;
     border-color: var(--crt-green);
-    background: rgba(20, 42, 26, 0.55);
-    box-shadow: 0 0 18px rgba(51, 255, 85, 0.2);
+    border-width: 2.5px;
+    background: rgba(18, 48, 28, 0.72);
+    box-shadow: 0 0 22px rgba(51, 255, 85, 0.28), inset 0 0 18px rgba(51, 255, 85, 0.10);
+    transform: translateY(-2px);
+  }
+
+  .preset-option-wrap input[type="radio"]:checked + .preset-card-label .preset-select-pill {
+    background: var(--crt-green);
+    border-color: var(--crt-green);
+    color: #041408;
+    box-shadow: 0 0 10px rgba(51, 255, 85, 0.55);
   }
 
   .preset-option-wrap input[type="radio"]:checked + .preset-card-max {
+    opacity: 1;
     border-color: var(--crt-amber);
-    background: rgba(50, 28, 10, 0.62);
-    box-shadow: 0 0 20px rgba(255, 170, 0, 0.28);
+    border-width: 2.5px;
+    background: rgba(58, 30, 8, 0.76);
+    box-shadow: 0 0 24px rgba(255, 170, 0, 0.36), inset 0 0 18px rgba(255, 170, 0, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .preset-option-wrap input[type="radio"]:checked + .preset-card-max .preset-select-pill {
+    background: var(--crt-amber);
+    border-color: #ffd366;
+    color: #1c0c00;
+    box-shadow: 0 0 12px rgba(255, 170, 0, 0.6);
+  }
+
+  .entry-selected-version-bar {
+    margin-top: 10px;
+    padding: 7px 11px;
+    background: rgba(10, 26, 16, 0.78);
+    border: 1px solid rgba(51, 255, 85, 0.45);
+    color: #d6ffe0;
+    font-size: 12px;
+    text-align: center;
+    letter-spacing: 0.4px;
+  }
+
+  .entry-selected-version-bar.is-max471 {
+    background: rgba(48, 24, 6, 0.82);
+    border-color: rgba(255, 170, 0, 0.65);
+    color: #ffe299;
+  }
+
+  .entry-dialog-box {
+    position: relative;
+  }
+
+  .entry-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(6, 8, 13, 0.90);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .entry-loading-card {
+    width: min(390px, 90%);
+    background: #0d111a;
+    border: 2px solid var(--crt-green);
+    box-shadow: 0 0 34px rgba(0, 0, 0, 0.92), 0 0 20px rgba(51, 255, 85, 0.22);
+    padding: 22px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .entry-spinner {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3.5px solid rgba(51, 255, 85, 0.22);
+    border-top-color: var(--crt-green);
+    border-right-color: var(--crt-amber);
+    animation: entrySpin 0.8s linear infinite;
+  }
+
+  @keyframes entrySpin {
+    to { transform: rotate(360deg); }
+  }
+
+  .entry-loading-title {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: var(--crt-green);
+    text-transform: uppercase;
+  }
+
+  .entry-loading-sub {
+    font-size: 12px;
+    color: #d2dae8;
+    line-height: 1.4;
+  }
+
+  .entry-loading-bar-track {
+    width: 100%;
+    height: 8px;
+    background: #06080c;
+    border: 1px solid #39445a;
+    overflow: hidden;
+    position: relative;
+    margin-top: 4px;
+  }
+
+  .entry-loading-bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, var(--crt-amber), var(--crt-green), transparent);
+    animation: entryBarSlide 1.15s ease-in-out infinite;
+  }
+
+  @keyframes entryBarSlide {
+    0% { left: -45%; }
+    100% { left: 105%; }
+  }
+
+  .btn-submit-entry.is-loading {
+    opacity: 0.92 !important;
+    cursor: wait !important;
+    border-color: var(--crt-amber);
+    color: var(--crt-amber);
+    animation: adminChatPulse 1.1s ease-in-out infinite;
   }
 
   .preset-option-wrap input[type="radio"]:focus-visible + .preset-card-label {
