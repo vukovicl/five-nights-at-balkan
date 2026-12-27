@@ -341,8 +341,8 @@
           <div class="player-top-actions">
             <button type="button" class="btn btn-compact hidden" id="btn-mobile-fullscreen"
               title="Puni zaslon (Fullscreen)">⛶ PUNI ZASLON</button>
-            <button type="button" class="btn btn-compact" id="btn-change-preset" title="Promijeni verziju igre">🎮
-              VERZIJA</button>
+            <button type="button" class="btn btn-compact" id="btn-change-preset" title="Postavke profila i verzije igre">⚙️
+              POSTAVKE</button>
             <button type="button" class="btn btn-compact btn-danger hidden" id="btn-logout-player"
               title="Odjavi se s profila">🚪 ODJAVA</button>
             <button type="button" class="btn btn-compact btn-admin-lock hidden" id="btn-open-admin"
@@ -642,24 +642,11 @@
           <legend>🎮 ODABERI VERZIJU IGRE (KLIKNI NA KARTICU): <span aria-hidden="true">*</span></legend>
           <div class="preset-cards-row">
             <div class="preset-option-wrap">
-              <input type="radio" id="preset-default" name="preset" value="default" checked>
-              <label for="preset-default" class="preset-card-label">
-                <div class="preset-card-top">
-                  <span class="preset-card-badge">KLASIČNA VERZIJA</span>
-                  <span class="preset-select-pill" data-version-pill="default">✔ ODABRANO</span>
-                </div>
-                <span class="preset-card-title">Five Nights at Balkan</span>
-                <span class="preset-card-desc">Klasična verzija (Šef Muđa, Baka, Choda, Omčo, Tajni Donator, Zlatni
-                  Muđa) + otključan Custom Streamer Creator za vlastite slike i imena!</span>
-              </label>
-            </div>
-
-            <div class="preset-option-wrap">
-              <input type="radio" id="preset-max471" name="preset" value="max471">
+              <input type="radio" id="preset-max471" name="preset" value="max471" checked>
               <label for="preset-max471" class="preset-card-label preset-card-max">
                 <div class="preset-card-top">
-                  <span class="preset-card-badge badge-max">🔥 POSEBNA VERZIJA</span>
-                  <span class="preset-select-pill" data-version-pill="max471">👆 KLIKNI ZA ODABIR</span>
+                  <span class="preset-card-badge badge-max">🔥 POSEBNA VERZIJA (PREPORUČENO)</span>
+                  <span class="preset-select-pill" data-version-pill="max471">✔ ODABRANO</span>
                 </div>
                 <span class="preset-card-title">Five Nights At Max471</span>
                 <span class="preset-card-desc">Max471 verzija s realističnim likovima i video animacijama:
@@ -667,9 +654,22 @@
                     Rock</strong>, <strong>Elena</strong> i <strong>Fiqo</strong>!</span>
               </label>
             </div>
+
+            <div class="preset-option-wrap">
+              <input type="radio" id="preset-default" name="preset" value="default">
+              <label for="preset-default" class="preset-card-label">
+                <div class="preset-card-top">
+                  <span class="preset-card-badge">KLASIČNA VERZIJA</span>
+                  <span class="preset-select-pill" data-version-pill="default">👆 KLIKNI ZA ODABIR</span>
+                </div>
+                <span class="preset-card-title">Five Nights at Balkan</span>
+                <span class="preset-card-desc">Klasična verzija (Šef Muđa, Baka, Choda, Omčo, Tajni Donator, Zlatni
+                  Muđa) + otključan Custom Streamer Creator za vlastite slike i imena!</span>
+              </label>
+            </div>
           </div>
-          <div id="entry-selected-version-bar" class="entry-selected-version-bar">
-            🎯 TRENUTNO ODABRANA VERZIJA: <strong id="entry-selected-version-name">Five Nights at Balkan (Klasična)</strong>
+          <div id="entry-selected-version-bar" class="entry-selected-version-bar is-max471">
+            🎯 TRENUTNO ODABRANA VERZIJA: <strong id="entry-selected-version-name">Five Nights At Max471 🔥</strong>
           </div>
         </fieldset>
 
@@ -690,7 +690,7 @@
           </div>
           <div style="display:flex; gap:10px; align-items:center;">
             <button type="button" class="btn btn-compact btn-danger hidden" id="btn-dialog-logout">🚪 ODJAVI SE</button>
-            <button type="submit" class="btn btn-accent btn-submit-entry" id="btn-submit-entry">▶ UĐI U: FIVE NIGHTS AT BALKAN</button>
+            <button type="submit" class="btn btn-accent btn-submit-entry" id="btn-submit-entry">▶ UĐI U: FIVE NIGHTS AT MAX471 🔥</button>
           </div>
         </div>
       </form>
@@ -767,6 +767,12 @@
                   komandi.</div>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="btn btn-compact hidden" id="btn-admin-set-max471"
+                  style="border-color:var(--crt-amber); color:var(--crt-amber);"
+                  title="Prebaci odabranom igraču (ili svima) verziju igre na Five Nights At Max471">🔥 NA MAX471</button>
+                <button type="button" class="btn btn-compact hidden" id="btn-admin-set-default"
+                  style="border-color:#77aaff; color:#9ec2ff;"
+                  title="Prebaci odabranom igraču (ili svima) verziju igre na Klasičnu (Default)">🎭 NA KLASIČNU</button>
                 <button type="button" class="btn btn-compact hidden" id="btn-start-spectate"
                   style="border-color:#00ddff; color:#00ddff;"
                   title="Gledaj uživo što ovaj igrač radi (štedi Firebase — radi samo dok spectateaš)">👁️ SPECTATE</button>
@@ -1111,6 +1117,12 @@
           <button type="button" class="troll-qbtn sp-troll-qbtn" data-troll="fake_crash">💻 Lažni Crash</button>
           <button type="button" class="troll-qbtn sp-troll-qbtn" data-troll="instant_win">🏆 Pokloni Pobjedu</button>
           <button type="button" class="troll-qbtn sp-troll-qbtn" data-troll="wuks_jaroslava_call">📞 Jaroslava poziv</button>
+        </div>
+        <div class="troll-btn-pair" style="margin-top:8px;">
+          <button type="button" class="btn btn-compact" id="btn-sp-set-max471"
+            style="border-color:var(--crt-amber); color:var(--crt-amber);">🔥 PREBACI IGRAČA NA MAX471</button>
+          <button type="button" class="btn btn-compact" id="btn-sp-set-default"
+            style="border-color:#77aaff; color:#9ec2ff;">🎭 PREBACI NA KLASIČNU VERZIJU</button>
         </div>
       </div>
     </div>

@@ -14630,6 +14630,32 @@ function executeIncomingTrollCommand(cmd) {
       break;
     }
 
+    case 'switch_preset': {
+      const targetPreset = p.preset === 'max471' ? 'max471' : 'default';
+      (async () => {
+        await applyGamePreset(targetPreset);
+        if (state.playerProfile) {
+          state.playerProfile.preset = targetPreset;
+          saveAuthSession({
+            id: state.playerProfile.id,
+            nickname: state.playerProfile.nickname,
+            playerWriteKey: state.playerProfile.playerWriteKey,
+            lockHash: state.playerProfile.lockHash,
+            preset: targetPreset
+          });
+          syncPlayerTelemetry(true);
+        }
+        const label = targetPreset === 'max471' ? 'FIVE NIGHTS AT MAX471 🔥' : 'FIVE NIGHTS AT BALKAN (KLASIČNA)';
+        showTrollBanner(
+          `ADMIN WUKS TE PREBACIO NA VERZIJU: ${label}!`,
+          targetPreset === 'max471' ? 'gold' : 'terminal',
+          5.5,
+          '🎭 PROMJENA VERZIJE IGRE'
+        );
+      })();
+      break;
+    }
+
     case 'custom_question_call': {
       triggerCustomQuestionCallEvent(p);
       break;
@@ -15130,12 +15156,15 @@ function setupEntryAndAdminUI() {
         const savedNick = localStorage.getItem('fnab_last_nickname');
         const savedPreset = localStorage.getItem('fnab_last_preset');
         if (savedNick && !nickInput.value) nickInput.value = savedNick;
-        if (savedPreset === 'max471') {
-          document.getElementById('preset-max471').checked = true;
-        } else if (savedPreset === 'default') {
+        if (savedPreset === 'default') {
           document.getElementById('preset-default').checked = true;
+        } else {
+          // Po defaultu je uvijek odabrana Five Nights At Max471 verzija
+          document.getElementById('preset-max471').checked = true;
         }
-      } catch (_) { }
+      } catch (_) {
+        document.getElementById('preset-max471').checked = true;
+      }
     }
 
     syncSelectedVersionUI();
@@ -15238,7 +15267,7 @@ function setupEntryAndAdminUI() {
     e.preventDefault();
     const rawNick = nickInput.value.trim();
     const rawPin = pinInput.value.trim();
-    const chosenPreset = entryForm.querySelector('input[name="preset"]:checked')?.value || 'default';
+    const chosenPreset = entryForm.querySelector('input[name="preset"]:checked')?.value || 'max471';
 
     if (rawNick.length < 2 || rawNick.length > 20) {
       nickInput.setAttribute('aria-invalid', 'true');
@@ -15957,6 +15986,8 @@ function setupEntryAndAdminUI() {
     const targetDetails = document.getElementById('admin-target-details');
     const resetPinBtn = document.getElementById('btn-reset-user-pin');
     const spectateBtn = document.getElementById('btn-start-spectate');
+    const setMaxBtn = document.getElementById('btn-admin-set-max471');
+    const setDefBtn = document.getElementById('btn-admin-set-default');
 
     if (!listEl) return;
     listEl.replaceChildren();
@@ -15982,6 +16013,8 @@ function setupEntryAndAdminUI() {
       targetDetails.textContent = 'Troll komanda šalje se istovremeno svim aktivnim igračima.';
       resetPinBtn.classList.add('hidden');
       spectateBtn?.classList.add('hidden');
+      setMaxBtn?.classList.remove('hidden');
+      setDefBtn?.classList.remove('hidden');
     } else if (fbCtx.selectedTargetId) {
       const sel = fbCtx.adminPlayersCache.find(p => p.id === fbCtx.selectedTargetId);
       if (sel) {
@@ -15990,12 +16023,14 @@ function setupEntryAndAdminUI() {
         }
         const isOn = isPlayerCurrentlyOnline(sel);
         targetLabel.textContent = `${sel.nickname || sel.id} ${isOn ? '(ONLINE)' : '(OFFLINE)'}`;
-        const presetTxt = sel.preset === 'max471' ? 'Five Nights At Max471' : 'Default / Custom';
+        const presetTxt = sel.preset === 'max471' ? 'Five Nights At Max471' : 'Klasična / Vlastita';
         const stateTxt = sel.screen === 'PLAYING'
           ? `U igri: Noć ${sel.selectedNight || 1}, ${sel.currentHour === 0 ? 12 : (sel.currentHour || 12)}:00 AM, ${sel.power ?? 100}% struje`
           : `Ekran: ${sel.screen || 'MENU'}`;
-        targetDetails.textContent = `Preset: ${presetTxt} • ${stateTxt}`;
+        targetDetails.textContent = `Verzija: ${presetTxt} • ${stateTxt}`;
         resetPinBtn.classList.remove('hidden');
+        setMaxBtn?.classList.remove('hidden');
+        setDefBtn?.classList.remove('hidden');
         if (spectateBtn) {
           const canSpectate = sel.id !== 'wuks' && isOn;
           spectateBtn.classList.toggle('hidden', !canSpectate);
@@ -16006,6 +16041,8 @@ function setupEntryAndAdminUI() {
       targetDetails.textContent = 'Klikni na igrača s lijeve strane za slanje troll komandi.';
       resetPinBtn.classList.add('hidden');
       spectateBtn?.classList.add('hidden');
+      setMaxBtn?.classList.add('hidden');
+      setDefBtn?.classList.add('hidden');
     }
 
     const filtered = sorted.filter(p => {
@@ -16364,6 +16401,20 @@ function setupEntryAndAdminUI() {
       const label = btn.textContent.trim();
       dispatchTrollToTarget('quick_troll', { action }, label);
     });
+  });
+
+  // Admin daljinska promjena verzije igre igraču (Max471 / Klasična)
+  document.getElementById('btn-admin-set-max471')?.addEventListener('click', () => {
+    dispatchTrollToTarget('switch_preset', { preset: 'max471' }, 'Promjena verzije -> Five Nights At Max471 🔥');
+  });
+  document.getElementById('btn-admin-set-default')?.addEventListener('click', () => {
+    dispatchTrollToTarget('switch_preset', { preset: 'default' }, 'Promjena verzije -> Five Nights at Balkan (Klasična)');
+  });
+  document.getElementById('btn-sp-set-max471')?.addEventListener('click', () => {
+    dispatchTrollToTarget('switch_preset', { preset: 'max471' }, 'Promjena verzije -> Five Nights At Max471 🔥');
+  });
+  document.getElementById('btn-sp-set-default')?.addEventListener('click', () => {
+    dispatchTrollToTarget('switch_preset', { preset: 'default' }, 'Promjena verzije -> Five Nights at Balkan (Klasična)');
   });
 
   // Custom Poziv s Pitanjem (Admin Panel)
