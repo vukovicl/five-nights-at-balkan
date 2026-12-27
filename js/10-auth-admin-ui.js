@@ -272,11 +272,15 @@ function setupEntryAndAdminUI() {
 
     if (prevProfile && prevProfile.playerWriteKey && fbCtx.ready && fbCtx.db) {
       try {
-        await writeOwnPlayerDoc(prevProfile.id, prevProfile.playerWriteKey, {
-          lockHash: prevProfile.lockHash,
-          online: false,
-          lastSeenMs: Date.now()
-        }, true);
+        await Promise.race([
+          writeOwnPlayerDoc(prevProfile.id, prevProfile.playerWriteKey, {
+            nickname: prevProfile.nickname,
+            lockHash: prevProfile.lockHash,
+            online: false,
+            lastSeenMs: Date.now()
+          }, true),
+          new Promise(resolve => setTimeout(resolve, 2500))
+        ]);
       } catch (_) { }
     }
 
@@ -365,7 +369,13 @@ function setupEntryAndAdminUI() {
       : sha256Hex(`fnab_pin_v1:${playerId}:${rawPin}`);
 
     try {
-      await initFirestoreConnection();
+      const isOnlineNow = typeof navigator === 'undefined' || navigator.onLine !== false;
+      if (isOnlineNow) {
+        await Promise.race([
+          initFirestoreConnection(),
+          new Promise(resolve => setTimeout(resolve, 6500))
+        ]);
+      }
 
       let restoredNight = null;
       let restoredUnlocked = readLocalUnlockedNight(playerId);
@@ -375,7 +385,10 @@ function setupEntryAndAdminUI() {
           setEntryLoading(true, 'PROVJERA PROFILA...', `Provjeravamo nickname "${rawNick}"...`);
           const { doc, getDoc, serverTimestamp } = fbCtx.fns;
           const pRef = doc(fbCtx.db, 'players', playerId);
-          const snap = await getDoc(pRef);
+          const snap = await Promise.race([
+            getDoc(pRef),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('getdoc-timeout')), 7000))
+          ]);
 
           if (snap.exists()) {
             const existing = snap.data();
@@ -400,33 +413,39 @@ function setupEntryAndAdminUI() {
               restoredNight = Math.min(existing.selectedNight, Math.min(5, restoredUnlocked));
             }
             setEntryLoading(true, 'PRIJAVA U TIJEKU...', `Dobrodošao natrag, ${existing.nickname || rawNick}!`);
-            await writeOwnPlayerDoc(playerId, playerWriteKey, {
-              nickname: existing.nickname || rawNick,
-              lockHash,
-              preset: chosenPreset,
-              maxUnlockedNight: restoredUnlocked,
-              online: true,
-              screen: state.screen,
-              lastSeenMs: Date.now(),
-              lastSeen: serverTimestamp()
-            }, true);
+            await Promise.race([
+              writeOwnPlayerDoc(playerId, playerWriteKey, {
+                nickname: existing.nickname || rawNick,
+                lockHash,
+                preset: chosenPreset,
+                maxUnlockedNight: restoredUnlocked,
+                online: true,
+                screen: state.screen,
+                lastSeenMs: Date.now(),
+                lastSeen: serverTimestamp()
+              }, true),
+              new Promise((_, reject) => setTimeout(() => reject(new Error('write-timeout')), 6500))
+            ]);
           } else {
             setEntryLoading(true, 'REGISTRACIJA PROFILA...', `Kreiranje novog profila "${rawNick}"...`);
-            await writeOwnPlayerDoc(playerId, playerWriteKey, {
-              nickname: rawNick,
-              lockHash,
-              preset: chosenPreset,
-              maxUnlockedNight: restoredUnlocked,
-              online: true,
-              screen: 'MENU',
-              selectedNight: 1,
-              currentHour: 0,
-              power: 100,
-              camOpen: false,
-              lastSeenMs: Date.now(),
-              lastSeen: serverTimestamp(),
-              createdAt: serverTimestamp()
-            }, false);
+            await Promise.race([
+              writeOwnPlayerDoc(playerId, playerWriteKey, {
+                nickname: rawNick,
+                lockHash,
+                preset: chosenPreset,
+                maxUnlockedNight: restoredUnlocked,
+                online: true,
+                screen: 'MENU',
+                selectedNight: 1,
+                currentHour: 0,
+                power: 100,
+                camOpen: false,
+                lastSeenMs: Date.now(),
+                lastSeen: serverTimestamp(),
+                createdAt: serverTimestamp()
+              }, false),
+              new Promise((_, reject) => setTimeout(() => reject(new Error('write-timeout')), 6500))
+            ]);
           }
           updateFirestoreStatusUI('connected');
         } catch (err) {
@@ -437,6 +456,7 @@ function setupEntryAndAdminUI() {
             setEntryLoading(false);
             return;
           }
+          console.warn('[Login] Poslužitelj usporen/nedostupan pri prijavi, nastavljam s prijavom:', err?.message || err);
         }
       } else {
         // Lokalni fallback ako nema interneta
@@ -512,9 +532,11 @@ function setupEntryAndAdminUI() {
       setEntryLoading(false);
       state.bootReady = true;
       document.body.classList.remove('fnab-booting');
+      if (window.__FNAB_LOADER__) window.__FNAB_LOADER__.finish('Sustav spreman!');
       entryDialog.close();
       syncTitleScreenVideo();
-    } catch (_) {
+    } catch (loginErr) {
+      console.error('[Login] Greška pri prijavi:', loginErr);
       setEntryLoading(false);
       entryStatus.textContent = '❌ Došlo je do greške pri prijavi. Pokušaj ponovno.';
       entryStatus.className = 'form-status-msg is-error';
@@ -1100,7 +1122,9 @@ function setupEntryAndAdminUI() {
         const unlockedTxt = unlockedN >= 6 ? 'Sve + Custom' : `Noć ${unlockedN}`;
         const stateTxt = sel.screen === 'PLAYING'
           ? `U igri: Noć ${sel.selectedNight || 1}, ${sel.currentHour === 0 ? 12 : (sel.currentHour || 12)}:00 AM, ${sel.power ?? 100}% struje`
-          : `Ekran: ${sel.screen || 'MENU'}`;
+          : (sel.screen === 'NIGHT_INTRO'
+            ? `Ulazi u Noć ${sel.selectedNight || 1}...`
+            : `Ekran: ${sel.screen || 'MENU'}`);
         targetDetails.textContent = `Verzija: ${presetTxt} • Otključano: ${unlockedTxt} • ${stateTxt}`;
         resetPinBtn.classList.remove('hidden');
         setMaxBtn?.classList.remove('hidden');
@@ -1171,6 +1195,8 @@ function setupEntryAndAdminUI() {
       if (p.screen === 'PLAYING') {
         const hr = p.currentHour === 0 ? 12 : (p.currentHour || 12);
         metaRow.textContent = `🎮 U IGRI: Noć ${p.selectedNight || 1} • ${hr}:00 AM • ⚡${p.power ?? 100}%`;
+      } else if (p.screen === 'NIGHT_INTRO') {
+        metaRow.textContent = `🎮 ULAZI U NOĆ ${p.selectedNight || 1}...`;
       } else {
         metaRow.textContent = `📺 Status: ${p.screen || 'MENU'}`;
       }

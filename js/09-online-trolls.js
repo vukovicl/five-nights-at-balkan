@@ -4,13 +4,14 @@
 // ----------------------------------------------------------------------------
 // 12. FIRESTORE SUSTAV: PRIJAVA (NICKNAME + PIN), PRESETI I LIVE ADMIN TROLL PANEL
 // ----------------------------------------------------------------------------
+// PRIVREMENO: prebačeno na v2 projekt (stari projekt five-nights-at-balkan je udario dnevni limit)
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCM9qLtMN-yue8KYZk5tFchjlTuZWQqodc",
-  authDomain: "five-nights-at-balkan.firebaseapp.com",
-  projectId: "five-nights-at-balkan",
-  storageBucket: "five-nights-at-balkan.firebasestorage.app",
-  messagingSenderId: "788153210848",
-  appId: "1:788153210848:web:362e537af6589a28b37d85"
+  apiKey: "AIzaSyDU2kuOzGaVzhaf0Uh34UpWDH-YPwHgRsQ",
+  authDomain: "five-nights-at-balkan-v2.firebaseapp.com",
+  projectId: "five-nights-at-balkan-v2",
+  storageBucket: "five-nights-at-balkan-v2.firebasestorage.app",
+  messagingSenderId: "402204896264",
+  appId: "1:402204896264:web:e75caa911b0f157d4bb5bd"
 };
 
 // Dvostruki SHA-256 lockHash za početnu tajnu admin šifru (ključ nikad nije zapisan u kodu)
@@ -170,7 +171,10 @@ async function probeFirestorePermissions() {
   if (!fbCtx.db || !fbCtx.fns) return false;
   try {
     const { doc, getDoc } = fbCtx.fns;
-    await getDoc(doc(fbCtx.db, 'config', 'admin'));
+    await Promise.race([
+      getDoc(doc(fbCtx.db, 'config', 'admin')),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('probe-timeout')), 5500))
+    ]);
     fbCtx.ready = true;
     updateFirestoreStatusUI('connected');
     if (state.playerProfile) {
@@ -178,6 +182,7 @@ async function probeFirestorePermissions() {
       if (typeof window.syncAdminChatPresenceHooks === 'function' && !fbCtx.wuksStatusUnsub && !fbCtx.adminPlayersUnsub) {
         window.syncAdminChatPresenceHooks();
       }
+      syncPlayerTelemetry(true);
     }
     return true;
   } catch (err) {
@@ -192,7 +197,7 @@ async function probeFirestorePermissions() {
 
 async function initFirestoreConnection() {
   if (fbCtx.db && fbCtx.fns) {
-    await probeFirestorePermissions();
+    if (!fbCtx.ready) await probeFirestorePermissions();
     return fbCtx.ready;
   }
   if (fbCtx.initPromise) return fbCtx.initPromise;
@@ -207,9 +212,12 @@ async function initFirestoreConnection() {
         return true;
       }
 
-      const [appMod, fsMod] = await Promise.all([
-        import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+      const [appMod, fsMod] = await Promise.race([
+        Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+        ]),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('firebase-sdk-timeout')), 7000))
       ]);
       const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
       const isFileProtocol = window.location.protocol === 'file:';
@@ -238,6 +246,22 @@ async function initFirestoreConnection() {
   return fbCtx.initPromise;
 }
 
+// Ako se Firebase ES modul iz index.html učita nakon pokretanja skripti, odmah poveži i sinkroniziraj igrača!
+window.addEventListener('fnab-firebase-ready', () => {
+  if (!fbCtx.db && window.__FNAB_FIREBASE__ && window.__FNAB_FIREBASE__.db) {
+    initFirestoreConnection().then(ok => {
+      if (ok && state.playerProfile) {
+        subscribeToPlayerCommands(state.playerProfile.id);
+        startPlayerTelemetryLoop();
+        syncPlayerTelemetry(true);
+        if (typeof window.syncAdminChatPresenceHooks === 'function') {
+          window.syncAdminChatPresenceHooks();
+        }
+      }
+    }).catch(() => { });
+  }
+});
+
 // Atomski kriptografski potpisani upis vlastitog profila (svaki igrač može pisati isključivo u svoj dokument)
 async function writeOwnPlayerDoc(playerId, playerWriteKey, dataObj, merge = true) {
   if (!fbCtx.ready || !fbCtx.db || !playerWriteKey) return;
@@ -255,12 +279,22 @@ async function writeOwnPlayerDoc(playerId, playerWriteKey, dataObj, merge = true
 function isPlayerCurrentlyOnline(pData) {
   if (!pData || pData.online === false) return false;
   const lastMs = pData.lastSeenMs || 0;
-  return (Date.now() - lastMs) < 45000;
+  return (Date.now() - lastMs) < 55000;
 }
 
+let telemetryInFlight = false;
 async function syncPlayerTelemetry(force = false) {
-  if (!state.playerProfile || !state.playerProfile.playerWriteKey || !fbCtx.ready || !fbCtx.db) return;
+  if (!state.playerProfile || !state.playerProfile.playerWriteKey) return;
   if (state.spectateMode) return;
+
+  // Ako konekcija još nije inicijalizirana, pokušaj je pokrenuti u pozadini
+  if (!fbCtx.ready || !fbCtx.db) {
+    if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+      initFirestoreConnection().catch(() => { });
+    }
+    return;
+  }
+
   const snapObj = {
     screen: state.screen,
     preset: state.activePreset,
@@ -277,8 +311,9 @@ async function syncPlayerTelemetry(force = false) {
   };
   const snapKey = JSON.stringify(snapObj);
   if (!force && snapKey === fbCtx.lastSyncedSnapshot) return;
-  fbCtx.lastSyncedSnapshot = snapKey;
+  if (telemetryInFlight && !force) return;
 
+  telemetryInFlight = true;
   try {
     const { serverTimestamp } = fbCtx.fns;
     await writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
@@ -289,14 +324,20 @@ async function syncPlayerTelemetry(force = false) {
       lastSeenMs: Date.now(),
       lastSeen: serverTimestamp()
     }, true);
-  } catch (_) { }
+    fbCtx.lastSyncedSnapshot = snapKey;
+  } catch (_) {
+    // Ako upis ne uspije, resetiraj zadnji snapshot da sljedeći tick (za 2.5s) ponovno pošalje
+    fbCtx.lastSyncedSnapshot = '';
+  } finally {
+    telemetryInFlight = false;
+  }
 }
 
 function startPlayerTelemetryLoop() {
   if (fbCtx.heartbeatTimer) clearInterval(fbCtx.heartbeatTimer);
   fbCtx.heartbeatTimer = setInterval(() => {
     syncPlayerTelemetry(true);
-  }, 20000);
+  }, 12000);
 }
 
 window.addEventListener('pagehide', () => {
@@ -306,6 +347,7 @@ window.addEventListener('pagehide', () => {
   }
   if (state.playerProfile && state.playerProfile.playerWriteKey && fbCtx.ready && fbCtx.db) {
     writeOwnPlayerDoc(state.playerProfile.id, state.playerProfile.playerWriteKey, {
+      nickname: state.playerProfile.nickname,
       lockHash: state.playerProfile.lockHash,
       online: false,
       lastSeenMs: Date.now(),

@@ -153,6 +153,11 @@ const MAX471_CRIES = {
   golden: 'OBOŽAVAM SIJALICE, TO SAM JA - FIQO! (IT\'S ME)'
 };
 
+const max471ImageCache = {};
+const MAX471_REALISTIC_FOLDER = 'custom-npcs/five-nights-at-max471/realistic-npcs';
+const max471RealisticCache = {};
+const max471WindowSilhouetteCache = {};
+
 // Statična transparentna PNG slika za Bokilea u ventilaciji (učitava se za sve presete)
 let bokileVentImage = null;
 function preloadBokileAssets() {
@@ -175,11 +180,6 @@ function preloadBokileAssets() {
   }
 }
 preloadBokileAssets();
-
-const max471ImageCache = {};
-const MAX471_REALISTIC_FOLDER = 'custom-npcs/five-nights-at-max471/realistic-npcs';
-const max471RealisticCache = {};
-const max471WindowSilhouetteCache = {};
 
 function parsePresetNpcFilename(filename) {
   const withoutExt = filename.replace(/\.[^/.]+$/, '');
@@ -300,10 +300,13 @@ function preloadMax471Images() {
   preloadCam2ADexRockVideo();
   preloadOfficeDexRockVideos();
 
-  // Čekaj završetak učitavanja svih slika i silueta
-  return Promise.all([
-    ...promises,
-    ...silhouettePromises
+  // Čekaj završetak učitavanja svih slika i silueta (uz 7s sigurnosni timeout da spora slika nikad ne zablokira prijavu)
+  return Promise.race([
+    Promise.all([
+      ...promises,
+      ...silhouettePromises
+    ]),
+    new Promise(resolve => setTimeout(resolve, 7000))
   ]);
 }
 
@@ -1848,14 +1851,15 @@ async function applyGamePreset(presetKey) {
 
   if (normalized === 'max471') {
     const loaderScreen = document.getElementById('fnab-loading-screen');
-    const needSubtleLoader = Boolean(state.bootReady && loaderScreen && loaderScreen.classList.contains('is-done'));
+    const entryDlgOpen = Boolean(document.getElementById('entry-dialog')?.open);
+    const needSubtleLoader = Boolean(!entryDlgOpen && state.bootReady && loaderScreen && loaderScreen.classList.contains('is-done'));
     const allCached = MAX471_PRESET_FILES.every(file => {
       const parsed = parsePresetNpcFilename(file);
       return !parsed.targetId || (max471ImageCache[parsed.targetId]?.img?.complete && max471RealisticCache[parsed.targetId]?.complete);
     });
     if (needSubtleLoader && !allCached && window.__FNAB_LOADER__) {
       window.__FNAB_LOADER__.showSubtle('Učitavanje Five Nights At Max471 resursa...');
-    } else if (window.__FNAB_LOADER__) {
+    } else if (!entryDlgOpen && window.__FNAB_LOADER__) {
       window.__FNAB_LOADER__.set(84, 'Učitavanje Max471 likova i tekstura...');
     }
     await preloadMax471Images();

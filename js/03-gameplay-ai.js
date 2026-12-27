@@ -592,6 +592,7 @@ function startNight(nightNum, isCustomNight = false) {
   warnEl.classList.add('hidden');
 
   audio.playNightIntroChime(nightNum);
+  if (typeof syncPlayerTelemetry === 'function') syncPlayerTelemetry(true);
 }
 
 function toggleCameraMonitor() {
@@ -1314,6 +1315,7 @@ function updateGame(dt) {
         document.getElementById('phone-box').classList.remove('hidden');
         startPhoneVoice(voiceKey);
       }
+      if (typeof syncPlayerTelemetry === 'function') syncPlayerTelemetry(true);
     }
     return;
   }
